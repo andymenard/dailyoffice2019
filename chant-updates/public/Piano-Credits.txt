@@ -1,0 +1,4 @@
+Salamander Grand Piano v3 — Alexander Holm
+CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+Source samples https://tonejs.github.io/audio/salamander/
+Selected notes converted to mono, trimmed to three seconds, faded and re-encoded. Intermediate pitches use sample transposition.

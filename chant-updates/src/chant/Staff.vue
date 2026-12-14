@@ -1,0 +1,195 @@
+<template>
+  <figure
+    class="staff"
+    :class="{
+      father: score === 'father',
+      short: score === 'amen' || score === 'pray',
+      reply: !split && score.endsWith('-book'),
+      split,
+    }"
+  >
+    <figcaption v-if="titles[score]">{{ titles[score] }}</figcaption>
+    <button
+      class="audition"
+      type="button"
+      :aria-label="
+        (playing === owner ? 'Stop' : 'Play') +
+        ' pitch preview · ' +
+        (speaker ? speaker + ' · ' : '') +
+        (labels[score] || titles[score] || 'response')
+      "
+      :aria-pressed="playing === owner"
+      @click="play"
+      title="Piano · Salamander Grand Piano by Alexander Holm (CC BY 3.0)"
+    >
+      <span
+        v-for="key in score === 'kyrie' ? [score, 'repeat'] : [score]"
+        :key="key"
+        class="notation"
+        :class="{ repeat: key === 'repeat' }"
+        :style="{ '--notes': 'url(' + images['./' + key + '.png'] + ')' }"
+      >
+        <img
+          :src="images['./' + key + '.png']"
+          :alt="
+            labels[key] || titles[key] || 'Chant for the following response'
+          "
+        />
+      </span>
+      <span class="listen" aria-hidden="true">{{
+        playing === owner ? "■" : "▶"
+      }}</span>
+    </button>
+    <small v-if="score === 'father'" class="instruction"
+      >Sing on E throughout, including the Amen.</small
+    >
+    <small v-if="error" role="status"
+      >Audio is unavailable in this browser.</small
+    >
+  </figure>
+</template>
+<script setup>
+import { ref, onBeforeUnmount, watch } from "vue";
+import { playing, preview, stop } from "./player";
+const props = defineProps({ score: String, split: Boolean, speaker: String });
+const owner = Symbol(),
+  error = ref(false);
+async function play() {
+  error.value = false;
+  try {
+    await preview(props.score, owner);
+  } catch {
+    error.value = true;
+  }
+}
+function cancel() {
+  if (playing.value === owner) stop();
+}
+onBeforeUnmount(cancel);
+watch(() => props.score, cancel);
+const images = import.meta.glob("./*.png", { eager: true, import: "default" });
+const labels = {
+  "hear-leader": "O Lord, hear our prayer · recite on A, then G–A",
+  "hear-book": "And let our cry come to you · recite on A, then G–A",
+  "sal-pray": "Let us pray · recite on G",
+  "grace-leader": "The Grace · Officiant",
+  father: "Our Father · recite on E",
+  pray: "Let us pray · A–G–A",
+};
+const titles = {
+  simple: "Simple Tone · F–G / F–D",
+  venite: "609 · R. Goodson",
+  te: "613 · E. G. Monk",
+  ben: "640 · V. Novello",
+  kyrie: "Kyrie",
+  father: "The Lord’s Prayer",
+  amen: "Amen",
+  grace: "The Grace",
+};
+</script>
+<style scoped>
+.staff {
+  break-inside: avoid;
+  break-after: avoid;
+  margin: 1em auto 0.45em;
+  max-width: 31em;
+}
+.notation,
+.notation img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* Transparent staff artwork takes the same ink as the words in every theme. */
+.notation {
+  background-color: currentColor;
+  -webkit-mask: var(--notes) center / 100% 100% no-repeat;
+  mask: var(--notes) center / 100% 100% no-repeat;
+}
+.notation img {
+  opacity: 0;
+}
+@media print {
+  .notation {
+    background: transparent;
+    -webkit-mask: none;
+    mask: none;
+  }
+  .notation img {
+    opacity: 1;
+  }
+}
+.reply {
+  margin: 0.2em 0 0.25em 19%;
+}
+.short {
+  width: 38%;
+}
+.staff.split {
+  margin: 0.5em 0 0.15em 4.5em;
+  max-width: min(24em, calc(100% - 4.5em));
+}
+@container chantline (width < 13.5em) {
+  .staff.split {
+    margin-left: 0;
+    max-width: 100%;
+  }
+}
+.staff .repeat {
+  width: 64%;
+  margin: 0.25em auto 0;
+}
+.instruction {
+  display: block;
+  text-align: center;
+  font-style: italic;
+  font-size: 0.76em;
+  color: var(--ink-soft);
+}
+.staff.father {
+  width: 100%;
+}
+.staff.father .audition {
+  max-width: 12em;
+  margin: auto;
+}
+figcaption {
+  font-size: 0.75em;
+  letter-spacing: 0.055em;
+  font-style: italic;
+  text-align: center;
+  color: var(--ink-soft);
+  margin-bottom: 0.22em;
+}
+.audition {
+  display: block;
+  position: relative;
+  width: 100%;
+  padding: 0 1.35em 0 0;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  color: var(--ink);
+  font: inherit;
+}
+.listen {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  font: normal 0.55em system-ui;
+  color: var(--ink-soft);
+}
+.audition:hover .listen,
+.audition[aria-pressed="true"] .listen {
+  color: var(--ink);
+}
+@media print {
+  .listen {
+    display: none;
+  }
+  .audition {
+    padding: 0;
+  }
+}
+</style>

@@ -14,10 +14,14 @@ const normalize = (s) =>
     .replace(/ᴅ/g, "d")
     .replace(/[^a-z]/g, "");
 function mark(line, groups) {
-  const letters = [...line.content.matchAll(/[a-zᴏʀᴅ]/gi)];
+  // Seasonal acclamations follow the cadence and do not change its anchor.
+  const text =
+    groups.length > 1
+      ? line.content.replace(/(?:[\s.,;!]*alleluia[\s.,;!]*)+$/i, "")
+      : line.content;
+  const letters = [...text.matchAll(/[a-zᴏʀᴅ]/gi)];
   const tail = groups.join("").replace(/[+*]/g, "");
-  if (!normalize(line.content).endsWith(tail) || letters.length < tail.length)
-    return;
+  if (!normalize(text).endsWith(tail) || letters.length < tail.length) return;
   let at = letters.length - tail.length;
   line.marks = [];
   for (const [i, g] of groups.entries()) {
@@ -33,6 +37,14 @@ function mark(line, groups) {
     at += n;
   }
 }
+function entry(line) {
+  const first = line.content.match(/[a-zᴏʀᴅ]+/i);
+  if (!first) return;
+  const syllable = /^glory$/i.test(first[0]) ? "Glo" : first[0];
+  line.marks = [
+    { start: first.index, end: first.index + syllable.length, accent: true },
+  ];
+}
 function simple(line) {
   const word = normalize(
     line.content.match(/[a-zᴏʀᴅ]+(?:[’']s)?(?=[^a-zᴏʀᴅ]*$)/i)?.[0] || "",
@@ -46,9 +58,9 @@ function simple(line) {
 }
 const pairs = [
   ["olordopenourlips", "pre1", "", "claim your praise"],
-  ["ogodmakespeedtosaveus", "pre2", "", "haste to help us"],
+  ["ogodmakespeedtosaveus", "pre2", "speed to save us", "haste to help us"],
   ["glorybetothefather", "pre3", "", "shall be world without end amen"],
-  ["praisethelord", "pre4", "", "name be praised"],
+  ["praisethelord", "pre4", "lord", "name be praised"],
   ["thelordbewithyou", "sal", "lord be with you", ""],
   ["letusblessthelord", "dismiss", "the lord", "thanks be to god"],
   ["olordshowyourmercy", "suf0", "on us", "va tion"],
@@ -79,10 +91,13 @@ export function prepare(modules, role) {
       const next = lines[i + 1],
         key = normalize(l.content || "");
       // The short prayers at Midday and Compline, BCP 2019 pp. 37 and 63.
-      if (key === "olordhearourprayer" &&
-          normalize(next?.content || "") === "andletourcrycometoyou") {
+      if (
+        key === "olordhearourprayer" &&
+        normalize(next?.content || "") === "andletourcrycometoyou"
+      ) {
         const invitation = lines[i + 2];
-        if (/prayer\s*$/i.test(l.content)) l.content = l.content.trimEnd() + ";";
+        if (/prayer\s*$/i.test(l.content))
+          l.content = l.content.trimEnd() + ";";
         l.sung = next.sung = true;
         if (role === "leader") {
           l.score = "hear-leader";
@@ -128,10 +143,14 @@ export function prepare(modules, role) {
         }
         if (started && cursor < endings[cant].length) {
           l.sung = true;
-          const group = endings[cant][cursor];
-          if (key.endsWith(group.join("").replace(/[+*]/g, ""))) {
-            mark(l, group);
-            cursor++;
+          // A shortened canticle may skip verses. Resume at a matching ending.
+          const at = endings[cant].findIndex(
+            (g, j) =>
+              j >= cursor && key.endsWith(g.join("").replace(/[+*]/g, "")),
+          );
+          if (at >= 0) {
+            mark(l, endings[cant][at]);
+            cursor = at + 1;
           }
         }
       }
@@ -147,24 +166,58 @@ export function prepare(modules, role) {
           if (role === "leader") {
             l.score = name + "-leader";
             const invite = lines[i + 2];
-            if (name === "sal" && normalize(invite?.content || "") === "letuspray") {
+            if (
+              name === "sal" &&
+              normalize(invite?.content || "") === "letuspray"
+            ) {
               invite.sung = true;
               invite.score = "sal-pray";
+              entry(invite);
             }
           }
-          if (role === "leader" && a) mark(l, a.split(" "));
+          if (role === "leader") {
+            if (a) mark(l, a.split(" "));
+            else entry(l);
+          }
           if (b) mark(next, b.split(" "));
+          else entry(next);
+          if (name === "pre2" && role === "leader" && l.marks?.length) {
+            const god = /\bGod\b/i.exec(l.content);
+            if (god)
+              l.marks.unshift({
+                start: god.index,
+                end: god.index + 3,
+                accent: true,
+              });
+          }
+          if (name === "pre3" && next.marks?.length) {
+            const amen = /\bAmen\b/i.exec(next.content);
+            if (amen)
+              next.marks.push({
+                start: amen.index,
+                end: amen.index + 1,
+                accent: true,
+              });
+          }
         }
       }
       if (
         !kyrie &&
         key === "lordhavemercyuponus" &&
         normalize(next?.content || "") === "christhavemercyuponus" &&
-        normalize(lines[i+2]?.content || "") === "lordhavemercyuponus" &&
-        lines.slice(i,i+3).every(row=>/^\s*(Lord|Christ),?\s+have\s+mercy\s+upon\s+us[.,;!]?\s*$/i.test(row.content))
+        normalize(lines[i + 2]?.content || "") === "lordhavemercyuponus" &&
+        lines
+          .slice(i, i + 3)
+          .every((row) =>
+            /^\s*(Lord|Christ),?\s+have\s+mercy\s+upon\s+us[.,;!]?\s*$/i.test(
+              row.content,
+            ),
+          )
       ) {
-        l.kyrieLines = lines.slice(i,i+3).map(({content,id,line_type})=>({content,id,line_type}))
-        next.inKyrie = lines[i+2].inKyrie = true
+        l.kyrieLines = lines
+          .slice(i, i + 3)
+          .map(({ content, id, line_type }) => ({ content, id, line_type }));
+        next.inKyrie = lines[i + 2].inKyrie = true;
         kyrie = true;
       }
       if (
@@ -172,10 +225,11 @@ export function prepare(modules, role) {
         key.startsWith("ourfatherinheaven")
       ) {
         l.score = "father";
+        entry(l);
         for (const row of lines.slice(i)) {
-          if (row.line_type === "heading") break;
+          if (!["leader", "congregation"].includes(row.line_type)) break;
           row.sung = true;
-          if (normalize(row.content).endsWith("amen")) mark(row, ["a", "men"]);
+          if (normalize(row.content).endsWith("amen")) break;
         }
       }
       if (/collect/i.test(mod.name) && key === "amen") {
@@ -189,9 +243,11 @@ export function prepare(modules, role) {
         mark(l, ["ev", "er", "more"]);
         if (normalize(next?.content || "") === "amen") {
           next.sung = true;
-          if (role === "leader") {
-            l.score = "grace-leader";
-            next.score = "amen";
+          next.score = "amen";
+          if (role === "leader") l.score = "grace-leader";
+          else {
+            delete l.score;
+            delete l.marks;
           }
           mark(next, ["a", "men"]);
         }
