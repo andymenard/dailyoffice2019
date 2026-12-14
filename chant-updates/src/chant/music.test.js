@@ -1,0 +1,60 @@
+import {expect,it} from 'vitest'
+import {prepare} from './music'
+import {tunes} from './player'
+const modules=[{name:'Preces',lines:[
+ {line_type:'leader_dialogue',content:'O Lord, open our lips;'},
+ {line_type:'congregation_dialogue',content:'And our mouth shall proclaim your praise.'}
+]}]
+it('keeps the words and attaches the score to the correct speaker',()=>{
+ const people=prepare(modules,'book')[0].lines
+ const leader=prepare(modules,'leader')[0].lines
+ expect(people[0].score).toBeUndefined()
+ expect(people[1].score).toBe('pre1-book')
+ expect(leader[0].score).toBe('pre1-leader')
+ expect(leader[1].score).toBe('pre1-book')
+ expect(tunes['pre1-leader']).toEqual([-67])
+ expect(people.map(x=>x.content)).toEqual(leader.map(x=>x.content))
+ expect(modules[0].lines[1].score).toBeUndefined()
+})
+it('points both halves and repeats the Simple Tone at a new psalm',()=>{
+ const ps=[{name:'Psalms',lines:[1,2].flatMap(n=>[
+ {line_type:'heading',content:'Psalm '+n},
+ {line_type:'leader',preface:1,content:'Awake, my soul; awake, lute and harp; *'},
+ {line_type:'leader',content:'I myself will awaken the dawn.'}
+ ])}]
+ const rows=prepare(ps,'book')[0].lines
+ expect(rows.filter(l=>l.score==='simple')).toHaveLength(2)
+ expect(rows.filter(l=>l.marks).map(l=>l.content.slice(l.marks[0].start,l.marks[0].end))).toEqual(['harp','dawn','harp','dawn'])
+ expect(tunes.simple).toEqual([-65,67,0,-65,62])
+})
+it('has a local staff for every preview',()=>{
+ const files=import.meta.glob('./*.png')
+ for(const name of Object.keys(tunes))expect(files['./'+name+'.png']).toBeDefined()
+})
+it('points the short prayers and keeps the invitation in the officiant score only',()=>{
+ const lines=['O Lord, hear our prayer','And let our cry come to you.','Let us pray.'].map((content,i)=>({content,line_type:i===1?'congregation_dialogue':'leader_dialogue'}))
+ const read=role=>prepare([{name:'The Prayers',lines}],role)[0].lines
+ const full=read('leader'),people=read('book')
+ expect(full.map(l=>l.score)).toEqual(['hear-leader','hear-book','pray'])
+ expect(people.map(l=>l.score)).toEqual([undefined,'hear-book',undefined])
+ expect(people.map(l=>l.content)).toEqual(['O Lord, hear our prayer;','And let our cry come to you.','Let us pray.'])
+ expect(full.map(l=>l.content.slice(l.marks[0].start,l.marks[0].end))).toEqual(['our','to','us'])
+ expect(tunes['hear-leader']).toEqual([-69,67,69])
+ expect(tunes['hear-book']).toEqual([-69,67,69])
+ expect(tunes.pray).toEqual([69,67,69])
+})
+it('keeps the salutation, answer and invitation separate',()=>{
+ const lines=['The Lord be with you.','And with your spirit.','Let us pray.'].map((content,i)=>({content,line_type:i===1?'congregation_dialogue':'leader_dialogue'}))
+ const scores=role=>prepare([{name:'Prayers',lines}],role)[0].lines.map(l=>l.score)
+ expect(scores('leader')).toEqual(['sal-leader','sal-book','sal-pray'])
+ expect(scores('book')).toEqual([undefined,'sal-book',undefined])
+ expect(tunes['sal-book']).toEqual([-67])
+})
+it('groups only a complete Kyrie and retains the three line identities',()=>{
+ const lines=['Lord','Christ','Lord'].map((word,id)=>({id,line_type:id===1?'congregation':'leader',content:word+', have mercy upon us.'}))
+ const rows=prepare([{name:'Prayers',lines}],'book')[0].lines
+ expect(rows.filter(l=>!l.inKyrie)).toHaveLength(1)
+ expect(rows[0].kyrieLines).toEqual(lines)
+ expect(tunes.kyrie.filter(Boolean)).toHaveLength(21)
+ expect(prepare([{name:'Prayers',lines:lines.slice(0,2)}],'leader')[0].lines[0].kyrieLines).toBeUndefined()
+})
