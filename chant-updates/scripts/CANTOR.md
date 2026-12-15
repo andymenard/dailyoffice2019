@@ -14,3 +14,13 @@ Use Python 3.12 with piper-tts 1.9.1, onnx 1.23.2, onnxruntime 1.32.0, pyworld 0
 Commit public/cantor and src/chant/cantor.json together. VITS can vary duration between runs. Check pronunciation by ear after rerendering. The practice recording contains separated phrases indexed by start time and duration in seconds. Each event is a relative onset and MIDI pitch.
 
 [Joe model card](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/joe/medium/MODEL_CARD) · [WORLD](https://github.com/mmorise/World) · [Piper](https://github.com/OHF-Voice/piper1-gpl)
+
+## On-device voice
+
+The optional local voice is a JavaScript source-filter synthesizer. It uses a small English pronunciation table generated offline with Piper's eSpeak phonemizer. No neural weights or recorded tracks are used at runtime. Use the same Joe configuration as above to rebuild the table.
+
+    python scripts/local-lexicon.py psalms.json canticles.json en_US-joe-medium.onnx
+    PSALMS=psalms.json CANTICLE_FIXTURE=canticles.json node_modules/.bin/vitest run src/chant/
+    node scripts/preview-local.mjs | ffmpeg -f f32le -ar 16000 -i - -b:a 64k public/cantor/local-kyrie.mp3
+
+Get psalms.json from https://api.dailyoffice2019.com/api/v1/psalms. The table covers both Psalter translations. The voice uses isolated word pronunciations, so stress, homographs, biblical names and vowel reductions can be imperfect. Simple-tone psalms start at each psalm staff and omit the following Gloria. For other tones and texts without a local setting the button gives a piano preview. The voice queues two half-verses and transposes the pitch source without speeding up speech.

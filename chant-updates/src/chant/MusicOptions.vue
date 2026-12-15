@@ -10,11 +10,16 @@
           @change="changeInstrument($event.target.value)"
         >
           <option value="piano">Piano</option>
+          <option value="local">On-device voice</option>
           <option value="voice">Cantor</option>
           <option value="both">Cantor + piano</option>
         </select></label
       >
-      <p v-if="instrument !== 'piano'">
+      <p v-if="instrument === 'local'">
+        Sings the Kyrie, Goodson Venite and simple-tone psalms on this device.
+        Pitch changes keep the same tempo. Other music uses piano.
+      </p>
+      <p v-else-if="instrument !== 'piano'">
         The practice voice sings the Kyrie and Goodson Venite. Other settings
         use piano. Changing pitch also changes the speed of sung playback.
       </p>

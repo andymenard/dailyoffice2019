@@ -94,9 +94,12 @@ import { staffWidth, unitsPerEm } from "./staffLayout";
 import { clef, sharp, filled, openHead } from "./musicSymbols";
 const sound = computed(
   () =>
-    ({ piano: "Piano", voice: "Cantor", both: "Cantor + piano" })[
-      instrument.value
-    ],
+    ({
+      piano: "Piano",
+      voice: "Cantor",
+      both: "Cantor + piano",
+      local: "On-device voice",
+    })[instrument.value],
 );
 const props = defineProps({ lines: Array });
 const owner = Symbol(),
@@ -105,7 +108,16 @@ const owner = Symbol(),
 async function play() {
   error.value = false;
   try {
-    await preview("kyrie", owner);
+    await preview(
+      "kyrie",
+      owner,
+      undefined,
+      undefined,
+      props.lines.map((l, i) => ({
+        text: l.content,
+        notes: tunes.kyrie.slice(i * 8, i * 8 + 7),
+      })),
+    );
   } catch {
     error.value = true;
   }

@@ -7,7 +7,7 @@
       :data-kind="line.line_type" :key="`${index}-${line.content}`"
       :class="{ 'chant-line': line.score && role === 'leader' }"
     >
-      <Staff v-if="line.score" :score="line.score" :cantor="line.cantor" :formula="line.formula"
+      <Staff v-if="line.score" :score="line.score" :cantor="line.cantor" :local-lines="line.localLines" :formula="line.formula"
         :split="role === 'leader' && line.line_type.endsWith('_dialogue')"
         :speaker="line.line_type === 'leader_dialogue' ? 'Officiant' : line.line_type === 'congregation_dialogue' ? 'People' : ''"
       />

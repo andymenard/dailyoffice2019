@@ -339,6 +339,16 @@ function setChant(rows, id, score, role) {
       first.score = strain;
       if (!i && id === "venite" && ["venite", "goodson16"].includes(score))
         first.cantor = veniteTrack(halves, manual);
+      if (first.cantor)
+        first.localLines = halves.map((part, j) => ({
+          text: part.map((l) => l.content).join(" "),
+          notes:
+            j % 2
+              ? [-69, 74, 72, 72, 71, 72]
+              : j === 0 && manual
+                ? [-67, 72, 71, 71, 69]
+                : [-67, 72, 71, 69],
+        }));
       if (!manual) first.formula = form;
       last = shape;
     }
@@ -604,6 +614,25 @@ export function prepare(modules, role, options = {}) {
           mark(next, ["a", "men"]);
         }
       }
+    }
+    if (ps && !options.gregorian) {
+      let track,
+        half = "";
+      const finish = (end = 62) => {
+        if (track && half.trim())
+          track.push({ text: half.trim(), notes: [-65, end] });
+        half = "";
+      };
+      for (const row of lines) {
+        if (row.preface || !row.sung || /^glory be/i.test(row.content))
+          finish();
+        if (row.score === "simple") track = row.localLines = [];
+        if (!row.sung || /^glory be/i.test(row.content)) track = null;
+        if (!track) continue;
+        half += " " + row.content;
+        if (half.includes("*")) finish(67);
+      }
+      finish();
     }
     if (ps && options.gregorian) {
       const number = Number(

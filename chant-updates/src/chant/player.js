@@ -56,7 +56,8 @@ pair("dismiss", [
   [67, 64, 62, 60],
 ]);
 import { kyrieTrack, plan, loadVoice } from "./cantor";
-const choices = ["piano", "voice", "both"];
+import { sing } from "./localSinger";
+const choices = ["piano", "voice", "both", "local"];
 export const instrument = shallowRef("piano");
 try {
   const value = localStorage.getItem("chantInstrument");
@@ -100,6 +101,7 @@ export async function preview(
   owner,
   melody = tunes[id],
   track = id === "kyrie" ? kyrieTrack : null,
+  localLines,
 ) {
   const wasPlaying = playing.value === owner;
   stop();
@@ -109,8 +111,23 @@ export async function preview(
   try {
     context ||= new (window.AudioContext || window.webkitAudioContext)();
     const offset = transpose.value;
+    if (instrument.value === "local" && localLines?.length) {
+      await context.resume();
+      if (token !== generation) return;
+      sing(
+        context,
+        localLines,
+        offset,
+        nodes,
+        () => token === generation,
+        () => {
+          playing.value = null;
+        },
+      );
+      return;
+    }
     const sung =
-      track?.length && instrument.value !== "piano"
+      track?.length && ["both", "voice"].includes(instrument.value)
         ? plan(track, offset)
         : null;
     const accompany = instrument.value === "both";
