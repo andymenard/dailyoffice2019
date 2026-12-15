@@ -16,9 +16,9 @@
         </select></label
       >
       <p>
-        Books change canticles only and reset individual choices. Each
-        collection reuses its melodies for other texts. The 1962 and 1979
-        choices adapt companion music to the 2019 words.
+        Choose a preferred book. Where a setting is unavailable, the source
+        shown is for the same canticle in another collection. Changing books
+        resets individual choices.
       </p>
       <div class="radios">
         <strong>Psalms</strong
@@ -43,6 +43,7 @@
         <label v-for="[title, id] in songs" :key="id"
           >{{ title }}
           <select
+            :disabled="choices(id).length === 1"
             :aria-label="title + ' melody'"
             :value="p.overrides[id] || ''"
             @change="override(id, $event.target.value)"
@@ -50,8 +51,16 @@
             <option value="">
               Default · {{ catalog[selection(id, { book: p.book })][0] }}
             </option>
-            <option v-for="(tone, key) in catalog" :value="key" :key="key">
-              {{ psalmModes.includes(key) ? "Plainsong · " : "" }}{{ tone[0] }}
+            <option
+              v-for="key in choices(id).filter(
+                (k) =>
+                  k !== selection(id, { book: p.book }) ||
+                  p.overrides[id] === k,
+              )"
+              :value="key"
+              :key="key"
+            >
+              {{ catalog[key][0] }}
             </option>
           </select></label
         >
@@ -60,9 +69,10 @@
         </button>
       </details>
       <p>
-        Bold matches a tick below the staff. Italics join notes on one syllable.
-        One solid underline joins words on one pitch. A dotted underline matches
-        a parenthesized note with a dashed tick. The piano plays the basic form.
+        An overline marks a line on the reciting pitch. Bold matches a tick
+        below the staff. Italics join notes on one syllable. One solid underline
+        joins words on one pitch. A dotted underline matches a parenthesized
+        note with a dashed tick. The piano plays the basic form.
       </p>
     </div>
   </details>
@@ -70,7 +80,14 @@
 <script setup>
 import { computed } from "vue";
 import { musicPrefs as p } from "./settings";
-import { songs, books, catalog, selection, psalmModes } from "./repertoire";
+import {
+  songs,
+  books,
+  catalog,
+  selection,
+  psalmModes,
+  choices,
+} from "./repertoire";
 const count = computed(() => Object.keys(p.overrides).length);
 function override(id, v) {
   if (v) p.overrides[id] = v;

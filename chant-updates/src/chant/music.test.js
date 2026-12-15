@@ -135,7 +135,7 @@ it("uses one recitation for the Lord’s Prayer without affecting later prayers"
     const result = prepare([{ name: "Prayers", lines }], "book")[0].lines;
     expect(tunes.father).toEqual([-64]);
     expect(result[0].marks[0]).toMatchObject({ start: 0, end: 3 });
-    expect(result[1].marks).toBeUndefined();
+    expect(result[1].marks[0].recite).toBe(true);
     expect(result[3].sung).toBeUndefined();
   }
 });
@@ -262,6 +262,7 @@ it("keeps both suffrage roles on the Preces reciting pitch and preserves the int
 });
 import {
   songs,
+  choices,
   books,
   selection,
   pattern,
@@ -278,7 +279,11 @@ it("sets every song from every book and respects individual overrides", () => {
     for (const [, id] of songs) {
       const key = selection(id, { book });
       expect(catalog[key]).toBeDefined();
-      expect(selection(id, { book, overrides: { [id]: "mag" } })).toBe("mag");
+      expect(choices(id)).toContain(key);
+      for (const valid of choices(id))
+        expect(selection(id, { book, overrides: { [id]: valid } })).toBe(valid);
+      if (id !== "magnificat")
+        expect(selection(id, { book, overrides: { [id]: "mag" } })).toBe(key);
     }
   expect(bernard(109)).toBe("IV.4");
   expect(bernard(119)).toBe("VI");
@@ -289,17 +294,50 @@ it("ties short sung syllables to the same slurs in the staff and preserves the p
     content,
     line_type: "congregation",
   }));
-  for (const key of Object.keys(catalog)) {
-    const result = prepare([{ name: "Magnificat", lines }], "book", {
-      overrides: { magnificat: key },
-    })[0].lines;
-    const score = result[0].formula;
-    expect(pitches(score)).toEqual(pitches(pattern(key)));
-    result.forEach((line, i) => {
-      expect(line.marks.filter((m) => m.slur)).toHaveLength(
-        score.halves[i].filter((g) => g.notes.length > 1).length,
+  for (const [title, id] of songs)
+    for (const key of choices(id)) {
+      const result = prepare([{ name: title, lines }], "book", {
+        overrides: { [id]: key },
+      })[0].lines;
+      const score = result[0].formula;
+      expect(pitches(score)).toEqual(
+        pitches(pattern(key === "goss660" ? "goss660b" : key)),
       );
-      expect(line.marks[0].accent).toBe(true);
-    });
-  }
+      result.forEach((line, i) => {
+        expect(line.marks.filter((m) => m.slur)).toHaveLength(
+          score.halves[i].filter((g) => g.notes.length > 1).length,
+        );
+        expect(line.marks[0].accent).toBe(true);
+      });
+    }
+});
+
+it("uses the hymn for O gladsome Light and marks the opening recitation separately", () => {
+  const lines = [
+    "O gladsome light,",
+    "pure brightness of the everliving Father in heaven, *",
+    "O Jesus Christ, holy and blessed!",
+  ].map((content) => ({ line_type: "congregation", content }));
+  const rows = prepare([{ name: "Phos Hilaron", lines }], "leader", {
+    book: "1940",
+    overrides: { phoshilaron: "venite" },
+  })[0].lines;
+  expect(rows[0].marks[0].recite).toBe(true);
+  expect(rows[0].score).toBe("bourgeois");
+  expect(pitches(rows[0].formula)).toEqual([
+    -72, 74, 72, 70, 69, 67, 0, -70, 69, 65, 67, 67, 65,
+  ]);
+  expect(
+    rows.slice(1).map((l) => l.content.slice(l.marks[0].start, l.marks[0].end)),
+  ).toEqual(["Fa", "ho"]);
+});
+it("uses distinct sources for the evening canticles in the 1940 collection", () => {
+  expect(
+    ["magnificat", "nuncdimittis", "cantatedomino", "deusmisereatur"].map(
+      (id) => selection(id, { book: "1940" }),
+    ),
+  ).toEqual(["monk651", "corfe", "goss660", "aldrich"]);
+  expect(pitches(pattern("goss660"))).toEqual([
+    -67, 71, 67, 64, 0, -66, 67, 69, 71, 73, 74,
+  ]);
 });

@@ -148,7 +148,7 @@ import {
   selection,
   bernard,
   psalmModes,
-  sets,
+  preferred,
 } from "./repertoire";
 const songNames = new Map(
   songs.flatMap(([name, id]) => [
@@ -231,7 +231,7 @@ function pointHalf(rows, groups) {
   }
   return model;
 }
-function splitSong(id, rows) {
+export function splitSong(id, rows) {
   const parts = [];
   let part = [];
   const traditional = rows.some((l) =>
@@ -257,6 +257,11 @@ function splitSong(id, rows) {
     part = [];
   });
   return parts;
+}
+function recitingLine(row) {
+  if (row.marks?.length) return;
+  const first = units([row])[0];
+  if (first) row.marks = [{ start: first.start, end: first.end, recite: true }];
 }
 function setChant(rows, id, score, role) {
   let verses = [];
@@ -306,7 +311,7 @@ function setChant(rows, id, score, role) {
     verses.push(l);
   }
   const halves = splitSong(id, verses);
-  const explicit = sets.mixed[id] === score && endings[score];
+  const explicit = preferred[id] === score && endings[score];
   const manual =
     explicit &&
     halves.every((part, i) => {
@@ -315,16 +320,22 @@ function setChant(rows, id, score, role) {
     });
   let last = "";
   for (let i = 0; i < halves.length; i += 2) {
+    // Alternate the two strains of the double chant, ending the Gloria on II.
+    const strain =
+      score === "goss660" && (i % 4 === 2 || i + 2 >= halves.length)
+        ? "goss660b"
+        : score;
     const first = halves[i][0],
-      form = pattern(score);
+      form = pattern(strain);
     for (let j = 0; j < 2 && halves[i + j]; j++) {
       const part = halves[i + j];
       if (manual) mark(part.at(-1), explicit[i + j]);
       else form.halves[j] = pointHalf(part, form.halves[j]);
+      for (const line of part) recitingLine(line);
     }
     const shape = JSON.stringify(form.halves);
     if (last !== shape) {
-      first.score = score;
+      first.score = strain;
       if (!manual) first.formula = form;
       last = shape;
     }
@@ -554,6 +565,7 @@ export function prepare(modules, role, options = {}) {
         for (const row of lines.slice(i)) {
           if (!["leader", "congregation"].includes(row.line_type)) break;
           row.sung = true;
+          recitingLine(row);
           if (normalize(row.content).endsWith("amen")) break;
         }
       }
@@ -602,6 +614,7 @@ export function prepare(modules, role, options = {}) {
       );
     }
     for (const row of lines) {
+      if (row.sung && (ps || /creed/i.test(mod.name))) recitingLine(row);
       if (row.score && !row.formula && !row.marks?.length) {
         if (["simple", "phos", "champneys"].includes(row.score)) entry(row);
         else simple(row);

@@ -52,6 +52,11 @@
         :key="j"
         :transform="'translate(' + note.x + ' ' + note.y + ')'"
       >
+        <path
+          v-if="g.sharp"
+          :d="sharp"
+          transform="translate(-20 0) scale(.027 -.027)"
+        />
         <path v-if="note.step === 0" d="M-11 0H11" stroke="currentColor" />
         <path
           v-if="g.natural"

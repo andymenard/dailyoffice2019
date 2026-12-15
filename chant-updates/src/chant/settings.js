@@ -14,7 +14,7 @@ export function choose(value) {
   setChantMode(value !== "off");
 }
 import { reactive, watch } from "vue";
-import { books, catalog, psalmModes } from "./repertoire";
+import { books, choices, psalmModes } from "./repertoire";
 export const musicPrefs = reactive({
   book: "mixed",
   overrides: {},
@@ -27,7 +27,7 @@ try {
   musicPrefs.gregorian = pref.gregorian === true;
   if (psalmModes.includes(pref.mode)) musicPrefs.mode = pref.mode;
   for (const [id, v] of Object.entries(pref.overrides || {}))
-    if (Object.hasOwn(catalog, v)) musicPrefs.overrides[id] = v;
+    if (choices(id).includes(v)) musicPrefs.overrides[id] = v;
 } catch {}
 watch(musicPrefs, (p) => {
   try {

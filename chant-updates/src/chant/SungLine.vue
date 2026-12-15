@@ -26,6 +26,7 @@
             slur: s.slur,
             same: s.same,
             passing: s.optional,
+            reciting: s.recite,
           }"
           >{{ s.text }}</span
         >
@@ -61,6 +62,9 @@ html[data-reading-font="opendyslexic"] .cue {
 }
 .slur {
   font-style: italic;
+}
+.reciting {
+  text-decoration: overline;
 }
 .passing {
   text-decoration: underline dotted;

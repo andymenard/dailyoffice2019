@@ -29,60 +29,52 @@ export const books = {
   1962: "Canada 1962 · adaptations",
   1979: "US 1979 · Hymnal 1982 modes",
 };
-export const sets = {
-  mixed: {
-    default: "champneys",
-    venite: "venite",
-    tedeum: "te",
-    benedictus: "ben",
-    magnificat: "mag",
-    nuncdimittis: "nunc",
-    phoshilaron: "phos",
-    dignuses: "te",
-    benedictusesdomine: "te",
-    gloriainexcelsis: "te",
-    benedicite: "te",
-    cantemusdomino: "mag",
-    magnaetmirabilia: "mag",
-    surgeilluminare: "ben",
-    quaeritedominum: "nunc",
-    kyriepantokrator: "nunc",
-    paschanostrum: "venite",
+// Only settings attested for the named text. No cross-canticle defaults.
+// Mixed selections prioritize the hand-pointed versions.
+export const sources = {
+  venite: { 1940: "venite", 1916: "goodson16", 1979: "s3" },
+  jubilate: { 1916: "champneys", 1940: "brown", 1979: "s11" },
+  paschanostrum: { 1916: "humphreys", 1940: "goss", 1979: "s46" },
+  phoshilaron: { other: "phos", 1940: "bourgeois" },
+  tedeum: { 1940: "te", 1916: "c14", 1979: "s205" },
+  benedictusesdomine: { 1940: "turton", 1979: "s231" },
+  benedictus: { 1940: "ben", 1916: "c24", 1979: "s190" },
+  magnificat: {
+    1916: "mag",
+    1940: "monk651",
+    1962: "can6",
+    1979: "s185",
+    alternate: "s242",
   },
-  1916: {
-    default: "champneys",
-    magnificat: "mag",
-    nuncdimittis: "nunc",
-    benedictus: "mag",
-    tedeum: "mag",
-  },
-  1940: {
-    default: "venite",
-    tedeum: "te",
-    benedictus: "ben",
-    magnificat: "te",
-    nuncdimittis: "ben",
-    benedictusesdomine: "te",
-    dignuses: "te",
-  },
-  1962: {
-    default: "can6",
-    nuncdimittis: "can2",
-    benedictus: "can2",
-    jubilate: "can2",
-  },
-  1979: {
-    default: "II.1",
-    magnificat: "VIII.1",
-    benedictus: "IV.2",
-    nuncdimittis: "IV.2",
-    phoshilaron: "VIII.1",
-  },
+  nuncdimittis: { 1916: "nunc", 1940: "corfe", 1962: "can2", 1979: "s254" },
+  magnaetmirabilia: { 1979: "s267" },
+  surgeilluminare: { 1979: "s223" },
+  kyriepantokrator: { 1979: "s237" },
+  quaeritedominum: { 1979: "s217" },
+  cantemusdomino: { 1979: "s208" },
+  dignuses: { 1979: "s261" },
+  cantatedomino: { 1916: "c44", 1940: "goss660" },
+  eccedeus: { 1979: "s213" },
+  deusmisereatur: { 1916: "jones", 1940: "aldrich" },
+  benedicite: { 1916: "c18", 1979: "s177" },
+  gloriainexcelsis: { 1979: "scottish" },
 };
+export const preferred = {
+  venite: "venite",
+  phoshilaron: "phos",
+  tedeum: "te",
+  benedictus: "ben",
+  magnificat: "mag",
+  nuncdimittis: "nunc",
+  benedictusesdomine: "turton",
+};
+export function choices(id) {
+  return Object.values(sources[id] || {});
+}
 export function selection(id, options = {}) {
-  const set = sets[options.book] || sets.mixed;
   const override = options.overrides?.[id];
-  return Object.hasOwn(catalog, override) ? override : set[id] || set.default;
+  if (choices(id).includes(override)) return override;
+  return sources[id]?.[options.book] || preferred[id] || choices(id)[0];
 }
 export const catalog = {
   venite: ["1940 · 609 Goodson", 0, "G !c B A", "A !d c c B c"],
@@ -91,9 +83,9 @@ export const catalog = {
   mag: ["1916 · C30 Elvey", -2, "B !d c B", "G !A B B A B"],
   nunc: ["1916 · C54 Anonymous", -1, "F !A B c", "B !G F F E F"],
   champneys: ["1916 · C26 Champneys", 1, "B !G c A", "d !c A G F G"],
-  phos: ["Sebaste · Stainer", -3, "G !A B G", "c !B E G F F"],
-  can6: ["Canadian · VI", -1, "A !G A", "A !F G A G F"],
-  can2: ["Canadian · II.1", -4, "A !B A", "A !G E F"],
+  phos: ["1917 · Sebaste · Stainer adapted", -3, "G !A B G", "c !B E G F F"],
+  can6: ["Canadian · VI adapted", -1, "A !G A", "A !F G A G F"],
+  can2: ["Canadian · II.1 adapted", -4, "A !B A", "A !G E F"],
   "I.1": ["I.1", -1, "A !B ?A A !G ?A A", "A !G F !GA ?G G"],
   "II.1": ["II.1", 1, "G !A ?G G", "G !F !D ?E !E"],
   "III.4": ["III.4", 1, "G !A ?G G ?G !FE G", "G !E G ?G !F"],
@@ -106,8 +98,69 @@ export const catalog = {
   "VIII.1": ["VIII.1", 1, "G !A ?G G", "G !F G !E ?D D"],
   "VIII.2": ["VIII.2", 1, "G !A ?G G", "G !E G A ?G !G"],
   peregrinus: ["Tonus peregrinus", -1, "A !G B A !G ?F F", "G !D F ?F ED"],
+  goodson16: ["1916 · C6 Goodson", 0, "G !c B A", "A !d c c B c"],
+  humphreys: ["1916 · C65 Humphreys", 0, "c !c c B", "B !c c c B c"],
+  jones: ["1916 · C58 Jones", 2, "A !G F E", "B !c d F E D"],
+  c24: [
+    "1916 · C24 VII.5 · adapted",
+    1,
+    "A !c ?B B !A ?G B",
+    "A !B ?A A !G A ?G G",
+  ],
+  bourgeois: [
+    "1940 · 176 Bourgeois · opening adapted",
+    -1,
+    "c !d c B A G",
+    "B !A F G G F",
+  ],
+  brown: ["1940 · 643 Brown", -1, "A !G c c", "F !A G F E F"],
+  turton: ["1940 · 623 Turton", 1, "B !A F G", "E !F G A A G"],
+  monk651: ["1940 · 651 Monk", -2, "B !D E F", "G !A B B A B"],
+  corfe: ["1940 · 667 Corfe", 1, "B !A G A", "B !c B A A G"],
+  aldrich: ["1940 · 675 Aldrich", 3, "c !B c d", "c !B A A G A"],
+  goss: ["1940 · 680 Goss", 3, "A !c B d", "c !B A A G A"],
+  goss660: ["1940 · 660 Goss · I", 1, "G !B G E", "F !G A B #c d"],
+  goss660b: ["1940 · 660 Goss · II", 1, "A !d B G", "c !B A G F G"],
+  scottish: [
+    "Old Scottish Chant · S204 adapted",
+    -1,
+    "F !E F G",
+    "A !B A G G F",
+  ],
 };
-export const psalmModes = Object.keys(catalog).slice(9);
+// Keep a named canticle adaptation separate from the psalter's selectable tones.
+const models = {
+  c14: ["VIII.1", "1916 · C14"],
+  c18: ["IV.4", "1916 · C18"],
+  c44: ["VI", "1916 · C44"],
+  s3: ["II.1"],
+  s11: ["VII.7"],
+  s46: ["I.1"],
+  s177: ["I.1"],
+  s185: ["VIII.1"],
+  s190: ["peregrinus"],
+  s205: ["VIII.1"],
+  s208: ["I.1"],
+  s213: ["III.4"],
+  s217: ["II.1"],
+  s223: ["V.1"],
+  s231: ["VIII.1"],
+  s237: ["III.4"],
+  s242: ["peregrinus"],
+  s254: ["IV.2"],
+  s261: ["VIII.1"],
+  s267: ["I.1"],
+};
+export const psalmModes = Object.keys(catalog).filter(
+  (k) => /^[IV]+(\.\d+)?$/.test(k) || k === "peregrinus",
+);
+for (const [key, [tone, ref]] of Object.entries(models)) {
+  const [name, ...music] = catalog[tone];
+  catalog[key] = [
+    (ref || "1982 · " + key.toUpperCase()) + " · " + name + " adapted",
+    ...music,
+  ];
+}
 const starts = [
   1, 6, 9, 12, 15, 18, 19, 22, 24, 27, 30, 32, 35, 37, 38, 41, 44, 47, 50, 53,
   56, 59, 62, 65, 68, 69, 71, 73, 75, 78, 79, 82, 86, 89, 90, 93, 95, 98, 102,
@@ -138,14 +191,17 @@ export function pattern(id) {
       cue: t.includes("!"),
       optional: t.includes("?"),
       natural: t.includes("n"),
-      notes: [...t.replace(/[!?n]/g, "")].map((letter) => {
+      sharp: t.includes("#"),
+      notes: [...t.replace(/[!?n#]/g, "")].map((letter) => {
         const step = "CDEFGABcd".indexOf(letter),
           pitch = letter.toUpperCase();
-        const delta = t.includes("n")
-          ? 0
-          : key > 0
-            ? Number("FCG".slice(0, key).includes(pitch))
-            : -Number("BEAD".slice(0, -key).includes(pitch));
+        const delta = t.includes("#")
+          ? 1
+          : t.includes("n")
+            ? 0
+            : key > 0
+              ? Number("FCG".slice(0, key).includes(pitch))
+              : -Number("BEAD".slice(0, -key).includes(pitch));
         return {
           step,
           midi: [60, 62, 64, 65, 67, 69, 71, 72, 74][step] + delta,
