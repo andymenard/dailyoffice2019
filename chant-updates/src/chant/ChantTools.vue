@@ -12,9 +12,9 @@
     </select>
   </label>
   <label class="chant-tool" v-if="displayState.chantMode"
-    >Piano
+    >Pitch
     <select
-      aria-label="Piano pitch in semitones"
+      aria-label="Playback pitch in semitones"
       :value="transpose"
       @change="changePitch(Number($event.target.value))"
     >

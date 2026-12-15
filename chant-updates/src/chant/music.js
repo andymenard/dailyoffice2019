@@ -1,3 +1,4 @@
+import { veniteTrack } from "./cantor";
 import words from "./syllables.txt?raw";
 import endings from "./endings.json";
 const dict = new Map(
@@ -336,6 +337,8 @@ function setChant(rows, id, score, role) {
     const shape = JSON.stringify(form.halves);
     if (last !== shape) {
       first.score = strain;
+      if (!i && id === "venite" && ["venite", "goodson16"].includes(score))
+        first.cantor = veniteTrack(halves, manual);
       if (!manual) first.formula = form;
       last = shape;
     }

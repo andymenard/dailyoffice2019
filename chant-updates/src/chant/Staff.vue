@@ -16,13 +16,19 @@
       type="button"
       :aria-label="
         (playing === owner ? 'Stop' : 'Play') +
-        ' pitch preview · ' +
+        (cantor && instrument !== 'piano'
+          ? ' ' + vocalLabel + ' · '
+          : ' piano · ') +
         (speaker ? speaker + ' · ' : '') +
         (formula?.name || labels[score] || titles[score] || 'response')
       "
       :aria-pressed="playing === owner"
       @click="play"
-      title="Piano · Salamander Grand Piano by Alexander Holm (CC BY 3.0)"
+      :title="
+        cantor && instrument !== 'piano'
+          ? vocalLabel
+          : 'Piano · Salamander Grand Piano by Alexander Holm (CC BY 3.0)'
+      "
     >
       <Formula v-if="drawing" :score="drawing" :layout="layout" />
       <span
@@ -44,6 +50,11 @@
         playing === owner ? "■" : "▶"
       }}</span>
     </button>
+    <small
+      v-if="cantor && instrument !== 'piano'"
+      class="instruction control"
+      >{{ vocalLabel }}</small
+    >
     <small v-if="score === 'father'" class="instruction"
       >Sing on one pitch throughout, including the Amen.</small
     >
@@ -54,7 +65,7 @@
 </template>
 <script setup>
 import { computed, ref, onBeforeUnmount, watch } from "vue";
-import { tunes, playing, preview, stop } from "./player";
+import { instrument, tunes, playing, preview, stop } from "./player";
 import {
   staffWidth,
   staffLayout,
@@ -65,10 +76,18 @@ import Formula from "./Formula.vue";
 import { pitches } from "./repertoire";
 const props = defineProps({
   formula: Object,
+  cantor: Array,
   score: String,
   split: Boolean,
   speaker: String,
 });
+const vocalLabel = computed(
+  () =>
+    (instrument.value === "both" ? "Cantor + piano" : "Cantor") +
+    " · " +
+    props.cantor?.length / 2 +
+    " verses",
+);
 const owner = Symbol(),
   error = ref(false);
 async function play() {
@@ -78,6 +97,7 @@ async function play() {
       props.score,
       owner,
       props.formula ? pitches(props.formula) : undefined,
+      props.cantor,
     );
   } catch {
     error.value = true;
@@ -88,6 +108,7 @@ function cancel() {
 }
 onBeforeUnmount(cancel);
 watch(() => props.score, cancel);
+watch(() => props.cantor?.join(), cancel);
 const images = import.meta.glob("./*.png", { eager: true, import: "default" });
 const labels = {
   simple: "Psalm tone",

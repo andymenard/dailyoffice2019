@@ -5,6 +5,20 @@
     </summary>
     <div class="options">
       <label
+        >Playback<select
+          :value="instrument"
+          @change="changeInstrument($event.target.value)"
+        >
+          <option value="piano">Piano</option>
+          <option value="voice">Cantor</option>
+          <option value="both">Cantor + piano</option>
+        </select></label
+      >
+      <p v-if="instrument !== 'piano'">
+        The practice voice sings the Kyrie and Goodson Venite. Other settings
+        use piano. Changing pitch also changes the speed of sung playback.
+      </p>
+      <label
         >Canticle book<select
           aria-label="Canticle book"
           v-model="p.book"
@@ -78,6 +92,7 @@
   </details>
 </template>
 <script setup>
+import { instrument, changeInstrument } from "./player";
 import { computed } from "vue";
 import { musicPrefs as p } from "./settings";
 import {

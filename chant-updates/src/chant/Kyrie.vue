@@ -1,12 +1,16 @@
 <template>
   <figure class="litany">
-    <figcaption>Kyrie</figcaption>
+    <figcaption>
+      Kyrie<span class="control" v-if="instrument !== 'piano'">
+        · {{ sound }}</span
+      >
+    </figcaption>
     <button
       type="button"
       class="sing"
       :aria-label="
         (playing === owner ? 'Stop' : 'Play') +
-        ' pitch preview · Kyrie · ' +
+        (' ' + sound + ' · Kyrie · ') +
         lines.map((l) => l.content).join(' ')
       "
       :aria-pressed="playing === owner"
@@ -85,9 +89,15 @@
 <script setup>
 import { ref, onBeforeUnmount, onMounted, computed } from "vue";
 import { displayState } from "@/helpers/displayPreferences";
-import { playing, preview, stop, tunes } from "./player";
+import { instrument, playing, preview, stop, tunes } from "./player";
 import { staffWidth, unitsPerEm } from "./staffLayout";
 import { clef, sharp, filled, openHead } from "./musicSymbols";
+const sound = computed(
+  () =>
+    ({ piano: "Piano", voice: "Cantor", both: "Cantor + piano" })[
+      instrument.value
+    ],
+);
 const props = defineProps({ lines: Array });
 const owner = Symbol(),
   error = ref(false),
