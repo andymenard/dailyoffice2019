@@ -92,15 +92,8 @@ import { displayState } from "@/helpers/displayPreferences";
 import { instrument, playing, preview, stop, tunes } from "./player";
 import { staffWidth, unitsPerEm } from "./staffLayout";
 import { clef, sharp, filled, openHead } from "./musicSymbols";
-const sound = computed(
-  () =>
-    ({
-      piano: "Piano",
-      voice: "Cantor",
-      both: "Cantor + piano",
-      local: "On-device voice",
-      sampled: "Sampled voice",
-    })[instrument.value],
+const sound = computed(() =>
+  instrument.value === "local" ? "On-device voice" : "Piano",
 );
 const props = defineProps({ lines: Array });
 const owner = Symbol(),
@@ -112,7 +105,6 @@ async function play() {
     await preview(
       "kyrie",
       owner,
-      undefined,
       undefined,
       props.lines.map((l, i) => ({
         text: l.content,

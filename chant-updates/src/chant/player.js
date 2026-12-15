@@ -55,14 +55,12 @@ pair("dismiss", [
   [-69, 65, 69],
   [67, 64, 62, 60],
 ]);
-import { kyrieTrack, plan, loadVoice } from "./cantor";
 import { sing } from "./localSinger";
-import { sampled } from "./sampled";
-const choices = ["piano", "voice", "both", "local", "sampled"];
-export const instrument = shallowRef("piano");
+const choices = ["local", "piano"];
+export const instrument = shallowRef("local");
 try {
-  const value = localStorage.getItem("chantInstrument");
-  if (choices.includes(value)) instrument.value = value;
+  if (localStorage.getItem("chantInstrument") === "piano")
+    instrument.value = "piano";
 } catch {}
 export function changeInstrument(value) {
   if (!choices.includes(value)) return;
@@ -97,13 +95,7 @@ export function stop() {
   }
   nodes = [];
 }
-export async function preview(
-  id,
-  owner,
-  melody = tunes[id],
-  track = id === "kyrie" ? kyrieTrack : null,
-  localLines,
-) {
+export async function preview(id, owner, melody = tunes[id], localLines) {
   const wasPlaying = playing.value === owner;
   stop();
   if (wasPlaying) return;
@@ -112,27 +104,6 @@ export async function preview(
   try {
     context ||= new (window.AudioContext || window.webkitAudioContext)();
     const offset = transpose.value;
-    if (
-      localLines?.length &&
-      (instrument.value === "sampled" ||
-        (!track?.length && ["voice", "both"].includes(instrument.value)))
-    ) {
-      await context.resume();
-      if (token !== generation) return;
-      await sampled(
-        context,
-        localLines,
-        offset,
-        nodes,
-        () => token === generation,
-        () => {
-          if (token === generation) stop();
-        },
-        id === "kyrie",
-        instrument.value === "both",
-      );
-      return;
-    }
     if (instrument.value === "local" && localLines?.length) {
       await context.resume();
       if (token !== generation) return;
@@ -148,46 +119,13 @@ export async function preview(
       );
       return;
     }
-    const sung =
-      track?.length && ["both", "voice"].includes(instrument.value)
-        ? plan(track, offset)
-        : null;
-    const accompany = instrument.value === "both";
-    const notes = sung
-      ? []
-      : melody.map((n) => Math.sign(n) * (Math.abs(n) + offset));
-    const [_, buffer] = await Promise.all([
+    const notes = melody.map((n) => Math.sign(n) * (Math.abs(n) + offset));
+    await Promise.all([
       context.resume(),
-      sung ? loadVoice(context) : null,
-      sung
-        ? accompany
-          ? loadPiano(
-              context,
-              sung.flatMap((p) => p.notes.map((n) => n.midi)),
-            )
-          : null
-        : loadPiano(context, notes.filter(Boolean).map(Math.abs)),
+      loadPiano(context, notes.filter(Boolean).map(Math.abs)),
     ]);
     if (token !== generation) return;
     let t = context.currentTime + 0.08;
-    if (sung) {
-      const backing = context.createGain();
-      backing.gain.value = 0.24;
-      backing.connect(context.destination);
-      for (const part of sung) {
-        if (accompany)
-          for (const note of part.notes)
-            nodes.push(
-              strike(context, backing, note.midi, t + note.at, note.duration),
-            );
-        const vocal = context.createBufferSource();
-        vocal.buffer = buffer;
-        vocal.playbackRate.value = part.rate;
-        vocal.connect(context.destination);
-        vocal.start(t + part.at, part.start, part.duration);
-        nodes.push(vocal);
-      }
-    }
     notes.forEach((note, i) => {
       if (!note) {
         t += 0.28;

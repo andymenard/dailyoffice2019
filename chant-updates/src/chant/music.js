@@ -1,3 +1,4 @@
+import { cues } from "./staffLayout";
 import { veniteTrack } from "./cantor";
 import words from "./syllables.txt?raw";
 import endings from "./endings.json";
@@ -25,8 +26,10 @@ function mark(line, groups) {
   if (!normalize(text).endsWith(tail) || letters.length < tail.length) return;
   let at = letters.length - tail.length;
   line.marks = [];
+  line.pointing = [];
   for (const [i, g] of groups.entries()) {
     const n = g.replace(/[+*]/g, "").length;
+    line.pointing.push(letters[at].index);
     if (!i || /[+*]/.test(g))
       line.marks.push({
         start: letters[at].index,
@@ -224,13 +227,14 @@ function pointHalf(rows, groups, sung) {
       spare--;
     }
   }
-  if (sung) sung.push(chantLine(rows, use));
+
   let at = parts.length - use.length;
   for (const g of use) {
     const u = parts[at++];
     if (g.cue || g.notes.length > 1 || g.optional)
       cue(u, g.notes.length > 1, g.cue || g.optional, g.optional);
   }
+  if (sung) sung.push(chantLine(rows, use));
   return model;
 }
 // Keep the same optional notes and slurs as the pointed half verse.
@@ -238,16 +242,60 @@ function chantLine(rows, groups, manual) {
   const text = rows.map((l) => l.content).join(" ");
   const notes = groups.map((g) => g.notes.map((n) => n.midi));
   const recite = -notes[0][0];
+  // Carry exact text offsets through line wraps, independent of pronunciation.
   if (manual) {
+    const letters = [...text.matchAll(/[a-zᴏʀᴅ]/gi)];
+    let pos = letters.length - manual.join("").replace(/[+*]/g, "").length;
     const tail = notes.slice(1).flat();
-    const cadence = manual.flatMap((s) => {
+    const anchors = [];
+    const cadence = manual.flatMap((s, i) => {
       const group = tail.splice(0, s.startsWith("*") ? 2 : 1);
-      return s.split("+").map(() => group);
+      return s
+        .replace("*", "")
+        .split("+")
+        .map((piece) => {
+          anchors.push({ at: letters[pos].index, group, accent: i === 0 });
+          pos += piece.length;
+          return group;
+        });
     });
-    return { text, notes: [recite, ...cadence] };
+    return { text, notes: [recite, ...cadence], anchors };
   }
-  if (groups.length === 1 && notes[0].length > 1) return { text, notes };
-  return { text, notes: [recite, ...notes.slice(1)] };
+  const stops = units(rows).slice(-groups.length);
+  const anchors = stops.map((u, i) => ({
+    at:
+      rows
+        .slice(0, rows.indexOf(u.row))
+        .reduce((n, r) => n + r.content.length + 1, 0) + u.start,
+    group: notes[i],
+    accent: !!(groups[i].cue || groups[i].optional),
+  }));
+  return {
+    text,
+    notes: groups.length === 1 ? notes : [recite, ...notes.slice(1)],
+    anchors,
+  };
+}
+function responseLine(row, notes, id = row.score) {
+  const marks = (row.marks || []).filter((m) => m.accent);
+  const ticks = cues[id] || [];
+  const pins = marks
+    .slice(0, ticks.length)
+    .map((m, i) => ({ at: m.start, note: ticks[i] }));
+  // Retain unbolded syllables inside the cadence as well (sal-VA-tion).
+  if (
+    pins.length === 1 &&
+    row.pointing?.length === notes.length - pins[0].note &&
+    row.pointing[0] === pins[0].at
+  ) {
+    const anchors = row.pointing.map((at, i) => ({
+      at,
+      group: [Math.abs(notes[pins[0].note + i])],
+      accent: i === 0,
+    }));
+    return { text: row.content, notes, anchors };
+  }
+  return { text: row.content, notes, pins };
 }
 export function splitSong(id, rows) {
   const parts = [];
@@ -443,7 +491,7 @@ function complete(lines) {
         continue;
       }
     }
-    row.localLines = [{ text, notes: melody.filter(Boolean) }];
+    row.localLines = [responseLine(row, melody.filter(Boolean))];
     if (["unison", "father"].includes(row.score)) {
       for (const next of lines.slice(i + 1)) {
         if (next.score || !next.sung) break;
@@ -668,11 +716,25 @@ export function prepare(modules, role, options = {}) {
     }
     if (ps && !options.gregorian) {
       let track,
-        half = "";
+        half = [];
       const finish = (end = 62) => {
-        if (track && half.trim())
-          track.push({ text: half.trim(), notes: [-65, end] });
-        half = "";
+        if (track && half.length) {
+          const content = half.map((r) => r.content).join(" ");
+          const last = half.at(-1);
+          const shift = content.length - last.content.length;
+          const marks = (last.marks || []).map((m) => ({
+            ...m,
+            start: m.start + shift,
+          }));
+          track.push(
+            responseLine(
+              { content, marks },
+              [-65, end],
+              end === 67 ? "rise" : "fall",
+            ),
+          );
+        }
+        half = [];
       };
       for (const row of lines) {
         if (row.preface || !row.sung || /^glory be/i.test(row.content))
@@ -680,8 +742,8 @@ export function prepare(modules, role, options = {}) {
         if (row.score === "simple") track = row.localLines = [];
         if (!row.sung || /^glory be/i.test(row.content)) track = null;
         if (!track) continue;
-        half += " " + row.content;
-        if (half.includes("*")) finish(67);
+        half.push(row);
+        if (row.content.includes("*")) finish(67);
       }
       finish();
     }

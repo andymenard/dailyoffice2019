@@ -37,3 +37,9 @@ Rebuild in the client source tree with the dependencies above. Save the four JSO
     OFFICE_DIR=fixtures PSALMS=psalms.json CANTICLE_FIXTURE=canticles.json node_modules/.bin/vitest run src/chant/
 
 Always deploy public/voice and voiceIndex.json together. Bump the sample cache version in sampled.js when changing the bank. The pitch control changes frequency independently of duration. Syllable allocation uses the chant groups and right-aligns cadences. Unusual stress, words with several pronunciations, and short verses need listening review.
+
+## Current playback
+
+The live selector now offers On-device voice and Piano. New sessions and saved voice choices use the on-device synthesizer, and an explicit piano choice persists. The recordings above remain archival examples. The player no longer loads word samples.
+
+The printed text positions are carried by localLines. For canticles, anchors link character offsets to a group of pitches. The response pins use the same staff cue indices and text marks as the page. In the local synthesizer, underlay resolves these positions within words before rendering. A bold cue receives extra time, a slur keeps the vowel connected and a shared pitch is carried through the indicated text. Test the actual vocal output with the coverage and pointing suites as well as listening by ear.

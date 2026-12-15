@@ -33,6 +33,8 @@ import { align, wordsOf } from "./alignment";
 function phones(text) {
   return wordsOf(text)
     .map((word) => {
+      if (word === "power" || word === "powers")
+        return word === "power" ? "pWɚ" : "pWɚz";
       const seq = Object.hasOwn(lexicon, word) ? lexicon[word] : null;
       if (!seq) {
         const approx = word
@@ -55,15 +57,65 @@ function phones(text) {
     })
     .join(" ");
 }
-// Negative MIDI is the reciting note. Cadences align from the right.
-export function phrase(text, notes, offset = 0) {
-  const seq = phones(text);
-  const count = [...seq].filter(vowel).length;
+// Resolve text offsets one word at a time so an extra vowel can never
+// move an accent to a different word. Count from the end for suffixes.
+export function underlay({ text, notes, anchors = [], pins = [] }) {
+  const tokens = phones(text).split(" ");
+  const spans = [...text.matchAll(/[a-zᴏʀᴅ]+(?:[’'][a-zᴏʀᴅ]+)?/gi)];
+  const targets = anchors.length ? anchors : pins;
+  let count = 0;
+  const emphasis = new Set(),
+    points = [];
+  for (const [i, m] of spans.entries()) {
+    const here = targets.filter(
+      (t) => t.at >= m.index && t.at < m.index + m[0].length,
+    );
+    const inside = here.filter((t) => t.at > m.index);
+    let n = [...tokens[i]].filter(vowel).length;
+    // A contracted pronunciation may need an extra syllable (pow-er).
+    while (n < inside.length + 1) {
+      tokens[i] = tokens[i].replace(/([^iɪɛæɑɔʊuʌəɚYWEJO]*)$/, "ə$1");
+      n++;
+    }
+    for (const t of here) {
+      const k =
+        t.at === m.index
+          ? count
+          : count + n - inside.length + inside.indexOf(t);
+      if (t.accent || t.note !== undefined) emphasis.add(k);
+      points.push({ ...t, k });
+    }
+    count += n;
+  }
+  let groups = [];
+  if (anchors.length) {
+    let cur = [Math.abs(notes.flat()[0])],
+      j = 0;
+    for (let k = 0; k < count; k++) {
+      if (points[j]?.k === k) cur = points[j++].group;
+      groups.push(cur);
+    }
+  } else if (points.length) {
+    let k = 0,
+      n = 0;
+    for (const target of [...points, { k: count, note: notes.length }]) {
+      if (target.k > k) {
+        const slice = notes.slice(n, target.note);
+        const segment = slice.length ? slice : [notes[Math.max(0, n - 1)]];
+        groups.push(...align(segment, target.k - k));
+      }
+      k = target.k;
+      n = target.note;
+    }
+  } else groups = align(notes, count);
+  return { seq: tokens.join(" "), groups, emphasis };
+}
+export function phrase(text, notes, offset = 0, pointing = {}) {
+  const { seq, groups, emphasis } = underlay({ ...pointing, text, notes });
+  const count = groups.length;
   const held = notes[0] < 0;
   const tail = held ? notes.slice(1) : notes;
-  const pitches = align(notes, count).map((group) =>
-    group.map((n) => n - 12 + offset),
-  );
+  const pitches = groups.map((group) => group.map((n) => n - 12 + offset));
   const events = [];
   let k = 0;
   for (const c of seq) {
@@ -72,13 +124,15 @@ export function phrase(text, notes, offset = 0) {
     const dur = v
       ? k === count - 1
         ? 0.43
-        : !held && count === 7
-          ? [0.42, 0.19, 0.29, 0.17, 0.16, 0.24][k]
-          : k >= count - tail.length
-            ? 0.24
-            : c === "ə"
-              ? 0.115
-              : 0.17
+        : emphasis.has(k)
+          ? 0.315
+          : !held && count === 7
+            ? [0.42, 0.19, 0.29, 0.17, 0.16, 0.24][k]
+            : k >= count - tail.length
+              ? 0.24
+              : c === "ə"
+                ? 0.115
+                : 0.17
       : c === " "
         ? 0.033
         : "pbtdkg".includes(c)
@@ -88,10 +142,12 @@ export function phrase(text, notes, offset = 0) {
             : "rwj".includes(c)
               ? 0.073
               : 0.084;
-    for (const midi of group)
+    for (const [j, midi] of group.entries())
       events.push({
         c,
         midi,
+        joined: j > 0,
+        continues: j < group.length - 1,
         size: Math.round((dur * sampleRate) / (group.length > 1 ? 1.4 : 1)),
       });
     if (v) k++;
@@ -130,7 +186,7 @@ export function render(events) {
     coef = [0, 0, 0, 0],
     damp = [0, 0, 0, 0];
   let last = formants.ə;
-  for (const { c, midi, size } of events) {
+  for (const { c, midi, size, joined, continues } of events) {
     const glide = glides[c] || c;
     const head = formants[glide[0]] || last,
       end = formants[glide.at(-1)] || head;
@@ -174,7 +230,9 @@ export function render(events) {
             : 0;
       seed = (Math.imul(seed, 1664525) + 1013904223) | 0;
       const random = seed / 2147483648;
-      const amp = gain * clamp(Math.min(i, size - i) / 175);
+      const amp =
+        gain *
+        clamp(Math.min(joined ? 175 : i, continues ? 175 : size - i) / 175);
       const excitation = amp * (pulse + 0.012 * random);
       const hiss = noise
         ? random *
@@ -212,7 +270,9 @@ export function render(events) {
 
 // Keep just two half-verses of PCM in memory, including for long psalms.
 export function sing(context, lines, offset, nodes, active, done) {
-  const queue = lines.map(({ text, notes }) => phrase(text, notes, offset));
+  const queue = lines.map((line) =>
+    phrase(line.text, line.notes, offset, line),
+  );
   let index = 0,
     time = context.currentTime + 0.07;
   function schedule() {

@@ -12,7 +12,7 @@ function check(lines) {
     if (!l.score) continue;
     expect(l.localLines?.length, l.score + " " + l.content).toBeGreaterThan(0);
     for (const part of l.localLines) {
-      const events = phrase(part.text, part.notes);
+      const events = phrase(part.text, part.notes, 0, part);
       expect(
         events.every((e) => Number.isFinite(e.midi) && Number.isFinite(e.size)),
         part.text,

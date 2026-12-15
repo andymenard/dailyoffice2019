@@ -14,7 +14,7 @@ export const engravingWidths = {
   repeat: 914 / 2.625,
 };
 // Cue indices count notes, excluding bars.
-const cues = {
+export const cues = {
   "pre1-book": [1],
   "pre2-leader": [1, 2],
   "pre2-book": [1],

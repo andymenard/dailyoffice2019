@@ -85,12 +85,7 @@ const hasVoice = computed(
 );
 const vocalLabel = computed(
   () =>
-    ({
-      local: "On-device voice",
-      sampled: "Sampled voice",
-      voice: "Cantor",
-      both: "Cantor + piano",
-    })[instrument.value] +
+    "On-device voice" +
     (props.cantor ? " · " + props.cantor.length / 2 + " verses" : ""),
 );
 const owner = Symbol(),
@@ -102,7 +97,6 @@ async function play() {
       props.score,
       owner,
       props.formula ? pitches(props.formula) : undefined,
-      props.cantor,
       props.localLines,
     );
   } catch {
