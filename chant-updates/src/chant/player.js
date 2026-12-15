@@ -14,43 +14,21 @@ const pre = [
     [-67, 64, -62],
   ],
 ];
-const suffrages = [
-  [
-    [-67, 64, 66],
-    [-67, 67, 64],
-  ],
-  [
-    [-67, 64, 66],
-    [-67, 64, 66],
-  ],
-  [
-    [-67, 67, 64, 64],
-    [-67, 67, 64],
-  ],
-  [
-    [-67, 67, 64],
-    [-67, 67, 64, 64],
-  ],
-  [
-    [-67, 64, 66],
-    [-67, 67, 64],
-  ],
-  [
-    [-67, 64, 66],
-    [-67, 67, 64],
-  ],
-  [
-    [-67, 67, 64, 66],
-    [-67, 64, 66],
-  ],
-];
 const kyrie = [71, 69, 67, 67, 67, 66, 67];
 export const tunes = {
+  merbecke: [-72, 69, 71],
+  rise: [-65, 67],
+  fall: [-65, 62],
+  "easter-call": [-69, 0, -69, 65, 69],
+  "easter-reply": [-67, 0, 67, 64, 62, 60],
+  "call-easter": [-69, 65, 69, 0, -69],
+  "reply-easter": [67, 64, 62, 60, 0, -60],
   simple: [-65, 67, 0, -65, 62],
-  venite: [-67, 72, 71, 69, 0, -69, 74, 72, 71, 72],
+  venite: [-67, 72, 71, 69, 0, -69, 74, 72, 72, 71, 72],
   te: [-70, 62, 63, 65, 0, -67, 69, 70, 70, 69, 70],
   ben: [-67, 71, 69, 67, 0, -67, 64, 72, 71, 69, 67],
   father: [-64],
+  unison: [-67],
   amen: [-67],
   pray: [69, 67, 69],
   "sal-pray": [-67],
@@ -63,7 +41,7 @@ function pair(id, [call, answer]) {
   tunes[id + "-leader"] = call;
 }
 pre.forEach((notes, i) => pair("pre" + (i + 1), notes));
-suffrages.forEach((notes, i) => pair("suf" + i, notes));
+
 pair("hear", [
   [-69, 67, 69],
   [-69, 67, 69],
@@ -73,6 +51,18 @@ pair("dismiss", [
   [-69, 65, 69],
   [67, 64, 62, 60],
 ]);
+export const transpose = shallowRef(0);
+try {
+  const n = Number(localStorage.getItem("chantSemitones"));
+  if (Number.isInteger(n) && Math.abs(n) <= 12) transpose.value = n;
+} catch {}
+export function changePitch(n) {
+  stop();
+  transpose.value = n;
+  try {
+    localStorage.setItem("chantSemitones", String(n));
+  } catch {}
+}
 export const playing = shallowRef(null);
 let context,
   nodes = [];
@@ -91,13 +81,15 @@ export async function preview(id, owner) {
   playing.value = owner;
   try {
     context ||= new (window.AudioContext || window.webkitAudioContext)();
+    const offset = transpose.value;
+    const notes = tunes[id].map((n) => Math.sign(n) * (Math.abs(n) + offset));
     await Promise.all([
       context.resume(),
-      loadPiano(context, tunes[id].filter(Boolean).map(Math.abs)),
+      loadPiano(context, notes.filter(Boolean).map(Math.abs)),
     ]);
     if (playing.value !== owner) return;
     let t = context.currentTime + 0.04;
-    const notes = tunes[id];
+
     notes.forEach((note, i) => {
       if (!note) {
         t += 0.28;

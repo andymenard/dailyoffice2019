@@ -1,3 +1,4 @@
+import {transpose} from "../chant/player";
 import {loadPiano,strike} from "../chant/piano";
 /*
   Chant player
@@ -161,6 +162,8 @@ export function createChantPlayer({ onPosition, onEnd } = {}) {
     }
     // Browsers start audio suspended until a tap; play() is called from one.
     const request = generation
+    const shift=transpose.value
+    timeline={...timeline, notes:timeline.notes.map(n=>({...n,midi:n.midi+shift}))}
     try {
       await Promise.all([context.resume(),loadPiano(context,timeline.notes.map(n=>n.midi))])
     } catch {

@@ -3,7 +3,7 @@
     class="staff"
     :class="{
       father: score === 'father',
-      short: score === 'amen' || score === 'pray',
+      short: score === 'unison' || score === 'amen' || score === 'pray',
       reply: !split && score.endsWith('-book'),
       split,
     }"
@@ -41,7 +41,7 @@
       }}</span>
     </button>
     <small v-if="score === 'father'" class="instruction"
-      >Sing on E throughout, including the Amen.</small
+      >Sing on one pitch throughout, including the Amen.</small
     >
     <small v-if="error" role="status"
       >Audio is unavailable in this browser.</small
@@ -69,6 +69,11 @@ onBeforeUnmount(cancel);
 watch(() => props.score, cancel);
 const images = import.meta.glob("./*.png", { eager: true, import: "default" });
 const labels = {
+  simple: "Psalm tone",
+  merbecke: "Suffrages · Merbecke, Matins, 1550",
+  unison: "Creed · recite on G",
+  rise: "Recite on F, finish on G",
+  fall: "Recite on F, finish on D",
   "hear-leader": "O Lord, hear our prayer · recite on A, then G–A",
   "hear-book": "And let our cry come to you · recite on A, then G–A",
   "sal-pray": "Let us pray · recite on G",
@@ -77,7 +82,6 @@ const labels = {
   pray: "Let us pray · A–G–A",
 };
 const titles = {
-  simple: "Simple Tone · F–G / F–D",
   venite: "609 · R. Goodson",
   te: "613 · E. G. Monk",
   ben: "640 · V. Novello",

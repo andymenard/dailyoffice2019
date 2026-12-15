@@ -1,10 +1,10 @@
 <template>
-  <div v-for="module in prepared" :key="module.name">
+  <div :data-section="module.name" v-for="module in prepared" :key="module.name">
     <div
       v-for="(line, index) in module.lines.filter(
         (l) => l.line_type !== 'speaker' && !l.inKyrie,
       )"
-      :key="`${index}-${line.content}`"
+      :data-kind="line.line_type" :key="`${index}-${line.content}`"
       :class="{ 'chant-line': line.score && role === 'leader' }"
     >
       <Staff v-if="line.score" :score="line.score"

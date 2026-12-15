@@ -168,3 +168,51 @@ it("keeps the notated pitches when transposing the piano samples", () => {
     expect(Math.abs(12 * Math.log2(rate))).toBeLessThan(1.01);
   }
 });
+import endings from "./endings.json";
+import { sides } from "./booklet";
+import { changePitch, transpose } from "./player";
+it("keeps the Goodson reattack and accounts for every cadential note", () => {
+  expect(tunes.venite).toEqual([-67, 72, 71, 69, 0, -69, 74, 72, 72, 71, 72]);
+  for (const key of ["venite", "te", "ben"]) {
+    const notes = tunes[key],
+      split = notes.indexOf(0);
+    endings[key].forEach((groups, i) => {
+      const cadence = i % 2 ? notes.slice(split + 2) : notes.slice(1, split);
+      expect(
+        groups.reduce((n, g) => n + (g.startsWith("*") ? 2 : 1), 0),
+      ).toEqual(cadence.length);
+    });
+  }
+});
+it("preserves the engraving when changing playback pitch", () => {
+  const copy = [...tunes.venite];
+  changePitch(-7);
+  expect(transpose.value).toBe(-7);
+  expect(tunes.venite).toEqual(copy);
+  changePitch(0);
+});
+it("keeps both Easter dismissal orders and labels their acclamations", () => {
+  for (const before of [true, false]) {
+    const lines = ["Let us bless the Lord.", "Thanks be to God."].map(
+      (s, i) => ({
+        line_type: i ? "congregation_dialogue" : "leader_dialogue",
+        content: before
+          ? "Alleluia, alleluia. " + s
+          : s + " Alleluia. Alleluia.",
+      }),
+    );
+    const out = prepare([{ name: "Dismissal", lines }], "leader")[0].lines;
+    for (const row of out) {
+      expect(tunes[row.score]).toBeDefined();
+      expect(row.marks).toHaveLength(2);
+    }
+  }
+});
+it("folds legal sheets with blanks at the back", () => {
+  expect(sides(6)).toEqual([
+    [7, 0],
+    [1, 6],
+    [5, 2],
+    [3, 4],
+  ]);
+});

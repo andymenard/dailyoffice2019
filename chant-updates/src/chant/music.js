@@ -45,6 +45,10 @@ function entry(line) {
     { start: first.index, end: first.index + syllable.length, accent: true },
   ];
 }
+for (const w of "al-le-lu-ia re-gard-ed hand-maid-en bless-ed gen-er-a-tions sal-va-tion gen-tiles ev-er".split(
+  " ",
+))
+  dict.set(w.replaceAll("-", ""), w.split("-").pop());
 function simple(line) {
   const word = normalize(
     line.content.match(/[a-zᴏʀᴅ]+(?:[’']s)?(?=[^a-zᴏʀᴅ]*$)/i)?.[0] || "",
@@ -63,14 +67,69 @@ const pairs = [
   ["praisethelord", "pre4", "lord", "name be praised"],
   ["thelordbewithyou", "sal", "lord be with you", ""],
   ["letusblessthelord", "dismiss", "the lord", "thanks be to god"],
-  ["olordshowyourmercy", "suf0", "on us", "va tion"],
-  ["olordguidethose", "suf1", "ern us", "and truth"],
-  ["clotheyourministers", "suf2", "right eous ness", "with joy"],
-  ["olordsaveyourpeople", "suf3", "peo ple", "her i tance"],
-  ["givepeaceinourtime", "suf4", "o lord", "pow er"],
-  ["letnottheneedy", "suf5", "got ten", "a way"],
-  ["createinuscleanhearts", "suf6", "hearts o god", "from us"],
 ];
+// Matins, 1550, "O Lord save the King" and its answer. Apply one
+// cadential model to both sets of suffrages, including new petitions.
+const suffixes = [
+  "on us",
+  "va tion",
+  "ern us",
+  "and truth",
+  "eous ness",
+  "with joy",
+  "peo ple",
+  "i tance",
+  "o lord",
+  "pow er",
+  "got ten",
+  "a way",
+  "o god",
+  "from us",
+  "peace ful",
+  "good will",
+  "fen ses",
+  "whole world",
+  "of christ",
+  "to christ",
+];
+function suffrage(row) {
+  row.score = "merbecke";
+  const text = normalize(row.content);
+  const tail = suffixes.find((t) => text.endsWith(t.replace(" ", "")));
+  if (tail) mark(row, tail.split(" "));
+  else {
+    const syllables = row.content
+      .match(/[a-z]+/gi)
+      ?.flatMap((word) => {
+        const w = word.toLowerCase(),
+          last = dict.get(w);
+        return last ? [w.slice(0, -last.length), last] : [w];
+      })
+      .filter(Boolean);
+    if (syllables?.length >= 2) mark(row, syllables.slice(-2));
+  }
+}
+function phrase(row, score) {
+  row.sung = true;
+  row.score = score;
+  simple(row);
+}
+function seasonal(row, call) {
+  const matches = [...row.content.matchAll(/alleluia/gi)];
+  if (!matches.length) return;
+  const before = matches[0].index < 3;
+  row.score = before
+    ? call
+      ? "easter-call"
+      : "easter-reply"
+    : call
+      ? "call-easter"
+      : "reply-easter";
+  const start = matches[0].index;
+  row.marks ??= [];
+  row.marks.push({ start, end: start + 2, accent: true });
+  row.marks.sort((a, b) => a.start - b.start);
+}
 export function prepare(modules, role) {
   return modules.map((mod) => {
     const lines = mod.lines
@@ -83,6 +142,12 @@ export function prepare(modules, role) {
       head
     ];
     const ps = mod.name === "Psalms" || /^thepsalms?appointed/.test(head);
+    const song =
+      /Canticle|Nunc Dimittis|Invitatory/i.test(mod.name) ||
+      /^(magnificat|nuncdimittis|phoshilaron|jubilate|paschanostrum)$/.test(
+        head,
+      );
+    let inSuffrages = false;
     let isVerse = false,
       started = false,
       cursor = 0,
@@ -90,6 +155,49 @@ export function prepare(modules, role) {
     for (const [i, l] of lines.entries()) {
       const next = lines[i + 1],
         key = normalize(l.content || "");
+      if (l.line_type === "heading") inSuffrages = key.includes("suffrages");
+      const voice = ["leader", "congregation"].includes(l.line_type);
+      const follows = ["leader", "congregation"].includes(next?.line_type);
+      const antiphon =
+        key.startsWith("guideuswaking") ||
+        (mod.name === "Invitatory" &&
+          (l.line_type === "leader" || lines[i - 1]?.line_type === "leader") &&
+          !l.content.includes("*") &&
+          !key.startsWith("ocomeletussing"));
+      if (song && voice && antiphon && !ps) {
+        if (l.line_type !== "leader" || role === "leader")
+          phrase(l, l.line_type === "leader" ? "rise" : "fall");
+      } else if (song && voice && !cant && !ps && !l.content.includes("<")) {
+        l.sung = true;
+        if (!started) {
+          l.score = "simple";
+          started = true;
+        }
+        if (
+          l.content.includes("*") ||
+          !follows ||
+          (head === "phoshilaron"
+            ? /[.!]$/.test(l.content.trim())
+            : next.content.includes("*") || /[.!?;]$/.test(l.content.trim()))
+        )
+          simple(l);
+      }
+      if (/creed/i.test(mod.name) && voice) {
+        l.sung = true;
+        if (!started) {
+          l.score = "unison";
+          entry(l);
+          started = true;
+        }
+      }
+      if (
+        (l.line_type === "reader" || l.line_type === "leader") &&
+        key === "thewordofthelord" &&
+        normalize(next?.content || "") === "thanksbetogod"
+      ) {
+        if (role === "leader") phrase(l, "rise");
+        phrase(next, "fall");
+      }
       // The short prayers at Midday and Compline, BCP 2019 pp. 37 and 63.
       if (
         key === "olordhearourprayer" &&
@@ -133,7 +241,7 @@ export function prepare(modules, role) {
             simple(l);
         }
       }
-      if (cant && ["leader", "congregation"].includes(l.line_type)) {
+      if (cant && voice && !antiphon) {
         if (
           !started &&
           /^(ocomeletussing|wepraiseyou|blessedbethelord)/.test(key)
@@ -158,7 +266,22 @@ export function prepare(modules, role) {
         l.line_type === "leader_dialogue" &&
         next?.line_type === "congregation_dialogue"
       ) {
-        const match = pairs.find(([prefix]) => key.startsWith(prefix));
+        const match = pairs.find(([prefix]) =>
+          key.replace(/^(alleluia)+/, "").startsWith(prefix),
+        );
+        if (!match && !l.sung) {
+          if (
+            inSuffrages ||
+            normalize(next.content).startsWith("weentreatyou")
+          ) {
+            l.sung = next.sung = true;
+            if (role === "leader") suffrage(l);
+            suffrage(next);
+          } else {
+            if (role === "leader") phrase(l, "rise");
+            phrase(next, "fall");
+          }
+        }
         if (match) {
           const [, name, a, b] = match;
           l.sung = next.sung = true;
@@ -181,6 +304,10 @@ export function prepare(modules, role) {
           }
           if (b) mark(next, b.split(" "));
           else entry(next);
+          if (name === "dismiss") {
+            if (role === "leader") seasonal(l, true);
+            seasonal(next, false);
+          }
           if (name === "pre2" && role === "leader" && l.marks?.length) {
             const god = /\bGod\b/i.exec(l.content);
             if (god)
@@ -232,7 +359,19 @@ export function prepare(modules, role) {
           if (normalize(row.content).endsWith("amen")) break;
         }
       }
-      if (/collect/i.test(mod.name) && key === "amen") {
+      if (
+        /Dismissal|Conclusion|Collect|Prayers/i.test(mod.name) &&
+        l.line_type === "leader" &&
+        normalize(next?.content || "") === "amen" &&
+        role === "leader" &&
+        !l.score &&
+        !l.content.includes("<")
+      )
+        phrase(l, "rise");
+      if (
+        key === "amen" &&
+        (voice || l.line_type === "congregation_dialogue")
+      ) {
         l.score = "amen";
         l.sung = true;
         mark(l, ["a", "men"]);
@@ -251,6 +390,12 @@ export function prepare(modules, role) {
           }
           mark(next, ["a", "men"]);
         }
+      }
+    }
+    for (const row of lines) {
+      if (row.score && !row.marks?.length) {
+        if (row.score === "simple") entry(row);
+        else simple(row);
       }
     }
     return { ...mod, lines };
