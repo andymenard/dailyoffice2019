@@ -3,7 +3,6 @@
     class="staff"
     :class="{
       father: score === 'father',
-      short: score === 'unison' || score === 'amen' || score === 'pray',
       reply: !split && score.endsWith('-book'),
       split,
     }"
@@ -13,6 +12,7 @@
     </figcaption>
     <button
       class="audition"
+      :style="{ '--score-width': width }"
       type="button"
       :aria-label="
         (playing === owner ? 'Stop' : 'Play') +
@@ -24,7 +24,7 @@
       @click="play"
       title="Piano · Salamander Grand Piano by Alexander Holm (CC BY 3.0)"
     >
-      <Formula v-if="formula" :score="formula" />
+      <Formula v-if="drawing" :score="drawing" :layout="layout" />
       <span
         v-else
         v-for="key in score === 'kyrie' ? [score, 'repeat'] : [score]"
@@ -53,8 +53,14 @@
   </figure>
 </template>
 <script setup>
-import { ref, onBeforeUnmount, watch } from "vue";
-import { playing, preview, stop } from "./player";
+import { computed, ref, onBeforeUnmount, watch } from "vue";
+import { tunes, playing, preview, stop } from "./player";
+import {
+  staffWidth,
+  staffLayout,
+  responseScore,
+  engravingWidths,
+} from "./staffLayout";
 import Formula from "./Formula.vue";
 import { pitches } from "./repertoire";
 const props = defineProps({
@@ -109,13 +115,26 @@ const titles = {
   amen: "Amen",
   grace: "The Grace",
 };
+const drawing = computed(
+  () =>
+    props.formula ||
+    responseScore(
+      props.score,
+      tunes[props.score],
+      labels[props.score] || titles[props.score] || "Response",
+    ),
+);
+const layout = computed(() => drawing.value && staffLayout(drawing.value));
+const width = computed(() =>
+  staffWidth(layout.value?.width ?? engravingWidths[props.score] ?? 540),
+);
 </script>
 <style scoped>
 .staff {
   break-inside: avoid;
   break-after: avoid;
   margin: 1em auto 0.45em;
-  max-width: 31em;
+  max-width: 100%;
 }
 .notation,
 .notation img {
@@ -145,12 +164,9 @@ const titles = {
 .reply {
   margin: 0.2em 0 0.25em 19%;
 }
-.short {
-  width: 38%;
-}
 .staff.split {
   margin: 0.5em 0 0.15em 4.5em;
-  max-width: min(24em, calc(100% - 4.5em));
+  max-width: calc(100% - 4.5em);
 }
 @container chantline (width < 13.5em) {
   .staff.split {
@@ -159,7 +175,7 @@ const titles = {
   }
 }
 .staff .repeat {
-  width: 64%;
+  width: 64.28%;
   margin: 0.25em auto 0;
 }
 .instruction {
@@ -168,13 +184,6 @@ const titles = {
   font-style: italic;
   font-size: 0.76em;
   color: var(--ink-soft);
-}
-.staff.father {
-  width: 100%;
-}
-.staff.father .audition {
-  max-width: 12em;
-  margin: auto;
 }
 figcaption {
   font-size: 0.75em;
@@ -187,13 +196,20 @@ figcaption {
 .audition {
   display: block;
   position: relative;
-  width: 100%;
+  box-sizing: border-box;
+  width: calc(var(--score-width) + 1.35em);
+  max-width: 100%;
+  margin-inline: auto;
   padding: 0 1.35em 0 0;
   cursor: pointer;
   background: transparent;
   border: none;
   color: var(--ink);
   font: inherit;
+}
+.split .audition,
+.reply .audition {
+  margin-inline: 0;
 }
 .listen {
   position: absolute;
@@ -212,6 +228,7 @@ figcaption {
     display: none;
   }
   .audition {
+    width: var(--score-width);
     padding: 0;
   }
 }

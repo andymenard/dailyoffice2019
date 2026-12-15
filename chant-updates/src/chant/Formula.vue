@@ -1,6 +1,6 @@
 <template>
   <svg
-    viewBox="0 0 620 110"
+    :viewBox="'0 0 ' + layout.width + ' 110'"
     fill="currentColor"
     role="img"
     :aria-label="score.name"
@@ -8,7 +8,7 @@
     <path
       v-for="i in 5"
       :key="i"
-      :d="'M0 ' + (16 + i * 10) + 'H619'"
+      :d="'M0 ' + (16 + i * 10) + 'H' + (layout.width - 1)"
       stroke="currentColor"
       stroke-width="1"
     />
@@ -34,11 +34,17 @@
       />
     </g>
     <path
-      :d="'M' + layout.mid + ' 26v40 M611 26v40'"
+      v-for="bar in [...layout.bars, layout.width - 9]"
+      :key="'bar' + bar"
+      :d="'M' + bar + ' 26v40'"
       stroke="currentColor"
       stroke-width="1.5"
     />
-    <path d="M617 26v40" stroke="currentColor" stroke-width="4" />
+    <path
+      :d="'M' + (layout.width - 3) + ' 26v40'"
+      stroke="currentColor"
+      stroke-width="4"
+    />
     <g v-for="(g, i) in layout.groups" :key="i">
       <path
         v-if="g.cue || g.optional"
@@ -93,58 +99,8 @@
   </svg>
 </template>
 <script setup>
-import { computed } from "vue";
 import { clef, sharp, filled, openHead } from "./musicSymbols";
-const props = defineProps({ score: Object });
-const layout = computed(() => {
-  const { halves, key } = props.score;
-  const start = 51 + Math.abs(key) * 10;
-  const groups = [];
-  const width = (g) =>
-    g.recite ? 1.4 : g.notes.length > 1 ? 1.35 : g.optional ? 0.78 : 1;
-  const unit = (596 - start) / halves.flat().reduce((s, g) => s + width(g), 0);
-  let left = start,
-    mid;
-  for (const [i, half] of halves.entries()) {
-    if (i) {
-      mid = left + 6;
-      left += 12;
-    }
-    half.forEach((g, k) => {
-      const w = unit * width(g),
-        x = left + w / 2;
-      const notes = g.notes.map((n, j) => ({
-        ...n,
-        x:
-          x + (j - (g.notes.length - 1) / 2) * Math.min(19, w / g.notes.length),
-        y: 76 - n.step * 5,
-        open: k === half.length - 1 && j === g.notes.length - 1,
-      }));
-      const a = notes[0],
-        b = notes.at(-1);
-      groups.push({
-        ...g,
-        notes,
-        x,
-        arc:
-          "M" +
-          a.x +
-          " " +
-          (a.y + 7) +
-          " Q" +
-          x +
-          " " +
-          (Math.max(...notes.map((n) => n.y)) + 21) +
-          " " +
-          b.x +
-          " " +
-          (b.y + 7),
-      });
-      left += w;
-    });
-  }
-  return { mid, groups };
-});
+defineProps({ score: Object, layout: Object });
 </script>
 <style scoped>
 svg {

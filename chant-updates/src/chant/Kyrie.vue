@@ -16,6 +16,7 @@
         <svg
           v-for="(system, i) in systems"
           :key="i"
+          :style="{ width: staffWidth(system.width) }"
           :viewBox="'0 0 ' + system.width + ' 107'"
           aria-hidden="true"
           fill="currentColor"
@@ -85,6 +86,7 @@
 import { ref, onBeforeUnmount, onMounted, computed } from "vue";
 import { displayState } from "@/helpers/displayPreferences";
 import { playing, preview, stop, tunes } from "./player";
+import { staffWidth, unitsPerEm } from "./staffLayout";
 import { clef, sharp, filled, openHead } from "./musicSymbols";
 const props = defineProps({ lines: Array });
 const owner = Symbol(),
@@ -138,14 +140,13 @@ const systems = computed(() => {
     return { notes, id: line.id, weight };
   });
   const wideLetters = displayState.readingFont === "opendyslexic";
-  const rows = wideLetters || narrow.value ? parts.map((p) => [p]) : [parts];
-  return rows.map((row) => {
+  function system(row) {
     let x = 48;
     const widths = row.map(
       (p) =>
         p.notes.reduce((a, b) => a + b.width, 0) + (wideLetters ? 104 : 84),
     );
-    const span = Math.max(row.length === 1 ? 380 : 275, ...widths);
+    const span = Math.max(275, ...widths);
     for (const [index, p] of row.entries()) {
       p.start = x;
       const gap = (span - widths[index]) / 6;
@@ -161,17 +162,18 @@ const systems = computed(() => {
       x += 10;
     }
     return { width: x + 7, parts: row };
-  });
+  }
+  const full = system(parts);
+  return full.width <= available.value ? [full] : parts.map((p) => system([p]));
 });
-const narrow = ref(true);
+const available = ref(0);
 const holder = ref(null);
 let observer;
 onMounted(() => {
   observer = new ResizeObserver(([entry]) => {
-    narrow.value =
-      entry.contentRect.width /
-        parseFloat(getComputedStyle(holder.value).fontSize) <
-      25;
+    available.value =
+      (entry.contentRect.width * unitsPerEm) /
+      parseFloat(getComputedStyle(holder.value).fontSize);
   });
   observer.observe(holder.value);
 });
@@ -211,7 +213,7 @@ svg {
   display: block;
   width: 100%;
   height: auto;
-  max-height: 5.6em;
+  max-width: 100%;
   margin: auto;
   overflow: visible;
 }

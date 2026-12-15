@@ -22,10 +22,13 @@ h5{text-align:right}h5,figcaption,.instruction,.rubric,sup{font-size:.82em}
 p{margin:.15em 0}.row{display:flex}.left{text-align:right;flex:0 0 5.2em;padding-right:.75em}.right{flex:1}
 .indent,.indented,.indent-1{padding-left:1.4em}
 .cue,strong{font-weight:600}.slur{font-style:italic}.same{text-decoration:underline}.reciting{text-decoration:overline}.passing{text-decoration:underline dotted;text-underline-offset:.16em}
-figure{margin:.45em auto .2em}.split{margin-left:5.2em}.short,.father{width:36%}
+figure{margin:.45em auto .2em}.split{margin-left:5.2em}
 figure button,.notation,img,.systems,svg{width:100%;height:auto;display:block;border:0;background:none;color:black;padding:0;margin:0;font:inherit}
-.notation img{max-height: .89in;object-fit:contain}
-svg{max-height:1in;overflow:visible}svg text{font-size:23px;text-anchor:middle}
+.audition{width:var(--score-width);max-width:100%;margin-inline:auto}
+.split .audition,.reply .audition{margin-inline:0}
+.notation.repeat{width:64.28%;margin:.25em auto 0}
+.systems svg{margin-inline:auto}.systems svg+svg{margin-top:.45em}
+svg{max-width:100%;overflow:visible}svg text{font-size:23px;text-anchor:middle}
 .instruction{display:block}.listen,.control,[role=status],audio,.footnotes{display:none}
 [data-kind=spacer]{height:.35em}[data-kind=html] p{margin:.4em 0}
 @media print{body{background:white}nav{display:none}section{margin:0}}
