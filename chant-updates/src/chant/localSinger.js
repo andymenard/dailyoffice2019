@@ -29,19 +29,25 @@ const formants = {
 };
 const glides = { Y: "ɑɪ", W: "ɑʊ", E: "eɪ", O: "oʊ", J: "ɔɪ" };
 const vowel = (c) => "iɪɛæɑɔʊuʌəɚYWEJO".includes(c);
+import { align, wordsOf } from "./alignment";
 function phones(text) {
-  const words =
-    text
-      .toLowerCase()
-      .replaceAll("ᴏ", "o")
-      .replaceAll("ʀ", "r")
-      .replaceAll("ᴅ", "d")
-      .replaceAll("’", "'")
-      .match(/[a-z]+(?:'[a-z]+)?/g) || [];
-  return words
+  return wordsOf(text)
     .map((word) => {
       const seq = Object.hasOwn(lexicon, word) ? lexicon[word] : null;
-      if (!seq) throw Error("Missing pronunciation for " + word);
+      if (!seq) {
+        const approx = word
+          .replace(/sh/g, "ʃ")
+          .replace(/th/g, "θ")
+          .replace(/ch/g, "tʃ")
+          .replace(/[cq]/g, "k")
+          .replace(/x/g, "ks")
+          .replace(/a/g, "æ")
+          .replace(/e/g, "ɛ")
+          .replace(/[iy]/g, "ɪ")
+          .replace(/o/g, "ɑ")
+          .replace(/u/g, "ʌ");
+        return [...approx].some(vowel) ? approx : approx + "ə";
+      }
       return seq
         .replaceAll("ʔn̩", "tən")
         .replaceAll("ʲ", "")
@@ -55,21 +61,18 @@ export function phrase(text, notes, offset = 0) {
   const count = [...seq].filter(vowel).length;
   const held = notes[0] < 0;
   const tail = held ? notes.slice(1) : notes;
-  if (!count || (!held && count !== notes.length))
-    throw Error("Check syllables for " + text);
-  const pitches = [
-    ...Array(Math.max(0, count - tail.length)).fill(Math.abs(notes[0])),
-    ...tail.slice(-count),
-  ].map((n) => n - 12 + offset);
+  const pitches = align(notes, count).map((group) =>
+    group.map((n) => n - 12 + offset),
+  );
   const events = [];
   let k = 0;
   for (const c of seq) {
     const v = vowel(c);
-    const midi = pitches[Math.min(k, pitches.length - 1)];
+    const group = v ? pitches[k] : [pitches[Math.max(0, k - 1)].at(-1)];
     const dur = v
       ? k === count - 1
         ? 0.43
-        : !held
+        : !held && count === 7
           ? [0.42, 0.19, 0.29, 0.17, 0.16, 0.24][k]
           : k >= count - tail.length
             ? 0.24
@@ -85,11 +88,12 @@ export function phrase(text, notes, offset = 0) {
             : "rwj".includes(c)
               ? 0.073
               : 0.084;
-    events.push({
-      c,
-      midi: v ? midi : pitches[Math.max(0, k - 1)],
-      size: Math.round(dur * sampleRate),
-    });
+    for (const midi of group)
+      events.push({
+        c,
+        midi,
+        size: Math.round((dur * sampleRate) / (group.length > 1 ? 1.4 : 1)),
+      });
     if (v) k++;
   }
   return events;

@@ -54,7 +54,7 @@ it("keeps the last half and stops before the Gloria", () => {
   ]);
   expect(
     prepare([module], "leader", { gregorian: true })[0].lines[0].localLines,
-  ).toBeUndefined();
+  ).toBeDefined();
 });
 it.runIf(process.env.PSALMS)(
   "covers all psalm half verses in both translations",

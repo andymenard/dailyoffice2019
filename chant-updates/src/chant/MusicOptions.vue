@@ -10,18 +10,23 @@
           @change="changeInstrument($event.target.value)"
         >
           <option value="piano">Piano</option>
+          <option value="sampled">Sampled voice</option>
           <option value="local">On-device voice</option>
           <option value="voice">Cantor</option>
           <option value="both">Cantor + piano</option>
         </select></label
       >
-      <p v-if="instrument === 'local'">
-        Sings the Kyrie, Goodson Venite and simple-tone psalms on this device.
-        Pitch changes keep the same tempo. Other music uses piano.
+      <p v-if="instrument === 'sampled'">
+        Sings each staff on your device. Word samples download as needed.
+        Missing samples use the lighter on-device voice.
+      </p>
+      <p v-else-if="instrument === 'local'">
+        Sings each staff without downloading samples. Changing pitch keeps the
+        same tempo.
       </p>
       <p v-else-if="instrument !== 'piano'">
-        The practice voice sings the Kyrie and Goodson Venite. Other settings
-        use piano. Changing pitch also changes the speed of sung playback.
+        Uses recordings for the Kyrie and Goodson Venite and the sampled voice
+        elsewhere. Transposing recordings changes their speed.
       </p>
       <label
         >Canticle book<select

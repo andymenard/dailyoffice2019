@@ -99,6 +99,7 @@ const sound = computed(
       voice: "Cantor",
       both: "Cantor + piano",
       local: "On-device voice",
+      sampled: "Sampled voice",
     })[instrument.value],
 );
 const props = defineProps({ lines: Array });

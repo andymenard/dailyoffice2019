@@ -57,7 +57,8 @@ pair("dismiss", [
 ]);
 import { kyrieTrack, plan, loadVoice } from "./cantor";
 import { sing } from "./localSinger";
-const choices = ["piano", "voice", "both", "local"];
+import { sampled } from "./sampled";
+const choices = ["piano", "voice", "both", "local", "sampled"];
 export const instrument = shallowRef("piano");
 try {
   const value = localStorage.getItem("chantInstrument");
@@ -111,6 +112,27 @@ export async function preview(
   try {
     context ||= new (window.AudioContext || window.webkitAudioContext)();
     const offset = transpose.value;
+    if (
+      localLines?.length &&
+      (instrument.value === "sampled" ||
+        (!track?.length && ["voice", "both"].includes(instrument.value)))
+    ) {
+      await context.resume();
+      if (token !== generation) return;
+      await sampled(
+        context,
+        localLines,
+        offset,
+        nodes,
+        () => token === generation,
+        () => {
+          if (token === generation) stop();
+        },
+        id === "kyrie",
+        instrument.value === "both",
+      );
+      return;
+    }
     if (instrument.value === "local" && localLines?.length) {
       await context.resume();
       if (token !== generation) return;

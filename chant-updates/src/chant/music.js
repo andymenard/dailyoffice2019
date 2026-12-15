@@ -208,7 +208,7 @@ function fitHalf(groups, n) {
   if (n === 1) return [{ ...core[1], notes: core.flatMap((g) => g.notes) }];
   return core;
 }
-function pointHalf(rows, groups) {
+function pointHalf(rows, groups, sung) {
   const parts = units(rows);
   if (!parts.length) return groups;
   const model = fitHalf(groups, parts.length);
@@ -224,6 +224,7 @@ function pointHalf(rows, groups) {
       spare--;
     }
   }
+  if (sung) sung.push(chantLine(rows, use));
   let at = parts.length - use.length;
   for (const g of use) {
     const u = parts[at++];
@@ -231,6 +232,22 @@ function pointHalf(rows, groups) {
       cue(u, g.notes.length > 1, g.cue || g.optional, g.optional);
   }
   return model;
+}
+// Keep the same optional notes and slurs as the pointed half verse.
+function chantLine(rows, groups, manual) {
+  const text = rows.map((l) => l.content).join(" ");
+  const notes = groups.map((g) => g.notes.map((n) => n.midi));
+  const recite = -notes[0][0];
+  if (manual) {
+    const tail = notes.slice(1).flat();
+    const cadence = manual.flatMap((s) => {
+      const group = tail.splice(0, s.startsWith("*") ? 2 : 1);
+      return s.split("+").map(() => group);
+    });
+    return { text, notes: [recite, ...cadence] };
+  }
+  if (groups.length === 1 && notes[0].length > 1) return { text, notes };
+  return { text, notes: [recite, ...notes.slice(1)] };
 }
 export function splitSong(id, rows) {
   const parts = [];
@@ -281,9 +298,10 @@ function setChant(rows, id, score, role) {
         const a = { content: l.content.slice(0, split) },
           b = { content: l.content.slice(split + 1) };
         const form = pattern(score);
+        l.localLines = [];
         form.halves = [
-          pointHalf([a], form.halves[0]),
-          pointHalf([b], form.halves[1]),
+          pointHalf([a], form.halves[0], l.localLines),
+          pointHalf([b], form.halves[1], l.localLines),
         ];
         l.marks = [
           ...(a.marks || []),
@@ -319,7 +337,8 @@ function setChant(rows, id, score, role) {
       const tail = explicit[i]?.join("").replace(/[+*]/g, "");
       return tail && normalize(part.at(-1).content).endsWith(tail);
     });
-  let last = "";
+  let last = "",
+    track;
   for (let i = 0; i < halves.length; i += 2) {
     // Alternate the two strains of the double chant, ending the Gloria on II.
     const strain =
@@ -328,10 +347,13 @@ function setChant(rows, id, score, role) {
         : score;
     const first = halves[i][0],
       form = pattern(strain);
+    const sung = [];
     for (let j = 0; j < 2 && halves[i + j]; j++) {
       const part = halves[i + j];
-      if (manual) mark(part.at(-1), explicit[i + j]);
-      else form.halves[j] = pointHalf(part, form.halves[j]);
+      if (manual) {
+        mark(part.at(-1), explicit[i + j]);
+        sung.push(chantLine(part, form.halves[j], explicit[i + j]));
+      } else form.halves[j] = pointHalf(part, form.halves[j], sung);
       for (const line of part) recitingLine(line);
     }
     const shape = JSON.stringify(form.halves);
@@ -339,19 +361,11 @@ function setChant(rows, id, score, role) {
       first.score = strain;
       if (!i && id === "venite" && ["venite", "goodson16"].includes(score))
         first.cantor = veniteTrack(halves, manual);
-      if (first.cantor)
-        first.localLines = halves.map((part, j) => ({
-          text: part.map((l) => l.content).join(" "),
-          notes:
-            j % 2
-              ? [-69, 74, 72, 72, 71, 72]
-              : j === 0 && manual
-                ? [-67, 72, 71, 71, 69]
-                : [-67, 72, 71, 69],
-        }));
+      track = first.localLines = [];
       if (!manual) first.formula = form;
       last = shape;
     }
+    track.push(...sung);
   }
 }
 function gregorian(lines, mode) {
@@ -359,6 +373,7 @@ function gregorian(lines, mode) {
   let rows = [],
     show = true,
     last = "",
+    track,
     pair = [];
   function finish() {
     if (!rows.length) return;
@@ -369,17 +384,20 @@ function gregorian(lines, mode) {
   function render() {
     if (!pair.length) return;
     const form = { ...score, halves: [...score.halves] };
+    const sung = [];
     pair.forEach((half, j) => {
-      form.halves[j] = pointHalf(half, score.halves[j]);
+      form.halves[j] = pointHalf(half, score.halves[j], sung);
     });
     const shape = JSON.stringify(form.halves);
     if (show || shape !== last) {
       const first = pair[0][0];
       first.score = mode;
+      track = first.localLines = [];
       first.formula = form;
       show = false;
       last = shape;
     }
+    track.push(...sung);
     pair = [];
   }
   for (const l of lines) {
@@ -402,6 +420,39 @@ function gregorian(lines, mode) {
   render();
 }
 
+import { tunes } from "./player";
+function complete(lines) {
+  for (const [i, row] of lines.entries()) {
+    if (!row.score || row.localLines?.length) continue;
+    const melody = tunes[row.score];
+    if (!melody) continue;
+    let text = row.content;
+    const bar = melody.indexOf(0);
+    if (bar >= 0 && /easter/.test(row.score)) {
+      const leading = row.score.startsWith("easter");
+      const alleluia = leading
+        ? /^(?:\s*alleluia[,.!; ]*)+/i
+        : /(?:alleluia[,.!; ]*)+$/i;
+      const hit = text.match(alleluia);
+      if (hit) {
+        const rest = text.replace(alleluia, "");
+        row.localLines = [
+          { text: leading ? hit[0] : rest, notes: melody.slice(0, bar) },
+          { text: leading ? rest : hit[0], notes: melody.slice(bar + 1) },
+        ];
+        continue;
+      }
+    }
+    row.localLines = [{ text, notes: melody.filter(Boolean) }];
+    if (["unison", "father"].includes(row.score)) {
+      for (const next of lines.slice(i + 1)) {
+        if (next.score || !next.sung) break;
+        row.localLines.push({ text: next.content, notes: melody });
+      }
+    }
+  }
+  return lines;
+}
 export function prepare(modules, role, options = {}) {
   return modules.map((mod) => {
     const lines = mod.lines
@@ -413,7 +464,7 @@ export function prepare(modules, role, options = {}) {
     const id = songNames.get(head) || songNames.get(normalize(mod.name || ""));
     if (id) {
       setChant(lines, id, selection(id, options), role);
-      return { ...mod, lines };
+      return { ...mod, lines: complete(lines) };
     }
     const ps = mod.name === "Psalms" || /^thepsalms?appointed/.test(head);
     let inSuffrages = false;
@@ -652,6 +703,6 @@ export function prepare(modules, role, options = {}) {
         else simple(row);
       }
     }
-    return { ...mod, lines };
+    return { ...mod, lines: complete(lines) };
   });
 }

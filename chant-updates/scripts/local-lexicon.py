@@ -9,9 +9,16 @@ texts=['Lord Christ have mercy upon us Glory be to the Father and to the Son and
 for ps in json.load(open(sys.argv[1])):
     texts.extend(s for row in ps['verses'] for k,s in row.items() if 'half' in k and s)
 for song in json.load(open(sys.argv[2]))['canticles']:
-    if song['slug']=='venite':
-        texts.extend(row['content'] for rows in song['texts'].values() for row in rows)
-words=set(re.findall("[a-z]+(?:'[a-z]+)?",' '.join(texts).lower().translate(str.maketrans('ᴏʀᴅ’','ord\''))))
+    texts.extend(row['content'] for rows in song['texts'].values() for row in rows if row['line_type'] in ('congregation','leader'))
+for path in sys.argv[4:]:
+    for mod in json.load(open(path))['modules']:
+        if not re.search('Reading|Scripture',mod['name']):
+            texts.extend(row['content'] for row in mod['lines'] if row['line_type'] in ('leader','congregation','leader_dialogue','congregation_dialogue','reader'))
+texts.append("alleluia alleluias vouchsafe dost hast shalt thy thine show shew vouchsafe lettest cometh thee save beseech art hath")
+
+counts=collections.Counter(re.findall("[a-z]+(?:'[a-z]+)?",' '.join(texts).lower().translate(str.maketrans('ᴏʀᴅ’','ord\''))))
+words=list(counts)
+json.dump([k for k,n in counts.most_common()],open('.voice-words.json','w'))
 table={}
 for word in sorted(words):
     phones=voice.phonemize(word)[0]

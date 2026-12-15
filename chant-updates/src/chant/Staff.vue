@@ -48,7 +48,11 @@
         playing === owner ? "■" : "▶"
       }}</span>
     </button>
-    <small v-if="hasVoice" class="instruction control">{{ vocalLabel }}</small>
+    <small
+      v-if="hasVoice && (cantor || playing === owner)"
+      class="instruction control"
+      >{{ vocalLabel }}</small
+    >
     <small v-if="score === 'father'" class="instruction"
       >Sing on one pitch throughout, including the Amen.</small
     >
@@ -76,18 +80,18 @@ const props = defineProps({
   split: Boolean,
   speaker: String,
 });
-const hasVoice = computed(() =>
-  instrument.value === "local"
-    ? props.localLines?.length
-    : props.cantor && instrument.value !== "piano",
+const hasVoice = computed(
+  () => instrument.value !== "piano" && props.localLines?.length,
 );
-const vocalLabel = computed(() =>
-  instrument.value === "local"
-    ? "On-device voice · " + (props.score === "simple" ? "Psalm" : "Venite")
-    : (instrument.value === "both" ? "Cantor + piano" : "Cantor") +
-      " · " +
-      props.cantor?.length / 2 +
-      " verses",
+const vocalLabel = computed(
+  () =>
+    ({
+      local: "On-device voice",
+      sampled: "Sampled voice",
+      voice: "Cantor",
+      both: "Cantor + piano",
+    })[instrument.value] +
+    (props.cantor ? " · " + props.cantor.length / 2 + " verses" : ""),
 );
 const owner = Symbol(),
   error = ref(false);
@@ -248,6 +252,7 @@ figcaption {
   color: var(--ink);
 }
 @media print {
+  .instruction.control,
   .listen {
     display: none;
   }

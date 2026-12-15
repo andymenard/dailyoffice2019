@@ -24,3 +24,16 @@ The optional local voice is a JavaScript source-filter synthesizer. It uses a sm
     node scripts/preview-local.mjs | ffmpeg -f f32le -ar 16000 -i - -b:a 64k public/cantor/local-kyrie.mp3
 
 Get psalms.json from https://api.dailyoffice2019.com/api/v1/psalms. The table covers both Psalter translations. The voice uses isolated word pronunciations, so stress, homographs, biblical names and vowel reductions can be imperfect. Simple-tone psalms start at each psalm staff and omit the following Gloria. For other tones and texts without a local setting the button gives a piano preview. The voice queues two half-verses and transposes the pitch source without speeding up speech.
+
+## Sampled voice for all staves
+
+This supersedes the earlier limits. Sampled voice uses local pitch-synchronous overlap-add on 147 Hz speech units. The Kyrie has two phrase samples. Other scores use individually indexed words and bring in the required MP3 banks from this site. Each compressed bank is cached when Cache Storage is available. Only four decoded banks are retained between requests. If a word or bank is missing, the phrase uses the lighter on-device synthesizer, with approximate letter sounds for new names. On-device voice can also be selected directly for all staves. Cantor modes retain existing recordings when available, with sampled playback elsewhere.
+
+Rebuild in the client source tree with the dependencies above. Save the four JSON responses from /api/v1/office/{office}/{date} as files named morning_prayer, evening_prayer, midday_prayer and compline in fixtures. The lexicon and word ordering depend on the inputs.
+
+    python scripts/local-lexicon.py psalms.json canticles.json en_US-joe-medium.onnx fixtures/{morning_prayer,evening_prayer,midday_prayer,compline}
+    python scripts/bank.py en_US-joe-medium.onnx
+    python scripts/kyrie-bank.py en_US-joe-medium.onnx
+    OFFICE_DIR=fixtures PSALMS=psalms.json CANTICLE_FIXTURE=canticles.json node_modules/.bin/vitest run src/chant/
+
+Always deploy public/voice and voiceIndex.json together. Bump the sample cache version in sampled.js when changing the bank. The pitch control changes frequency independently of duration. Syllable allocation uses the chant groups and right-aligns cadences. Unusual stress, words with several pronunciations, and short verses need listening review.
