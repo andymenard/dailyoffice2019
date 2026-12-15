@@ -173,7 +173,7 @@ import { sides } from "./booklet";
 import { changePitch, transpose } from "./player";
 it("keeps the Goodson reattack and accounts for every cadential note", () => {
   expect(tunes.venite).toEqual([-67, 72, 71, 69, 0, -69, 74, 72, 72, 71, 72]);
-  for (const key of ["venite", "te", "ben"]) {
+  for (const key of ["venite", "te", "ben", "mag", "nunc", "phos"]) {
     const notes = tunes[key],
       split = notes.indexOf(0);
     endings[key].forEach((groups, i) => {
@@ -215,4 +215,48 @@ it("folds legal sheets with blanks at the back", () => {
     [5, 2],
     [3, 4],
   ]);
+});
+it("sets the evening songs independently from the psalms in both roles", () => {
+  const cases = [
+    ["Magnificat", "My soul magnifies the Lord, *", "mag", "fies"],
+    [
+      "Nunc Dimittis",
+      "Lord, now let your servant depart in peace, *",
+      "nunc",
+      "part",
+    ],
+    [
+      "Phos Hilaron",
+      "pure brightness of the everliving Father in heaven, *",
+      "phos",
+      "in",
+    ],
+    [
+      "Jubilate",
+      "O be joyful in the Lord, all you lands; *",
+      "champneys",
+      "all",
+    ],
+  ];
+  for (const role of ["leader", "book"])
+    for (const [title, content, score, cue] of cases) {
+      const row = prepare(
+        [
+          {
+            name: "First Canticle",
+            lines: [
+              { line_type: "heading", content: title },
+              { line_type: "congregation", content },
+            ],
+          },
+        ],
+        role,
+      )[0].lines[1];
+      expect(row.score).toBe(score);
+      expect(content.slice(row.marks[0].start, row.marks[0].end)).toBe(cue);
+    }
+});
+it("keeps both suffrage roles on the Preces reciting pitch and preserves the intervals", () => {
+  expect(tunes.merbecke).toEqual([tunes["pre1-leader"][0], 64, 66]);
+  expect(tunes.merbecke.map(Math.abs)).toEqual([72, 69, 71].map((n) => n - 5));
 });

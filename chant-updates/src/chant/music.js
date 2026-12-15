@@ -130,6 +130,31 @@ function seasonal(row, call) {
   row.marks.push({ start, end: start + 2, accent: true });
   row.marks.sort((a, b) => a.start - b.start);
 }
+// Recite through line wraps. The asterisk closes the three-note
+// mediation, the answering half has five independent notes.
+const syllables = new Map(
+  words
+    .trim()
+    .split(/\s+/)
+    .map((w) => [w.replaceAll("-", ""), w.split("-")]),
+);
+for (const w of "al-le-lu-ia a-dam cov-ers be-hold-ing a-bound-ing fath-om gra-cious dawn-ing sa-cri-ficed do-min-ion al-so res-ur-rec-tion fall-en a-sleep a-live spir-it on-ly glo-ry ex-alt heav-ens ev-er right-eous right-eous-ness ma-jes-ty cher-u-bim tem-ple fa-thers pow-ers en-fold-ing a-bove glo-ri-fy wa-ters ev-il a-gain giv-ing wor-ship pres-ence ev-er-last-ing gen-er-a-tions thank-ful sing-ing a-lone oth-er por-tals en-shrouds dark-ness sal-va-tion bor-ders bright-ness al-ways o-pen off-spring ar-ray com-pas-sion de-serve sin-ners wick-ed-ness for-give re-pent good-ness prais-es a-ges a-men".split(
+  " ",
+))
+  syllables.set(w.replaceAll("-", ""), w.split("-"));
+function pointAlternate(line) {
+  const count = line.content.includes("*") ? 3 : 5;
+  const parts = [...line.content.matchAll(/[a-zᴏʀᴅ]+/gi)].flatMap((m) => {
+    const word = normalize(m[0]);
+    let start = m.index;
+    return (syllables.get(word) || [word]).map((piece) => {
+      const result = { start, end: start + piece.length, accent: true };
+      start += piece.length;
+      return result;
+    });
+  });
+  if (parts.length) line.marks = [parts[Math.max(0, parts.length - count)]];
+}
 export function prepare(modules, role) {
   return modules.map((mod) => {
     const lines = mod.lines
@@ -138,9 +163,14 @@ export function prepare(modules, role) {
     const head = normalize(
       lines.find((l) => l.line_type === "heading")?.content || "",
     );
-    const cant = { venite: "venite", tedeumlaudamus: "te", benedictus: "ben" }[
-      head
-    ];
+    const cant = {
+      magnificat: "mag",
+      nuncdimittis: "nunc",
+      phoshilaron: "phos",
+      venite: "venite",
+      tedeumlaudamus: "te",
+      benedictus: "ben",
+    }[head];
     const ps = mod.name === "Psalms" || /^thepsalms?appointed/.test(head);
     const song =
       /Canticle|Nunc Dimittis|Invitatory/i.test(mod.name) ||
@@ -164,23 +194,29 @@ export function prepare(modules, role) {
           (l.line_type === "leader" || lines[i - 1]?.line_type === "leader") &&
           !l.content.includes("*") &&
           !key.startsWith("ocomeletussing"));
-      if (song && voice && antiphon && !ps) {
+      if (voice && key.startsWith("guideuswaking") && head === "nuncdimittis") {
+        l.sung = true;
+        l.score = "nunc";
+        const first = { content: l.content.split(";")[0] };
+        mark(first, ["us", "sleep", "ing"]);
+        mark(l, ["we", "may", "rest", "in", "peace"]);
+        l.marks = [...(first.marks || []), ...(l.marks || [])];
+      } else if (song && voice && antiphon && !ps) {
         if (l.line_type !== "leader" || role === "leader")
           phrase(l, l.line_type === "leader" ? "rise" : "fall");
       } else if (song && voice && !cant && !ps && !l.content.includes("<")) {
         l.sung = true;
         if (!started) {
-          l.score = "simple";
+          l.score = "champneys";
           started = true;
         }
         if (
           l.content.includes("*") ||
           !follows ||
-          (head === "phoshilaron"
-            ? /[.!]$/.test(l.content.trim())
-            : next.content.includes("*") || /[.!?;]$/.test(l.content.trim()))
+          next.content.includes("*") ||
+          /[.!?;]$/.test(l.content.trim())
         )
-          simple(l);
+          pointAlternate(l);
       }
       if (/creed/i.test(mod.name) && voice) {
         l.sung = true;
@@ -244,7 +280,8 @@ export function prepare(modules, role) {
       if (cant && voice && !antiphon) {
         if (
           !started &&
-          /^(ocomeletussing|wepraiseyou|blessedbethelord)/.test(key)
+          (/^(ocomeletussing|wepraiseyou|blessedbethelord)/.test(key) ||
+            ["mag", "phos", "nunc"].includes(cant))
         ) {
           started = true;
           l.score = cant;
@@ -394,7 +431,7 @@ export function prepare(modules, role) {
     }
     for (const row of lines) {
       if (row.score && !row.marks?.length) {
-        if (row.score === "simple") entry(row);
+        if (["simple", "phos", "champneys"].includes(row.score)) entry(row);
         else simple(row);
       }
     }

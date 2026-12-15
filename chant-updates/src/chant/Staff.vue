@@ -82,6 +82,10 @@ const labels = {
   pray: "Let us pray · A–G–A",
 };
 const titles = {
+  mag: "C30 · Elvey",
+  nunc: "C54 · Anonymous",
+  phos: "Sebaste · J. Stainer",
+  champneys: "C26 · Champneys",
   venite: "609 · R. Goodson",
   te: "613 · E. G. Monk",
   ben: "640 · V. Novello",
