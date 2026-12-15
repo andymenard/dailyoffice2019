@@ -260,3 +260,46 @@ it("keeps both suffrage roles on the Preces reciting pitch and preserves the int
   expect(tunes.merbecke).toEqual([tunes["pre1-leader"][0], 64, 66]);
   expect(tunes.merbecke.map(Math.abs)).toEqual([72, 69, 71].map((n) => n - 5));
 });
+import {
+  songs,
+  books,
+  selection,
+  pattern,
+  pitches,
+  bernard,
+  catalog,
+} from "./repertoire";
+it("keeps the original piano pitches in the new notation", () => {
+  for (const key of ["mag", "nunc", "phos", "te", "venite", "ben", "champneys"])
+    expect(pitches(pattern(key))).toEqual(tunes[key]);
+});
+it("sets every song from every book and respects individual overrides", () => {
+  for (const book of Object.keys(books))
+    for (const [, id] of songs) {
+      const key = selection(id, { book });
+      expect(catalog[key]).toBeDefined();
+      expect(selection(id, { book, overrides: { [id]: "mag" } })).toBe("mag");
+    }
+  expect(bernard(109)).toBe("IV.4");
+  expect(bernard(119)).toBe("VI");
+  expect(bernard(1)).toBe("I.1");
+});
+it("ties short sung syllables to the same slurs in the staff and preserves the pitches", () => {
+  const lines = ["Praise God *", "sing praise."].map((content) => ({
+    content,
+    line_type: "congregation",
+  }));
+  for (const key of Object.keys(catalog)) {
+    const result = prepare([{ name: "Magnificat", lines }], "book", {
+      overrides: { magnificat: key },
+    })[0].lines;
+    const score = result[0].formula;
+    expect(pitches(score)).toEqual(pitches(pattern(key)));
+    result.forEach((line, i) => {
+      expect(line.marks.filter((m) => m.slur)).toHaveLength(
+        score.halves[i].filter((g) => g.notes.length > 1).length,
+      );
+      expect(line.marks[0].accent).toBe(true);
+    });
+  }
+});

@@ -21,7 +21,12 @@
         ><span
           v-for="(s, i) in pieces"
           :key="i"
-          :class="{ cue: s.accent, slur: s.slur, same: s.same }"
+          :class="{
+            cue: s.accent,
+            slur: s.slur,
+            same: s.same,
+            passing: s.optional,
+          }"
           >{{ s.text }}</span
         >
       </p>
@@ -56,6 +61,10 @@ html[data-reading-font="opendyslexic"] .cue {
 }
 .slur {
   font-style: italic;
+}
+.passing {
+  text-decoration: underline dotted;
+  text-underline-offset: 0.16em;
 }
 .same {
   text-decoration: underline;

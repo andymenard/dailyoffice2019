@@ -142,20 +142,243 @@ for (const w of "al-le-lu-ia a-dam cov-ers be-hold-ing a-bound-ing fath-om gra-c
   " ",
 ))
   syllables.set(w.replaceAll("-", ""), w.split("-"));
-function pointAlternate(line) {
-  const count = line.content.includes("*") ? 3 : 5;
-  const parts = [...line.content.matchAll(/[a-zᴏʀᴅ]+/gi)].flatMap((m) => {
-    const word = normalize(m[0]);
-    let start = m.index;
-    return (syllables.get(word) || [word]).map((piece) => {
-      const result = { start, end: start + piece.length, accent: true };
-      start += piece.length;
-      return result;
-    });
-  });
-  if (parts.length) line.marks = [parts[Math.max(0, parts.length - count)]];
+import {
+  songs,
+  pattern,
+  selection,
+  bernard,
+  psalmModes,
+  sets,
+} from "./repertoire";
+const songNames = new Map(
+  songs.flatMap(([name, id]) => [
+    [normalize(name), id],
+    [id, id],
+  ]),
+);
+for (const w of `ac-claim ac-claims ac-cord-ance a-dor-a-ble ad-vo-cate an-a-ni-as a-pos-tles ap-peal ar-mor ar-my as-sured a-za-ri-as be-gan be-hold-est be-liev-ers be-tween bot-tom bring-ing cap-tains char-i-ots con-demn con-stant cor-ners cov-er-eth cre-a-tion day-spring de-clared draw-eth dwell-est end-less en-dur-eth en-shroud-eth e-ter-nal ev-er-liv-ing ev-ery-thing ev-ery-where fam-i-ly fath-om-less fel-low-ship fir-ma-ment first-fruits fore-fa-ther for-give-ness for-ty giv-er glad-some glo-ri-fied glo-ri-ous-ly got-ten guid-ed hand-maid-en hard-en heart-i-ly heav-en-ly hence-forth hold-est hol-pen hom-age im-ag-i-na-tion in-deed in-hab-i-tants je-sus king-ly leav-en let-test light-en light-nings like-wise liv-eth long-er low-li-ness mag-ni-fied mag-ni-fies mar-tyrs mi-sa-el moun-tain nei-ther num-bered o-pen-ly o-ver-came o-ver-come par-don pass-o-ver phar-aoh por-tals pre-pare prom-ised proph-et prov-o-ca-tion ra-di-ance reck-on re-gard-ed re-joic-ing re-mem-ber-ing re-mis-sion re-nown re-vealed rich-ly rid-er ris-en rul-er sa-ba-oth seat-ed ser-a-phim set-ting sharp-ness shin-ing show-er show-ers sin-cer-i-ty sit-test sit-teth sow-ing spir-its splen-dor suf-fer-ing sure-ly sur-pass-es sur-pass-eth sur-pass-ing tak-est temp-ta-tion tempt-ed there-fore thy-self to-day took-est tri-umphed trum-pets trust-ed un-bound-ed u-ni-verse un-leav-ened un-wor-thy up-lift-ed ves-per vir-gin vis-it-ed vouch-safe where-by will-eth work-er wor-ships your-selves bless-ed voic-es ho-ly sav-ior re-joic-es be-fore heav-en peo-ple on-ly al-so pow-er gen-tiles be-yond di-eth eat-ing go-eth a-bra-ham`.split(
+  " ",
+))
+  syllables.set(w.replaceAll("-", ""), w.split("-"));
+function units(rows) {
+  return rows.flatMap((row) =>
+    [...row.content.matchAll(/[a-zᴏʀᴅ]+(?:[’']s)?/gi)].flatMap((m) => {
+      const word = normalize(m[0].replace(/[’']s$/i, ""));
+      let start = m.index;
+      const parts = syllables.get(word) || [word];
+      return parts.map((s, i) => {
+        const end =
+          i === parts.length - 1 ? m.index + m[0].length : start + s.length;
+        const u = {
+          row,
+          start,
+          end,
+          last: i === parts.length - 1,
+          weak: i > 0,
+        };
+        start = end;
+        return u;
+      });
+    }),
+  );
 }
-export function prepare(modules, role) {
+function cue(u, slur = false, accent = true, optional = false) {
+  (u.row.marks ??= []).push({
+    start: u.start,
+    end: u.end,
+    accent,
+    slur,
+    optional,
+  });
+}
+// Only merge pitches on genuinely short half-verses. The score for that
+// verse is generated from the merged groups, including the same slurs.
+function fitHalf(groups, n) {
+  let core = groups.filter((g) => !g.optional);
+  if (n >= core.length) return groups;
+  while (core.length > Math.max(2, n)) {
+    const i = core.length - 2;
+    const j = core.length > 3 ? i - 1 : i;
+    core.splice(j, 2, {
+      ...core[j],
+      notes: [...core[j].notes, ...core[j + 1].notes],
+    });
+  }
+  if (n === 1) return [{ ...core[1], notes: core.flatMap((g) => g.notes) }];
+  return core;
+}
+function pointHalf(rows, groups) {
+  const parts = units(rows);
+  if (!parts.length) return groups;
+  const model = fitHalf(groups, parts.length);
+  const use = model.filter((g) => !g.optional);
+  // Optional passing notes accommodate an unaccented intervening syllable.
+  let spare = parts.length - use.length;
+  for (let i = model.length - 1; i > 0 && spare > 0; i--) {
+    if (!model[i].optional) continue;
+    const k = use.indexOf(model[i + 1]);
+    const u = parts[parts.length - use.length + k - 1];
+    if (u?.weak) {
+      use.splice(k, 0, model[i]);
+      spare--;
+    }
+  }
+  let at = parts.length - use.length;
+  for (const g of use) {
+    const u = parts[at++];
+    if (g.cue || g.notes.length > 1 || g.optional)
+      cue(u, g.notes.length > 1, g.cue || g.optional, g.optional);
+  }
+  return model;
+}
+function splitSong(id, rows) {
+  const parts = [];
+  let part = [];
+  const traditional = rows.some((l) =>
+    /\b(thou|thy|thine|thee|hath|ye|art|doth)\b/i.test(l.content),
+  );
+  const skip =
+    {
+      venite: traditional ? [] : [13],
+      jubilate: traditional ? [1, 3, 6] : [1, 4, 6],
+      phoshilaron: [0, 3, 7],
+      tedeum: traditional ? [] : [10],
+      benedictus: traditional ? [10, 11] : [4, 12, 20],
+      magnaetmirabilia: traditional ? [] : [0, 5],
+      quaeritedominum: traditional ? [] : [9],
+      paschanostrum: traditional ? [2] : [],
+      gloriainexcelsis: traditional ? [2, 4] : [2, 4, 6, 8, 14, 16],
+    }[id] || [];
+  // A wrapped half-verse continues until its last line or an explicit star.
+  rows.forEach((l, i) => {
+    part.push(l);
+    if (!l.content.includes("*") && skip.includes(i) && rows[i + 1]) return;
+    parts.push(part);
+    part = [];
+  });
+  return parts;
+}
+function setChant(rows, id, score, role) {
+  let verses = [];
+  for (let i = 0; i < rows.length; i++) {
+    const l = rows[i],
+      key = normalize(l.content || "");
+    if (
+      !["leader", "congregation"].includes(l.line_type) ||
+      !key ||
+      l.content.includes("<")
+    )
+      continue;
+    if (key.startsWith("guideuswaking")) {
+      const split = l.content.indexOf(";");
+      if (split >= 0) {
+        const a = { content: l.content.slice(0, split) },
+          b = { content: l.content.slice(split + 1) };
+        const form = pattern(score);
+        form.halves = [
+          pointHalf([a], form.halves[0]),
+          pointHalf([b], form.halves[1]),
+        ];
+        l.marks = [
+          ...(a.marks || []),
+          ...(b.marks || []).map((m) => ({
+            ...m,
+            start: m.start + split + 1,
+            end: m.end + split + 1,
+          })),
+        ];
+        l.sung = true;
+        l.score = score;
+        l.formula = form;
+        continue;
+      }
+    }
+    if (
+      ["venite", "jubilate", "paschanostrum"].includes(id) &&
+      (l.line_type === "leader" || rows[i - 1]?.line_type === "leader") &&
+      !l.content.includes("*")
+    ) {
+      if (l.line_type !== "leader" || role === "leader")
+        phrase(l, l.line_type === "leader" ? "rise" : "fall");
+      continue;
+    }
+    l.sung = true;
+    verses.push(l);
+  }
+  const halves = splitSong(id, verses);
+  const explicit = sets.mixed[id] === score && endings[score];
+  const manual =
+    explicit &&
+    halves.every((part, i) => {
+      const tail = explicit[i]?.join("").replace(/[+*]/g, "");
+      return tail && normalize(part.at(-1).content).endsWith(tail);
+    });
+  let last = "";
+  for (let i = 0; i < halves.length; i += 2) {
+    const first = halves[i][0],
+      form = pattern(score);
+    for (let j = 0; j < 2 && halves[i + j]; j++) {
+      const part = halves[i + j];
+      if (manual) mark(part.at(-1), explicit[i + j]);
+      else form.halves[j] = pointHalf(part, form.halves[j]);
+    }
+    const shape = JSON.stringify(form.halves);
+    if (last !== shape) {
+      first.score = score;
+      if (!manual) first.formula = form;
+      last = shape;
+    }
+  }
+}
+function gregorian(lines, mode) {
+  const score = pattern(mode);
+  let rows = [],
+    show = true,
+    last = "",
+    pair = [];
+  function finish() {
+    if (!rows.length) return;
+    pair.push(rows);
+    rows = [];
+    if (pair.length === 2) render();
+  }
+  function render() {
+    if (!pair.length) return;
+    const form = { ...score, halves: [...score.halves] };
+    pair.forEach((half, j) => {
+      form.halves[j] = pointHalf(half, score.halves[j]);
+    });
+    const shape = JSON.stringify(form.halves);
+    if (show || shape !== last) {
+      const first = pair[0][0];
+      first.score = mode;
+      first.formula = form;
+      show = false;
+      last = shape;
+    }
+    pair = [];
+  }
+  for (const l of lines) {
+    if (
+      !l.sung ||
+      l.content.toLowerCase().startsWith("glory be") ||
+      l.preface
+    ) {
+      finish();
+      render();
+      if (l.line_type === "heading") show = true;
+    }
+    if (!l.sung) continue;
+    delete l.marks;
+    delete l.score;
+    rows.push(l);
+    if (l.content.includes("*")) finish();
+  }
+  finish();
+  render();
+}
+
+export function prepare(modules, role, options = {}) {
   return modules.map((mod) => {
     const lines = mod.lines
       .filter((l) => l.line_type !== "speaker")
@@ -163,61 +386,21 @@ export function prepare(modules, role) {
     const head = normalize(
       lines.find((l) => l.line_type === "heading")?.content || "",
     );
-    const cant = {
-      magnificat: "mag",
-      nuncdimittis: "nunc",
-      phoshilaron: "phos",
-      venite: "venite",
-      tedeumlaudamus: "te",
-      benedictus: "ben",
-    }[head];
+    const id = songNames.get(head) || songNames.get(normalize(mod.name || ""));
+    if (id) {
+      setChant(lines, id, selection(id, options), role);
+      return { ...mod, lines };
+    }
     const ps = mod.name === "Psalms" || /^thepsalms?appointed/.test(head);
-    const song =
-      /Canticle|Nunc Dimittis|Invitatory/i.test(mod.name) ||
-      /^(magnificat|nuncdimittis|phoshilaron|jubilate|paschanostrum)$/.test(
-        head,
-      );
     let inSuffrages = false;
     let isVerse = false,
       started = false,
-      cursor = 0,
       kyrie = false;
     for (const [i, l] of lines.entries()) {
       const next = lines[i + 1],
         key = normalize(l.content || "");
       if (l.line_type === "heading") inSuffrages = key.includes("suffrages");
       const voice = ["leader", "congregation"].includes(l.line_type);
-      const follows = ["leader", "congregation"].includes(next?.line_type);
-      const antiphon =
-        key.startsWith("guideuswaking") ||
-        (mod.name === "Invitatory" &&
-          (l.line_type === "leader" || lines[i - 1]?.line_type === "leader") &&
-          !l.content.includes("*") &&
-          !key.startsWith("ocomeletussing"));
-      if (voice && key.startsWith("guideuswaking") && head === "nuncdimittis") {
-        l.sung = true;
-        l.score = "nunc";
-        const first = { content: l.content.split(";")[0] };
-        mark(first, ["us", "sleep", "ing"]);
-        mark(l, ["we", "may", "rest", "in", "peace"]);
-        l.marks = [...(first.marks || []), ...(l.marks || [])];
-      } else if (song && voice && antiphon && !ps) {
-        if (l.line_type !== "leader" || role === "leader")
-          phrase(l, l.line_type === "leader" ? "rise" : "fall");
-      } else if (song && voice && !cant && !ps && !l.content.includes("<")) {
-        l.sung = true;
-        if (!started) {
-          l.score = "champneys";
-          started = true;
-        }
-        if (
-          l.content.includes("*") ||
-          !follows ||
-          next.content.includes("*") ||
-          /[.!?;]$/.test(l.content.trim())
-        )
-          pointAlternate(l);
-      }
       if (/creed/i.test(mod.name) && voice) {
         l.sung = true;
         if (!started) {
@@ -275,28 +458,6 @@ export function prepare(modules, role) {
             normalize(next.content || "").startsWith("glorybe")
           )
             simple(l);
-        }
-      }
-      if (cant && voice && !antiphon) {
-        if (
-          !started &&
-          (/^(ocomeletussing|wepraiseyou|blessedbethelord)/.test(key) ||
-            ["mag", "phos", "nunc"].includes(cant))
-        ) {
-          started = true;
-          l.score = cant;
-        }
-        if (started && cursor < endings[cant].length) {
-          l.sung = true;
-          // A shortened canticle may skip verses. Resume at a matching ending.
-          const at = endings[cant].findIndex(
-            (g, j) =>
-              j >= cursor && key.endsWith(g.join("").replace(/[+*]/g, "")),
-          );
-          if (at >= 0) {
-            mark(l, endings[cant][at]);
-            cursor = at + 1;
-          }
         }
       }
       if (
@@ -429,8 +590,19 @@ export function prepare(modules, role) {
         }
       }
     }
+    if (ps && options.gregorian) {
+      const number = Number(
+        lines
+          .find((l) => /^Psalm\s+\d/i.test(l.content))
+          ?.content.match(/\d+/)?.[0] || 1,
+      );
+      gregorian(
+        lines,
+        psalmModes.includes(options.mode) ? options.mode : bernard(number),
+      );
+    }
     for (const row of lines) {
-      if (row.score && !row.marks?.length) {
+      if (row.score && !row.formula && !row.marks?.length) {
         if (["simple", "phos", "champneys"].includes(row.score)) entry(row);
         else simple(row);
       }

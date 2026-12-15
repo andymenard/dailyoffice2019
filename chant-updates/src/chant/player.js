@@ -19,7 +19,7 @@ export const tunes = {
   merbecke: [-67, 64, 66],
   mag: [-70, 74, 72, 70, 0, -67, 69, 70, 70, 69, 70],
   nunc: [-65, 69, 70, 72, 0, -70, 67, 65, 65, 64, 65],
-  phos: [-67, 69, 70, 67, 0, -72, 70, 63, 67, 65, 65],
+  phos: [-67, 68, 70, 67, 0, -72, 70, 63, 67, 65, 65],
   champneys: [-71, 67, 72, 69, 0, -74, 72, 69, 67, 66, 67],
   rise: [-65, 67],
   fall: [-65, 62],
@@ -78,7 +78,7 @@ export function stop() {
   }
   nodes = [];
 }
-export async function preview(id, owner) {
+export async function preview(id, owner, melody = tunes[id]) {
   const wasPlaying = playing.value === owner;
   stop();
   if (wasPlaying) return;
@@ -86,7 +86,7 @@ export async function preview(id, owner) {
   try {
     context ||= new (window.AudioContext || window.webkitAudioContext)();
     const offset = transpose.value;
-    const notes = tunes[id].map((n) => Math.sign(n) * (Math.abs(n) + offset));
+    const notes = melody.map((n) => Math.sign(n) * (Math.abs(n) + offset));
     await Promise.all([
       context.resume(),
       loadPiano(context, notes.filter(Boolean).map(Math.abs)),

@@ -1,0 +1,136 @@
+<template>
+  <details class="music-options">
+    <summary>
+      Music · {{ books[p.book] }}{{ count ? " + " + count + " custom" : "" }}
+    </summary>
+    <div class="options">
+      <label
+        >Canticle book<select
+          aria-label="Canticle book"
+          v-model="p.book"
+          @change="p.overrides = {}"
+        >
+          <option v-for="(title, k) in books" :value="k" :key="k">
+            {{ title }}
+          </option>
+        </select></label
+      >
+      <p>
+        Books change canticles only and reset individual choices. Each
+        collection reuses its melodies for other texts. The 1962 and 1979
+        choices adapt companion music to the 2019 words.
+      </p>
+      <div class="radios">
+        <strong>Psalms</strong
+        ><label
+          ><input type="radio" v-model="p.gregorian" :value="false" />
+          Simple</label
+        ><label
+          ><input type="radio" v-model="p.gregorian" :value="true" />
+          Gregorian</label
+        >
+      </div>
+      <label v-if="p.gregorian"
+        >St. Bernard tone<select v-model="p.mode">
+          <option value="auto">Automatic · first appointed psalm</option>
+          <option v-for="mode in psalmModes" :key="mode" :value="mode">
+            {{ catalog[mode][0] }}
+          </option>
+        </select></label
+      >
+      <details>
+        <summary>Mix and match canticles</summary>
+        <label v-for="[title, id] in songs" :key="id"
+          >{{ title }}
+          <select
+            :aria-label="title + ' melody'"
+            :value="p.overrides[id] || ''"
+            @change="override(id, $event.target.value)"
+          >
+            <option value="">
+              Default · {{ catalog[selection(id, { book: p.book })][0] }}
+            </option>
+            <option v-for="(tone, key) in catalog" :value="key" :key="key">
+              {{ psalmModes.includes(key) ? "Plainsong · " : "" }}{{ tone[0] }}
+            </option>
+          </select></label
+        >
+        <button v-if="count" type="button" @click="p.overrides = {}">
+          Reset individual choices
+        </button>
+      </details>
+      <p>
+        Bold matches a tick below the staff. Italics join notes on one syllable.
+        One solid underline joins words on one pitch. A dotted underline matches
+        a parenthesized note with a dashed tick. The piano plays the basic form.
+      </p>
+    </div>
+  </details>
+</template>
+<script setup>
+import { computed } from "vue";
+import { musicPrefs as p } from "./settings";
+import { songs, books, catalog, selection, psalmModes } from "./repertoire";
+const count = computed(() => Object.keys(p.overrides).length);
+function override(id, v) {
+  if (v) p.overrides[id] = v;
+  else delete p.overrides[id];
+}
+</script>
+<style scoped>
+.music-options {
+  border: 1px solid var(--rule);
+  border-radius: 1.1rem;
+  font-size: var(--text-sm);
+  max-width: 100%;
+  color: var(--ink);
+  text-align: left;
+}
+.music-options[open] {
+  width: min(100%, 36rem);
+}
+summary {
+  cursor: pointer;
+  padding: 0.48rem 0.85rem;
+}
+.options {
+  padding: 0 1rem 1rem;
+  max-height: 62vh;
+  overflow: auto;
+}
+.options label,
+.radios {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 0.35rem 0;
+}
+.radios {
+  justify-content: flex-start;
+  gap: 1rem;
+}
+.options p {
+  margin: 0.4em 0;
+  font-size: 0.93em;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+.options details {
+  border-block: 1px solid var(--rule);
+}
+.options details summary {
+  padding-left: 0;
+}
+select,
+button {
+  font: inherit;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: 0.4em;
+  padding: 0.4rem;
+  max-width: 100%;
+}
+</style>

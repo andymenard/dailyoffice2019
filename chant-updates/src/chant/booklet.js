@@ -21,7 +21,7 @@ h1{font-size:1.38em;margin-top:.3in}h4,figcaption,.instruction{font-style:italic
 h5{text-align:right}h5,figcaption,.instruction,.rubric,sup{font-size:.82em}
 p{margin:.15em 0}.row{display:flex}.left{text-align:right;flex:0 0 5.2em;padding-right:.75em}.right{flex:1}
 .indent,.indented,.indent-1{padding-left:1.4em}
-.cue,strong{font-weight:600}.slur{font-style:italic}.same{text-decoration:underline}
+.cue,strong{font-weight:600}.slur{font-style:italic}.same{text-decoration:underline}.passing{text-decoration:underline dotted;text-underline-offset:.16em}
 figure{margin:.45em auto .2em}.split{margin-left:5.2em}.short,.father{width:36%}
 figure button,.notation,img,.systems,svg{width:100%;height:auto;display:block;border:0;background:none;color:black;padding:0;margin:0;font:inherit}
 .notation img{max-height: .89in;object-fit:contain}

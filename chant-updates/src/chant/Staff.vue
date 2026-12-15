@@ -8,7 +8,9 @@
       split,
     }"
   >
-    <figcaption v-if="titles[score]">{{ titles[score] }}</figcaption>
+    <figcaption v-if="formula || titles[score]">
+      {{ formula?.name || titles[score] }}
+    </figcaption>
     <button
       class="audition"
       type="button"
@@ -16,13 +18,15 @@
         (playing === owner ? 'Stop' : 'Play') +
         ' pitch preview · ' +
         (speaker ? speaker + ' · ' : '') +
-        (labels[score] || titles[score] || 'response')
+        (formula?.name || labels[score] || titles[score] || 'response')
       "
       :aria-pressed="playing === owner"
       @click="play"
       title="Piano · Salamander Grand Piano by Alexander Holm (CC BY 3.0)"
     >
+      <Formula v-if="formula" :score="formula" />
       <span
+        v-else
         v-for="key in score === 'kyrie' ? [score, 'repeat'] : [score]"
         :key="key"
         class="notation"
@@ -51,13 +55,24 @@
 <script setup>
 import { ref, onBeforeUnmount, watch } from "vue";
 import { playing, preview, stop } from "./player";
-const props = defineProps({ score: String, split: Boolean, speaker: String });
+import Formula from "./Formula.vue";
+import { pitches } from "./repertoire";
+const props = defineProps({
+  formula: Object,
+  score: String,
+  split: Boolean,
+  speaker: String,
+});
 const owner = Symbol(),
   error = ref(false);
 async function play() {
   error.value = false;
   try {
-    await preview(props.score, owner);
+    await preview(
+      props.score,
+      owner,
+      props.formula ? pitches(props.formula) : undefined,
+    );
   } catch {
     error.value = true;
   }

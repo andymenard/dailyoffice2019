@@ -7,7 +7,7 @@
       :data-kind="line.line_type" :key="`${index}-${line.content}`"
       :class="{ 'chant-line': line.score && role === 'leader' }"
     >
-      <Staff v-if="line.score" :score="line.score"
+      <Staff v-if="line.score" :score="line.score" :formula="line.formula"
         :split="role === 'leader' && line.line_type.endsWith('_dialogue')"
         :speaker="line.line_type === 'leader_dialogue' ? 'Officiant' : line.line_type === 'congregation_dialogue' ? 'People' : ''"
       />
@@ -65,13 +65,13 @@ import Staff from "@/chant/Staff.vue";
 import SungLine from "@/chant/SungLine.vue";
 import { computed } from "vue";
 import { prepare } from "@/chant/music";
-import { role } from "@/chant/settings";
+import { role,musicPrefs } from "@/chant/settings";
 import { displayState } from "@/helpers/displayPreferences";
 const props = defineProps({
   modules: { type: Array, default: () => [] },
 });
 const prepared = computed(() =>
-  displayState.chantMode ? prepare(props.modules, role.value) : props.modules,
+  displayState.chantMode ? prepare(props.modules, role.value,musicPrefs) : props.modules,
 );
 </script>
 <style scoped>

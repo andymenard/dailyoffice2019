@@ -30,6 +30,7 @@
       </option>
     </select>
   </label>
+  <MusicOptions v-if="displayState.chantMode" />
   <label class="chant-tool"
     >Print
     <select aria-label="Print booklet contents" v-model="part">
@@ -54,6 +55,7 @@
   >
 </template>
 <script setup>
+import MusicOptions from "./MusicOptions.vue";
 import { ref } from "vue";
 import { transpose, changePitch } from "./player";
 import { printBooklet } from "./booklet";

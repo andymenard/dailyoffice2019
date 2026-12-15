@@ -23,5 +23,15 @@ Soprano reductions with independent pointing for the 2019 text. Each half starts
 
 * Magnificat — Elvey, Episcopal Hymnal 1916, [C30, p. 744](https://hymnary.org/page/fetch/EH1916/819/high). B♭ | D C B♭ || G | A B♭ B♭ A B♭.
 * Nunc Dimittis — anonymous, [C54, p. 755](https://hymnary.org/page/fetch/EH1916/830/high). F | A B♭ C || B♭ | G F F E F. The Compline antiphon uses the same chant with a division at the semicolon.
-* Phos Hilaron — John Stainer, Sebaste, [1917, no. 241](https://hymnary.org/page/fetch/MHTB1917/264/high). G | A B♭ G || C | B♭ E♭ G F F. The opening two phrases are repeated for the three verses. This is a chant adaptation of the original longer setting of Keble’s text.
-* Jubilate and alternate songs without a dedicated setting — Champneys, Jubilate Deo, [C26, p. 742](https://hymnary.org/page/fetch/EH1916/817/high). B | G C A || D | C A G F♯ G. These use dictionary-assisted placement of the three- and five-note cadences. Check unfamiliar words before printing.
+* Phos Hilaron — John Stainer, Sebaste, [1917, no. 241](https://hymnary.org/page/fetch/MHTB1917/264/high). G | A♭ B♭ G || C | B♭ E♭ G F F. The opening two phrases are repeated for the three verses. This is a chant adaptation of the original longer setting of Keble’s text.
+* Jubilate and selected alternate songs — Champneys, Jubilate Deo, [C26, p. 742](https://hymnary.org/page/fetch/EH1916/817/high). B | G C A || D | C A G F♯ G. These use dictionary-assisted placement of the three- and five-note cadences. Check unfamiliar words before printing.
+
+## Canticle books and psalm tones
+
+Turn on Chant, open Music and choose a collection. A book selects the canticle melodies across the offices. Preces, responses, and the liturgical text remain unchanged. To customize the collection use Mix and match canticles after selecting the book. Changing books clears individual overrides. Preferences are local to this browser.
+
+* 1916 and 1940 use soprano lines from the chants above and 1940 nos. 613A (Monk) and 640 (Novello). A chant can serve more than one text. Reassignments are editorial.
+* Canada 1962 uses simplified forms of VI and II.1 in the Canadian chanting guide by Pryor. US 1979 uses the modal choices of Hymnal 1982 S3, S185 and S254 (II, VIII and IV) with regular psalm-tone endings. These are adaptations, not reproductions of modern arrangements or complete music editions of those prayer books.
+* Gregorian uses the cadences from the [St. Bernard Psalter](https://sttims.squarespace.com/s/Bernard-PSALTER-2-3.pdf), starting directly on the reciting pitch. Automatic uses the thirty-day division containing the first psalm and keeps that tone for the office. VII.7 for Psalm 104 is inferred from the repeating sequence. Choose any of the twelve tones manually to override the assignment.
+
+The original six pointed scores use endings.json when the actual words match. For other combinations repertoire.js defines each syllable group, key signature, accents, passing notes and slurs. The text, SVG staff and basic piano model share that definition. A dotted underline indicates an optional note in generated scores, a solid underline joins syllables on one pitch, and italics carry multiple pitches. The piano demonstrates the basic contour without optional notes. Pointing follows the app's line divisions and pronunciation dictionary and may need local adjustments. See music.test.js for regression checks.
