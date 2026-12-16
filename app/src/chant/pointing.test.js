@@ -24,14 +24,14 @@ it('starts the opening cadence on claim, and the next pair on God, speed and has
     'And our mouth shall proclaim your praise.'
   );
   expect([...underlay(answer).emphasis]).toEqual([5]);
-  expect(underlay(answer).groups.slice(-3)).toEqual([[69], [66], [67]]);
+  expect(underlay(answer).groups.slice(-3)).toEqual([[74], [71], [72]]);
   const [lead, people] = pair(
     'O God, make speed to save us;',
     'O Lord, make haste to help us.'
   );
   expect([...underlay(lead).emphasis]).toEqual([1, 3]);
   expect([...underlay(people).emphasis]).toEqual([3]);
-  expect(underlay(lead).groups.flat()).toEqual([67, 67, 67, 69, 67, 67, 67]);
+  expect(underlay(lead).groups.flat()).toEqual([72, 72, 72, 74, 72, 72, 72]);
 });
 it.each([
   'And grant us your salvation.',
@@ -41,7 +41,7 @@ it.each([
 ])('keeps each cadence syllable on its own pitch in %s', (s) => {
   const [, line] = pair('O Lord, show your mercy upon us;', s, 'Suffrages');
   const { groups, emphasis } = underlay(line);
-  expect(groups.slice(-2)).toEqual([[64], [66]]);
+  expect(groups.slice(-2)).toEqual([[69], [71]]);
   expect([...emphasis]).toEqual([groups.length - 2]);
 });
 it('follows the Venite underline and does not move a cue when the preceding text varies', () => {
@@ -77,4 +77,17 @@ it('makes a slur continuous and follows its printed start', () => {
     joined: true,
     c: events[i].c,
   });
+});
+it('recognizes the reshaped intonation and Gloria cadence in any key', async () => {
+  const { alignDetailed } = await import('./alignment');
+  for (const t of [0, 5, -7]) {
+    const up = (notes) =>
+      notes.map((n) => (n ? Math.sign(n) * (Math.abs(n) + t) : 0));
+    expect(alignDetailed(up([64, -67, 69, -67]), 7).groups.flat()).toEqual(
+      [64, 67, 67, 69, 67, 67, 67].map((n) => n + t)
+    );
+    expect(
+      alignDetailed(up([-67, 66, 67, -67, 66, 67]), 10).groups.flat()
+    ).toEqual([67, 67, 66, 67, 67, 67, 67, 67, 66, 67].map((n) => n + t));
+  }
 });

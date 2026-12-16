@@ -142,13 +142,13 @@ The components in `src/chant/` derive notation and playback cues from copies of 
 | Venite, Jubilate, Magnificat, Nunc dimittis | Melodic reductions after The Hymnal 1916, [C6 Goodson](https://hymnary.org/hymn/EH1916/C6), [C26 Champneys](https://hymnary.org/hymn/EH1916/C26), [C30 Elvey](https://hymnary.org/hymn/EH1916/C30) and [C54 anonymous](https://hymnary.org/hymn/EH1916/C54). Goodson retains the two repeated cadence notes. |
 | Te Deum, Benedictus, Benedictus es, Pascha nostrum, Deus misereatur | Default historical settings, with the Gregorian tone kept as the plainsong alternative. Soprano lines read from the hymnal page scans and compared note by note (see below). |
 | Phos hilaron | Opening phrases adapted from John Stainer’s [Sebaste, Methodist Hymn and Tune Book 1917, no. 241](https://hymnary.org/hymn/MHTB1917/241), fitted to prose. |
-| Suffrages | The petition and response after [Merbecke, The Book of Common Prayer Noted, Matins, 1550](https://justus.anglican.org/resources/bcp/Merbecke/Merbecke_Matins5.htm), transposed to G–E–F♯. |
+| Suffrages | The petition and response after [Merbecke, The Book of Common Prayer Noted, Matins, 1550](https://justus.anglican.org/resources/bcp/Merbecke/Merbecke_Matins5.htm), at the printed pitch, C–A–B. |
 | Gregorian psalms and canticle alternatives | Simplified cadences after the eight traditional models in [the upstream tone table](../site/psalter/chant/tones.py) (`_TONE_SOURCES`). The opening intonation is omitted. The first psalm number selects a repeating eight-tone cycle unless overridden. The canticle assignments in `repertoire.js` are editorial. |
-| Simple psalms, calls, responses, Kyrie, dismissal and other short prayers | Editorial unison, stepwise and cadential formulas in `player.js`. The simple psalm tone recites on G and ends on A then E. The new Kyrie and Preces are practice settings. |
+| Simple psalms, calls, responses, Kyrie, dismissal and other short prayers | Editorial unison, stepwise and cadential formulas in `player.js`. The short responses are written in C (no key signature). The simple psalm tone recites on F and ends on G then D. The new Kyrie and Preces are practice settings. |
 
 #### Historical chant evidence
 
-Each melody below was read from the soprano line of the page scan and compared with the formula in `repertoire.js`, including repeated notes and both halves. Each chant is shown and sounded in the key of its formula; the verified settings use the printed key. `music.test.js` pins the printed pitches and key signatures. The short responses remain in G. Composer dates are from Hymnary.org. Only the melody is used. Harmonies, pointing and engraving from these books are not reproduced.
+Each melody below was read from the soprano line of the page scan and compared with the formula in `repertoire.js`, including repeated notes and both halves. Each chant is shown and sounded in the key of its formula; the verified settings use the printed key. `music.test.js` pins the printed pitches and key signatures. The short responses are written in C. Composer dates are from Hymnary.org. Only the melody is used. Harmonies, pointing and engraving from these books are not reproduced.
 
 | Key | Canticle | Source | Composer | Result |
 | --- | --- | --- | --- | --- |

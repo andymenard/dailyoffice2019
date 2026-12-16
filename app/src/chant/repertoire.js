@@ -97,28 +97,6 @@ export function selection(id, options = {}) {
       : choices(id)[0];
 }
 // Each chant formula is shown and sounded in the key it is written in.
-// The short responses in player.js are written in G major (one sharp).
-export const COMMON_KEY = 1;
-// Diatonic degrees of G major, counted from C4 in the staff steps used by Formula.
-const DEGREES = { 0: 0, 2: 1, 4: 2, 6: 3, 7: 4, 9: 5, 11: 6 };
-// Chromatic notes that are not in the G-major scale itself.
-const ALTERED = {
-  1: [0, 'sharp'], // C#
-  3: [1, 'sharp'], // D#
-  5: [3, 'natural'], // F natural, cancelling the key signature
-  8: [4, 'sharp'], // G#
-  10: [5, 'sharp'], // A#
-};
-// Spell a response pitch on the G-major staff.
-export function gNote(midi) {
-  const pc = ((midi % 12) + 12) % 12;
-  const octave = Math.floor(midi / 12) - 1;
-  if (Object.hasOwn(DEGREES, pc)) {
-    return { step: (octave - 4) * 7 + DEGREES[pc] };
-  }
-  const [degree, accidental] = ALTERED[pc];
-  return { step: (octave - 4) * 7 + degree, accidental };
-}
 export function pattern(id) {
   const [name, key, a, b] = catalog[id];
   const half = (s) =>

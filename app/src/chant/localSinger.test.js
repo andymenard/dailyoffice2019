@@ -49,8 +49,8 @@ it('keeps the last half and stops before the Gloria', () => {
   expect(
     prepare([module], 'leader')[0].lines[0].localLines.map((l) => l.notes)
   ).toEqual([
-    [-67, 69],
-    [-67, 64],
+    [-65, 67],
+    [-65, 62],
   ]);
   expect(
     prepare([module], 'leader', { gregorian: true })[0].lines[0].localLines

@@ -20,7 +20,7 @@ it('keeps the words and attaches the score to the correct speaker', () => {
   expect(people[1].score).toBe('pre1-book');
   expect(leader[0].score).toBe('pre1-leader');
   expect(leader[1].score).toBe('pre1-book');
-  expect(tunes['pre1-leader']).toEqual([-67]);
+  expect(tunes['pre1-leader']).toEqual([-72]);
   expect(people.map((x) => x.content)).toEqual(leader.map((x) => x.content));
   expect(modules[0].lines[1].score).toBeUndefined();
 });
@@ -46,7 +46,7 @@ it('points both halves and repeats the Simple Tone at a new psalm', () => {
       .filter((l) => l.marks)
       .map((l) => l.content.slice(l.marks[0].start, l.marks[0].end))
   ).toEqual(['harp', 'dawn', 'harp', 'dawn']);
-  expect(tunes.simple).toEqual([-67, 69, 0, -67, 64]);
+  expect(tunes.simple).toEqual([-65, 67, 0, -65, 62]);
 });
 it('points the short prayers and keeps the invitation in the officiant score only', () => {
   const lines = [
@@ -79,9 +79,9 @@ it('points the short prayers and keeps the invitation in the officiant score onl
   expect(
     full.map((l) => l.content.slice(l.marks[0].start, l.marks[0].end))
   ).toEqual(['our', 'to', 'us']);
-  expect(tunes['hear-leader']).toEqual([-76, 74, 76]);
-  expect(tunes['hear-book']).toEqual([-76, 74, 76]);
-  expect(tunes.pray).toEqual([76, 74, 76]);
+  expect(tunes['hear-leader']).toEqual([-69, 67, 69]);
+  expect(tunes['hear-book']).toEqual([-69, 67, 69]);
+  expect(tunes.pray).toEqual([69, 67, 69]);
 });
 it('keeps the salutation, answer and invitation separate', () => {
   const lines = [
@@ -96,7 +96,7 @@ it('keeps the salutation, answer and invitation separate', () => {
     prepare([{ name: 'Prayers', lines }], role)[0].lines.map((l) => l.score);
   expect(scores('leader')).toEqual(['sal-leader', 'sal-book', 'sal-pray']);
   expect(scores('book')).toEqual([undefined, 'sal-book', undefined]);
-  expect(tunes['sal-book']).toEqual([-67]);
+  expect(tunes['sal-book']).toEqual([-72]);
 });
 it('groups only a complete Kyrie and retains the three line identities', () => {
   const lines = ['Lord', 'Christ', 'Lord'].map((word, id) => ({
@@ -136,7 +136,7 @@ it('uses one recitation for the Lord’s Prayer without affecting later prayers'
       content,
     }));
     const result = prepare([{ name: 'Prayers', lines }], 'book')[0].lines;
-    expect(tunes.father).toEqual([-64]);
+    expect(tunes.father).toEqual([-69]);
     expect(result[0].marks[0]).toMatchObject({ start: 0, end: 3 });
     expect(result[1].marks[0].recite).toBe(true);
     expect(result[3].sung).toBeUndefined();
@@ -244,8 +244,9 @@ it('sets the evening songs independently from the psalms in both roles', () => {
     }
 });
 it('keeps both suffrage roles on the Preces reciting pitch and preserves the intervals', () => {
-  expect(tunes.merbecke).toEqual([tunes['pre1-leader'][0], 64, 66]);
-  expect(tunes.merbecke.map(Math.abs)).toEqual([72, 69, 71].map((n) => n - 5));
+  expect(tunes.merbecke).toEqual([tunes['pre1-leader'][0], 69, 71]);
+  // Merbecke's C–A–B, at the printed pitch.
+  expect(tunes.merbecke.map(Math.abs)).toEqual([72, 69, 71]);
 });
 import {
   songs,

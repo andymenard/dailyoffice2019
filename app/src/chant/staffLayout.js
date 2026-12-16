@@ -1,4 +1,15 @@
-import { COMMON_KEY, gNote } from './repertoire';
+// The short responses are written in C major (no key signature).
+const RESPONSE_KEY = 0;
+// Diatonic degrees of C major, counted from C4 in the staff steps used by Formula.
+const DEGREES = { 0: 0, 2: 1, 4: 2, 5: 3, 7: 4, 9: 5, 11: 6 };
+const RAISED = { 1: 0, 3: 1, 6: 3, 8: 4, 10: 5 };
+export function cNote(midi) {
+  const pc = ((midi % 12) + 12) % 12;
+  const octave = Math.floor(midi / 12) - 1;
+  if (Object.hasOwn(DEGREES, pc))
+    return { step: (octave - 4) * 7 + DEGREES[pc] };
+  return { step: (octave - 4) * 7 + RAISED[pc], accidental: 'sharp' };
+}
 // 10 drawing units per space.
 export const unitsPerEm = 25;
 export const staffWidth = (units) => units / unitsPerEm + 'em';
@@ -37,7 +48,7 @@ export function responseScore(id, notes, name) {
       continue;
     }
     const midi = Math.abs(pitch);
-    const { step, accidental } = gNote(midi);
+    const { step, accidental } = cNote(midi);
     const group = {
       recite: pitch < 0,
       cue: (cues[id] || [0]).includes(index++),
@@ -46,7 +57,7 @@ export function responseScore(id, notes, name) {
     if (accidental) group[accidental] = true;
     halves.at(-1).push(group);
   }
-  return { key: COMMON_KEY, halves, name };
+  return { key: RESPONSE_KEY, halves, name };
 }
 export function staffLayout({ halves, key }) {
   let left = 51 + Math.abs(key) * 10;
