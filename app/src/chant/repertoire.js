@@ -31,6 +31,12 @@ export const catalog = {
   nunc: ['1916 · C54 Anonymous', -1, 'F !A B c', 'B !G F F E F'],
   champneys: ['1916 · C26 Champneys', 1, 'B !G c A', 'd !c A G F G'],
   phos: ['1917 · Sebaste · Stainer adapted', -3, 'G !A B G', 'c !B E G F F'],
+  // Soprano lines read from the 1940 and 1916 hymnal scans; see the app README.
+  te: ['1940 · 613A Monk', -2, 'B !D E F', 'G !A B B A B'],
+  ben: ['1940 · 640 Novello', -4, 'A !c B A', 'A !F d c B A'],
+  turton: ['1940 · 623 Turton', 1, 'B !A F G', 'E !F G A A G'],
+  humphreys: ['1916 · C65 Humphreys', 0, 'c !c c B', 'B !c c c B c'],
+  jones: ['1916 · C58 Jones', 2, 'A !G F E', 'B !c d F E D'],
   'I.g': ['Tone I.g', -1, 'A !B ?A !G A', 'A !G F !GA ?G G'],
   'II.D': ['Tone II.D', 1, 'G !A ?G G', 'G !F !D ?E E'],
   'III.b': ['Tone III.b', 0, 'c !d ?c !BA c', 'c !A !c ?c B'],
@@ -50,6 +56,11 @@ export const preferred = {
   magnificat: 'mag',
   nuncdimittis: 'nunc',
   phoshilaron: 'phos',
+  tedeum: 'te',
+  benedictus: 'ben',
+  benedictusesdomine: 'turton',
+  paschanostrum: 'humphreys',
+  deusmisereatur: 'jones',
 };
 // Editorial choices for each song, not attributions to modern editions.
 const defaults = {
@@ -85,7 +96,8 @@ export function selection(id, options = {}) {
       ? defaults[id]
       : choices(id)[0];
 }
-// Every chant in the edition is shown and sounded in G major (one sharp).
+// Each chant formula is shown and sounded in the key it is written in.
+// The short responses in player.js are written in G major (one sharp).
 export const COMMON_KEY = 1;
 // Diatonic degrees of G major, counted from C4 in the staff steps used by Formula.
 const DEGREES = { 0: 0, 2: 1, 4: 2, 6: 3, 7: 4, 9: 5, 11: 6 };
@@ -97,6 +109,7 @@ const ALTERED = {
   8: [4, 'sharp'], // G#
   10: [5, 'sharp'], // A#
 };
+// Spell a response pitch on the G-major staff.
 export function gNote(midi) {
   const pc = ((midi % 12) + 12) % 12;
   const octave = Math.floor(midi / 12) - 1;
@@ -106,34 +119,15 @@ export function gNote(midi) {
   const [degree, accidental] = ALTERED[pc];
   return { step: (octave - 4) * 7 + degree, accidental };
 }
-// Move a melody by the interval between its old key signature and G major,
-// choosing an octave that sits comfortably on the staff.
-export function shiftToCommon(key, midis) {
-  const base = 7 * (COMMON_KEY - key);
-  const pick = (low, high) => {
-    let best = null;
-    for (let octave = -4; octave <= 4; octave++) {
-      const shift = base + 12 * octave;
-      const lo = Math.min(...midis) + shift,
-        hi = Math.max(...midis) + shift;
-      if (
-        lo >= low &&
-        hi <= high &&
-        (best === null || Math.abs(shift) < Math.abs(best))
-      )
-        best = shift;
-    }
-    return best;
-  };
-  return pick(60, 76) ?? pick(59, 76) ?? pick(55, 76) ?? base;
-}
 export function pattern(id) {
   const [name, key, a, b] = catalog[id];
-  const raw = (s) =>
+  const half = (s) =>
     s.split(' ').map((t, i) => ({
       recite: i === 0,
       cue: t.includes('!'),
       optional: t.includes('?'),
+      natural: t.includes('n'),
+      sharp: t.includes('#'),
       notes: [...t.replace(/[!?n#]/g, '')].map((letter) => {
         const step = 'CDEFGABcd'.indexOf(letter),
           pitch = letter.toUpperCase();
@@ -144,29 +138,13 @@ export function pattern(id) {
             : key > 0
               ? Number('FCG'.slice(0, key).includes(pitch))
               : -Number('BEAD'.slice(0, -key).includes(pitch));
-        return { midi: [60, 62, 64, 65, 67, 69, 71, 72, 74][step] + delta };
+        return {
+          step,
+          midi: [60, 62, 64, 65, 67, 69, 71, 72, 74][step] + delta,
+        };
       }),
     }));
-  const halves = [raw(a), raw(b)];
-  const midis = halves.flatMap((half) =>
-    half.flatMap((group) => group.notes.map((note) => note.midi))
-  );
-  const shift = shiftToCommon(key, midis);
-  const converted = halves.map((half) =>
-    half.map((group) => {
-      let sharp = false,
-        natural = false;
-      const notes = group.notes.map((note) => {
-        const midi = note.midi + shift;
-        const { step, accidental } = gNote(midi);
-        if (accidental === 'sharp') sharp = true;
-        if (accidental === 'natural') natural = true;
-        return { step, midi };
-      });
-      return { ...group, sharp, natural, notes };
-    })
-  );
-  return { name, key: COMMON_KEY, halves: converted };
+  return { name, key, halves: [half(a), half(b)] };
 }
 export function pitches(score) {
   return score.halves.flatMap((h, i) => [

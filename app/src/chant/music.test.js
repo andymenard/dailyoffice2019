@@ -166,7 +166,8 @@ import endings from './endings.json';
 
 import { changePitch, transpose } from './pitch';
 it('keeps the Goodson reattack and accounts for every cadential note', () => {
-  expect(tunes.venite).toEqual([-62, 67, 66, 64, 0, -64, 69, 67, 67, 66, 67]);
+  // Hymnal 1940 no. 609 in its printed C major: G | C B | A ‖ A | D C | C B | C.
+  expect(tunes.venite).toEqual([-67, 72, 71, 69, 0, -69, 74, 72, 72, 71, 72]);
   for (const key of ['venite', 'mag', 'nunc', 'phos']) {
     const notes = tunes[key],
       split = notes.indexOf(0);
@@ -259,6 +260,47 @@ import {
 it('keeps the original pitches in the new notation', () => {
   for (const key of ['mag', 'nunc', 'phos', 'venite', 'champneys'])
     expect(pitches(pattern(key))).toEqual(tunes[key]);
+});
+it('sounds the soprano lines read from the hymnal scans in their printed keys', () => {
+  // Printed pitches (MIDI) from The Hymnal 1940 and 1916 page scans, with the
+  // reciting note first in each half, and the printed key signature.
+  const printed = {
+    // 1940 no. 613A, E. G. Monk, B-flat major (p. 708)
+    te: [[70, 62, 63, 65], [67, 69, 70, 70, 69, 70], -2],
+    // 1940 no. 640, V. Novello, A-flat major (p. 717)
+    ben: [[68, 72, 70, 68], [68, 65, 73, 72, 70, 68], -4],
+    // 1940 no. 623, T. Turton, G major (p. 712)
+    turton: [[71, 69, 66, 67], [64, 66, 67, 69, 69, 67], 1],
+    // 1916 no. C65, P. Humfrey, C major (p. 762)
+    humphreys: [[72, 72, 72, 71], [71, 72, 72, 72, 71, 72], 0],
+    // 1916 no. C58, J. Jones, D major (p. 758)
+    jones: [[69, 67, 66, 64], [71, 73, 74, 66, 64, 62], 2],
+    // 1916 no. C26, F. H. Champneys, G major (p. 742)
+    champneys: [[71, 67, 72, 69], [74, 72, 69, 67, 66, 67], 1],
+  };
+  for (const [key, [first, second, signature]] of Object.entries(printed)) {
+    const sound = (half) => half.map((midi, i) => (i ? midi : -midi));
+    expect(pattern(key).key, key).toBe(signature);
+    expect(pitches(pattern(key)), key).toEqual([
+      ...sound(first),
+      0,
+      ...sound(second),
+    ]);
+  }
+});
+it('defaults to the historical settings and keeps plainsong as the alternative', () => {
+  const historical = {
+    tedeum: 'te',
+    benedictus: 'ben',
+    benedictusesdomine: 'turton',
+    paschanostrum: 'humphreys',
+    deusmisereatur: 'jones',
+  };
+  for (const [id, key] of Object.entries(historical)) {
+    expect(selection(id, { book: 'mixed' })).toBe(key);
+    expect(selection(id, { book: 'plainsong' })).not.toBe(key);
+    expect(choices(id)).toHaveLength(2);
+  }
 });
 it('sets every song from every book and respects individual overrides', () => {
   for (const book of Object.keys(books))

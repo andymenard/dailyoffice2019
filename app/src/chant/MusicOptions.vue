@@ -13,8 +13,8 @@
           :value="instrument"
           @change="changeInstrument($event.target.value)"
         >
-          <option value="local">On-device voice</option>
           <option value="organ">Organ</option>
+          <option value="local">On-device voice</option>
         </select></label
       >
       <p v-if="instrument === 'local'">

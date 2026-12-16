@@ -185,6 +185,8 @@ it('migrates saved piano instrument preferences to organ', () => {
   expect(normaliseInstrument('organ')).toBe('organ');
   expect(normaliseInstrument('local')).toBe('local');
   expect(normaliseInstrument(null)).toBe('organ');
+  expect(normaliseInstrument(undefined)).toBe('organ');
+  expect(normaliseInstrument('')).toBe('organ');
 });
 
 it('keeps highlighting when the AudioContext clock is already past the passage duration', async () => {

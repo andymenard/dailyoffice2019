@@ -140,14 +140,34 @@ The components in `src/chant/` derive notation and playback cues from copies of 
 | Setting | Source and treatment |
 | --- | --- |
 | Venite, Jubilate, Magnificat, Nunc dimittis | Melodic reductions after The Hymnal 1916, [C6 Goodson](https://hymnary.org/hymn/EH1916/C6), [C26 Champneys](https://hymnary.org/hymn/EH1916/C26), [C30 Elvey](https://hymnary.org/hymn/EH1916/C30) and [C54 anonymous](https://hymnary.org/hymn/EH1916/C54). Goodson retains the two repeated cadence notes. |
+| Te Deum, Benedictus, Benedictus es, Pascha nostrum, Deus misereatur | Default historical settings, with the Gregorian tone kept as the plainsong alternative. Soprano lines read from the hymnal page scans and compared note by note (see below). |
 | Phos hilaron | Opening phrases adapted from John Stainer’s [Sebaste, Methodist Hymn and Tune Book 1917, no. 241](https://hymnary.org/hymn/MHTB1917/241), fitted to prose. |
 | Suffrages | The petition and response after [Merbecke, The Book of Common Prayer Noted, Matins, 1550](https://justus.anglican.org/resources/bcp/Merbecke/Merbecke_Matins5.htm), transposed to G–E–F♯. |
 | Gregorian psalms and canticle alternatives | Simplified cadences after the eight traditional models in [the upstream tone table](../site/psalter/chant/tones.py) (`_TONE_SOURCES`). The opening intonation is omitted. The first psalm number selects a repeating eight-tone cycle unless overridden. The canticle assignments in `repertoire.js` are editorial. |
 | Simple psalms, calls, responses, Kyrie, dismissal and other short prayers | Editorial unison, stepwise and cadential formulas in `player.js`. The simple psalm tone recites on G and ends on A then E. The new Kyrie and Preces are practice settings. |
 
+#### Historical chant evidence
+
+Each melody below was read from the soprano line of the page scan and compared with the formula in `repertoire.js`, including repeated notes and both halves. Each chant is shown and sounded in the key of its formula; the verified settings use the printed key. `music.test.js` pins the printed pitches and key signatures. The short responses remain in G. Composer dates are from Hymnary.org. Only the melody is used. Harmonies, pointing and engraving from these books are not reproduced.
+
+| Key | Canticle | Source | Composer | Result |
+| --- | --- | --- | --- | --- |
+| `venite` | Venite | [Hymnal 1940, 609](https://hymnary.org/hymn/HPEC1940/609), p. 705; [Hymnal 1916, C6](https://hymnary.org/hymn/EH1916/C6) | Richard Goodson (1655–1718) | Exact match, C major. Both Cs in the second cadence kept. |
+| `te` | Te Deum | [Hymnal 1940, 613A](https://hymnary.org/hymn/HPEC1940/613), p. 708 | Edwin George Monk (1819–1900) | Exact match, B-flat major. The same chant as 1940 no. 651. |
+| `ben` | Benedictus | [Hymnal 1940, 640](https://hymnary.org/hymn/HPEC1940/640), p. 717 | Vincent Novello (1781–1861) | Exact match, A-flat major. |
+| `turton` | Benedictus es, Domine | [Hymnal 1940, 623](https://hymnary.org/hymn/HPEC1940/623), p. 712 | Thomas Turton (1780–1864) | Exact match, G major. |
+| `humphreys` | Pascha nostrum | [Hymnal 1916, C65](https://hymnary.org/hymn/EH1916/C65), p. 762 | Pelham Humfrey (1647–1674) | Exact match, C major. |
+| `jones` | Deus misereatur | [Hymnal 1916, C58](https://hymnary.org/hymn/EH1916/C58), p. 758 | John Jones (1728–1796) | Exact match, D major. The fall from D to F-sharp in the second half is printed. |
+| `champneys` | Jubilate | [Hymnal 1916, C26](https://hymnary.org/hymn/EH1916/C26), p. 742 | Francis H. Champneys (1848–1930) | Exact match, G major. Hymnary’s incipit index lists 3-1-2-4-5; the scan shows 3-1-4-2-5. Published in 1916. |
+| `mag` | Magnificat | [Hymnal 1916, C30](https://hymnary.org/hymn/EH1916/C30) | Stephen Elvey (1805–1860) | Incipit match; scan not re-read in this pass. |
+| `nunc` | Nunc dimittis | [Hymnal 1916, C54](https://hymnary.org/hymn/EH1916/C54) | Anonymous | Incipit match; published in 1916. |
+| `phos` | Phos hilaron | Sebaste, 1875 | John Stainer (1840–1901) | Adapted opening; tune published in 1875. |
+
+Still under research, using the plainsong tone meanwhile: 1916 C14 (Te Deum), C18 (Benedicite, Tone IV.4 with a cantor part), C24 (Benedictus) and C44 (Cantate Domino), which are harmonized plainsong settings rather than single Anglican chants; the 1940 alternates (Brown 643, Monk 651, Corfe 667, Aldrich 675, Goss 660 and 680); the Old Scottish Chant for the Gloria, which needs a printing earlier than Hymnal 1982 S204; and the earlier editorial Kyrie, preces, Easter acclamations and dismissal.
+
 These are unison adaptations with new pointing and original SVG paths. No modern hymnal pages, harmonizations, font files, sampled instruments or voice models are distributed by this feature. The 2019 text remains subject to [ACNA and Anglican House permissions](https://anglicanhousepublishers.org/permissions/). Confirm coverage for sung output before release.
 
-Organ partials and a formant voice are synthesized locally with Web Audio. The fork’s `phones.json` contains phonetic output for individual words generated with the eSpeak phonemizer via Piper, with editorial substitutions. No eSpeak runtime is bundled. `syllables.txt` is a list of divided words from the fork, and `endings.json` contains editorial cues. The divisions were regenerated with the vowel rule in [the upstream dictionary](../site/psalter/chant/dictionary.py) using phonetic vowel counts. The editor’s overrides in `music.js` take precedence.
+Organ partials and a formant voice are synthesized locally with Web Audio. Organ is the default; the on-device voice is opt-in. The fork’s `phones.json` contains phonetic output for individual words generated with the eSpeak phonemizer via Piper, with editorial substitutions. No eSpeak runtime is bundled. `syllables.txt` is a list of divided words from the fork, and `endings.json` contains editorial cues. The divisions were regenerated with the vowel rule in [the upstream dictionary](../site/psalter/chant/dictionary.py) using phonetic vowel counts. The editor’s overrides in `music.js` take precedence.
 
 ### Testing
 
