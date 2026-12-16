@@ -129,15 +129,15 @@ const images = import.meta.glob("./*.png", { eager: true, import: "default" });
 const labels = {
   simple: "Psalm tone",
   merbecke: "Suffrages · Merbecke, Matins, 1550",
-  unison: "Creed · recite on G",
-  rise: "Recite on G, finish on A",
-  fall: "Recite on G, finish on E",
-  "hear-leader": "O Lord, hear our prayer · recite on E, then D–E",
-  "hear-book": "And let our cry come to you · recite on E, then D–E",
-  "sal-pray": "Let us pray · recite on G",
+  unison: "Creed · recite on C",
+  rise: "Recite on F, finish on G",
+  fall: "Recite on F, finish on D",
+  "hear-leader": "O Lord, hear our prayer · recite on A, then G–A",
+  "hear-book": "And let our cry come to you · recite on A, then G–A",
+  "sal-pray": "Let us pray · recite on C",
   "grace-leader": "The Grace · Officiant",
-  father: "Our Father · recite on E",
-  pray: "Let us pray · E–D–E",
+  father: "Our Father · recite on A",
+  pray: "Let us pray · A–G–A",
 };
 const titles = {
   mag: "1916 · C30 · Elvey",

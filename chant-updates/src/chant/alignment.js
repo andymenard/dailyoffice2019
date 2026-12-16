@@ -35,36 +35,60 @@ function explicit(groups, entries) {
   );
   return { groups: groups.map((g) => g.map(Math.abs)), sources };
 }
+// Transposition from a shape written in G to these notes, or null.
+function shapeOffset(notes, shape) {
+  if (notes.length !== shape.length) return null;
+  const nonzero = notes.findIndex(Boolean);
+  if (nonzero < 0) return null;
+  const t = Math.abs(notes[nonzero]) - Math.abs(shape[nonzero]);
+  return notes.every(
+    (n, i) =>
+      Math.sign(n) === Math.sign(shape[i]) &&
+      Math.abs(n) === (shape[i] ? Math.abs(shape[i]) + t : 0),
+  )
+    ? t
+    : null;
+}
 export function alignDetailed(notes, count, offset = 0) {
   const entries = entriesOf(notes, offset);
   if (!count || !entries.length) throw Error("Missing lyric or tune");
+  const reshape = (shape, groups) => {
+    const t = shapeOffset(notes, shape);
+    return t === null
+      ? null
+      : explicit(
+          groups.map((g) => g.map((v) => v + t)),
+          entries,
+        );
+  };
   // The opening intonation lands on "God", the cadence on "speed".
-  if (notes.join() === "64,-67,69,-67" && count === 7)
-    return explicit(
-      [[64], [67], [67], [69], [67], [67], [67]],
-      entries,
-    );
-  if (notes.join() === "-67,69,67,-67" && count === 7)
-    return explicit(
-      [[67], [67], [67], [69], [67], [67], [67]],
-      entries,
-    );
-  // In the Gloria Patri, recite "world without end" before the Amen.
-  if (notes.join() === "-67,66,67,-67,66,67" && count >= 9)
-    return explicit(
-      [
-        ...Array(count - 8).fill([67]),
-        [66],
-        [67],
-        [67],
-        [67],
-        [67],
-        [67],
-        [66],
-        [67],
-      ],
-      entries,
-    );
+  const shaped =
+    (count === 7 &&
+      (reshape(
+        [64, -67, 69, -67],
+        [[64], [67], [67], [69], [67], [67], [67]],
+      ) ||
+        reshape(
+          [-67, 69, 67, -67],
+          [[67], [67], [67], [69], [67], [67], [67]],
+        ))) ||
+    // In the Gloria Patri, recite "world without end" before the Amen.
+    (count >= 9 &&
+      reshape(
+        [-67, 66, 67, -67, 66, 67],
+        [
+          ...Array(count - 8).fill([67]),
+          [66],
+          [67],
+          [67],
+          [67],
+          [67],
+          [67],
+          [66],
+          [67],
+        ],
+      ));
+  if (shaped) return shaped;
   const groups = entries.map((e) => e.values.slice());
   const sources = entries.map((e) => e.sources.slice());
   const hold = groups.findIndex((g) => g[0] < 0);

@@ -1,51 +1,48 @@
 import { mergeOrganNotes, strike } from "./organ";
-// Sounding pitches in the unison booklets, all in G major. Negative values
-// mark a recitation. The sample illustrates pitch, not the free rhythm of
-// sung speech.
+// Sounding pitches. Canticle formulas sound in the key they are written in.
+// The short responses are written in C major (no key signature). Negative
+// values mark a recitation. The sample illustrates pitch, not the free
+// rhythm of sung speech.
 import { shallowRef } from "vue";
 import { pattern, pitches } from "./repertoire";
 const song = (id) => pitches(pattern(id));
-const shift = (notes, amount) =>
-  notes.map((n) => (n ? Math.sign(n) * (Math.abs(n) + amount) : 0));
-// Responses previously written with no key signature move up a fifth to G.
-const toCommon = (notes) => shift(notes, 7);
 const pre = [
-  [[-67], [-67, 69, 69, 67]],
+  [[-72], [-72, 74, 74, 72]],
   [
-    [64, -67, 69, -67],
-    [-67, 69, 67, -67],
+    [69, -72, 74, -72],
+    [-72, 74, 72, -72],
   ],
-  [[-67], [-67, 66, 67, -67, 0, 66, 67]],
+  [[-72], [-72, 71, 72, -72, 0, 71, 72]],
   [
-    [-67, 69],
-    [-67, 64, -62],
+    [-72, 74],
+    [-72, 69, -67],
   ],
 ];
-const kyrie = [71, 69, 67, 67, 67, 66, 67];
+const kyrie = [76, 74, 72, 72, 72, 71, 72];
 export const tunes = {
-  merbecke: [-67, 64, 66],
+  merbecke: [-72, 69, 71],
   mag: song("mag"),
   nunc: song("nunc"),
   phos: song("phos"),
   champneys: song("champneys"),
-  rise: shift([-65, 67], 2),
-  fall: shift([-65, 62], 2),
-  "easter-call": toCommon([-69, 0, -69, 65, 69]),
-  "easter-reply": toCommon([-67, 0, 67, 64, 62, 60]),
-  "call-easter": toCommon([-69, 65, 69, 0, -69]),
-  "reply-easter": toCommon([67, 64, 62, 60, 0, -60]),
-  simple: shift([-65, 67, 0, -65, 62], 2),
+  rise: [-65, 67],
+  fall: [-65, 62],
+  "easter-call": [-69, 0, -69, 65, 69],
+  "easter-reply": [-67, 0, 67, 64, 62, 60],
+  "call-easter": [-69, 65, 69, 0, -69],
+  "reply-easter": [67, 64, 62, 60, 0, -60],
+  simple: [-65, 67, 0, -65, 62],
   venite: song("venite"),
   te: song("te"),
   ben: song("ben"),
-  father: [-64],
-  unison: [-67],
-  amen: [-67],
-  pray: toCommon([69, 67, 69]),
-  "sal-pray": [-67],
-  "grace-leader": [-67, 71, 69, 67],
-  grace: [-67, 71, 69, 67],
-  kyrie: [...kyrie, 0, 71, 72, 71, 69, 67, 69, 71, 0, ...kyrie],
+  father: [-69],
+  unison: [-72],
+  amen: [-72],
+  pray: [69, 67, 69],
+  "sal-pray": [-72],
+  "grace-leader": [-72, 76, 74, 72],
+  grace: [-72, 76, 74, 72],
+  kyrie: [...kyrie, 0, 76, 77, 76, 74, 72, 74, 76, 0, ...kyrie],
 };
 function pair(id, [call, answer]) {
   tunes[id + "-book"] = answer;
@@ -54,13 +51,13 @@ function pair(id, [call, answer]) {
 pre.forEach((notes, i) => pair("pre" + (i + 1), notes));
 
 pair("hear", [
-  toCommon([-69, 67, 69]),
-  toCommon([-69, 67, 69]),
+  [-69, 67, 69],
+  [-69, 67, 69],
 ]);
-pair("sal", [[64, -67], [-67]]);
+pair("sal", [[69, -72], [-72]]);
 pair("dismiss", [
-  toCommon([-69, 65, 69]),
-  toCommon([67, 64, 62, 60]),
+  [-69, 65, 69],
+  [67, 64, 62, 60],
 ]);
 import { phrase, sampleRate, sing } from "./localSinger";
 import { targetFor } from "./noteMap";
@@ -180,9 +177,7 @@ export function buildPlan(lines, offset, pad) {
     if (noteCues.length > noteStart)
       noteCues.push({ time: lineEnd, target: null });
     time =
-      lineEnd +
-      pad / sampleRate +
-      (index % 2 || count === 3 ? 0.32 : 0.11);
+      lineEnd + pad / sampleRate + (index % 2 || count === 3 ? 0.32 : 0.11);
   }
   return { cues, notes: mergeOrganNotes(raw), noteCues, end: time };
 }

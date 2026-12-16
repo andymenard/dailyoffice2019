@@ -31,7 +31,6 @@
             stroke-width="1"
           />
           <path :d="clef" transform="translate(2 56) scale(.04 -.04)" />
-          <path :d="sharp" transform="translate(36 26) scale(.038 -.038)" />
           <g v-for="(part, j) in system.parts" :key="j" :data-line-id="part.id">
             <path
               v-if="j"
@@ -101,8 +100,8 @@
 import { ref, onBeforeUnmount, onMounted, computed } from "vue";
 import { displayState } from "@/helpers/displayPreferences";
 import { activeNote, activeWord, instrument, playing, preview, stop, tunes } from "./player";
-import { staffWidth, unitsPerEm } from "./staffLayout";
-import { clef, sharp, filled, openHead } from "./musicSymbols";
+import { cNote, staffWidth, unitsPerEm } from "./staffLayout";
+import { clef, filled, openHead } from "./musicSymbols";
 import { musicPrefs } from "./settings";
 const sound = computed(() =>
   instrument.value === "local" ? "On-device voice" : "Organ",
@@ -200,7 +199,7 @@ const systems = computed(() => {
       return {
         word,
         width: Math.max(17, ctx.measureText(word).width),
-        y: { 66: 61, 67: 56, 69: 51, 71: 46, 72: 41 }[pitch],
+        y: 76 - 5 * cNote(pitch).step,
         ...spans[k],
       };
     });
