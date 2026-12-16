@@ -30,7 +30,7 @@
           role="toolbar"
           aria-label="Reading tools"
         >
-          <ChantTools :title="officeTitle" :date="longDate" v-if="modules" />
+          <ChantTools v-if="modules" />
           <button
             type="button"
             class="office-tool"
@@ -154,6 +154,7 @@
 
 <script>
 import ChantTools from '@/chant/ChantTools.vue';
+import { printContext } from '@/chant/booklet';
 // @ is an alias to /src
 import { defineAsyncComponent } from 'vue';
 import Loading from '@/components/Loading.vue';
@@ -290,6 +291,24 @@ export default {
     },
   },
   watch: {
+    modules: {
+      immediate: true,
+      handler(value) {
+        printContext.available = Boolean(value);
+      },
+    },
+    officeTitle: {
+      immediate: true,
+      handler(value) {
+        printContext.title = value || '';
+      },
+    },
+    longDate: {
+      immediate: true,
+      handler(value) {
+        printContext.date = value || '';
+      },
+    },
     // Back online: load what couldn't be had offline.
     online(isOnline) {
       if (!isOnline || !this.officeRequestUrl) return;
@@ -317,6 +336,7 @@ export default {
     // still under way finish without touching the page that replaced this one.
     this.audioPollingStopped = true;
     this.isUnmounted = true;
+    printContext.available = false;
   },
 
   async created() {

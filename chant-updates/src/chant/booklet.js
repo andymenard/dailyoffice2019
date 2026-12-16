@@ -1,3 +1,11 @@
+import { reactive } from "vue";
+// Shared with the site menu so Print controls can live in one place.
+export const printContext = reactive({
+  available: false,
+  title: "",
+  date: "",
+  part: "all",
+});
 // Facing panels in printer order. Zero-based pages, padded on the back.
 export function sides(count) {
   const n = Math.ceil(count / 4) * 4;

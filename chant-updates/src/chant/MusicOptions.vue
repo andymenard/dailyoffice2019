@@ -1,6 +1,10 @@
 <template>
-  <details class="music-options">
-    <summary>
+  <component
+    :is="embedded ? 'div' : 'details'"
+    class="music-options"
+    :class="{ 'music-options--embedded': embedded }"
+  >
+    <summary v-if="!embedded">
       Music · {{ books[p.book] }}{{ count ? " + " + count + " custom" : "" }}
     </summary>
     <div class="options">
@@ -97,10 +101,11 @@
         voice.
       </p>
     </div>
-  </details>
+  </component>
 </template>
 <script setup>
 import { instrument, changeInstrument } from "./player";
+defineProps({ embedded: { type: Boolean, default: false } });
 import { computed } from "vue";
 import { musicPrefs as p } from "./settings";
 import {
@@ -128,6 +133,16 @@ function override(id, v) {
 }
 .music-options[open] {
   width: min(100%, 36rem);
+}
+.music-options--embedded {
+  border: 0;
+  border-radius: 0;
+  max-width: none;
+}
+.music-options--embedded .options {
+  padding: 0;
+  max-height: none;
+  overflow: visible;
 }
 summary {
   cursor: pointer;

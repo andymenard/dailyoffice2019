@@ -1,99 +1,141 @@
 <template>
-  <label class="chant-tool"
-    >♫ Chant
-    <select
-      aria-label="Chant notation"
-      :value="displayState.chantMode ? role : 'off'"
-      @change="choose($event.target.value)"
-    >
-      <option value="book">People</option>
-      <option value="leader">Officiant</option>
-      <option value="off">Off</option>
-    </select>
-  </label>
-  <label class="chant-tool" v-if="displayState.chantMode"
-    >Pitch
-    <select
-      aria-label="Playback pitch in semitones"
-      :value="transpose"
-      @change="changePitch(Number($event.target.value))"
-    >
-      <option v-for="n in offsets" :key="n" :value="n">
-        {{
-          n === 0
-            ? "As written"
-            : (n > 0 ? "+" : "−") +
-              Math.abs(n) +
-              " semitone" +
-              (Math.abs(n) === 1 ? "" : "s")
-        }}
-      </option>
-    </select>
-  </label>
-  <MusicOptions v-if="displayState.chantMode" />
-  <label class="chant-tool"
-    >Print
-    <select aria-label="Print booklet contents" v-model="part">
-      <option value="all">Whole office</option>
-      <option value="ordinary">Ordinary</option>
-      <option value="daily">Daily insert</option>
-    </select>
-  </label>
   <button
-    class="chant-tool"
     type="button"
-    @click="printBooklet(title, date, part)"
+    class="office-tool chant-button"
+    :class="{ 'is-on': displayState.chantMode }"
+    aria-haspopup="dialog"
+    @click="open = true"
   >
-    Print legal booklet
+    <UiIcon name="music" />
+    Chant
   </button>
-  <a
-    class="chant-tool"
-    href="/dailyoffice2019/print.html"
-    target="_blank"
-    rel="noopener"
-    >Morning Prayer kit &amp; singing guide</a
+  <UiSheet
+    v-model:open="open"
+    side="auto"
+    size="md"
+    title="Chant"
   >
+    <div class="chant-settings">
+      <p class="sheet-intro">Notation, pitch and music.</p>
+      <section class="sheet-block">
+        <h3 class="sheet-block__title">Notation</h3>
+        <p class="sheet-block__text">
+          Show the pointed notation for People or Officiant, or turn chant off.
+        </p>
+        <UiSegmented
+          :model-value="displayState.chantMode ? role : 'off'"
+          :options="roleOptions"
+          block
+          aria-label="Chant notation"
+          @update:model-value="choose"
+        />
+      </section>
+      <template v-if="displayState.chantMode">
+        <section class="sheet-block">
+          <h3 class="sheet-block__title">Pitch</h3>
+          <p class="sheet-block__text">
+            Transpose playback while keeping the printed notation unchanged.
+          </p>
+          <label class="chant-field">
+            <span>Playback pitch</span>
+            <select
+              class="ui-control"
+              aria-label="Playback pitch in semitones"
+              :value="transpose"
+              @change="changePitch(Number($event.target.value))"
+            >
+              <option v-for="n in offsets" :key="n" :value="n">
+                {{
+                  n === 0
+                    ? "As written"
+                    : (n > 0 ? "+" : "−") +
+                      Math.abs(n) +
+                      " semitone" +
+                      (Math.abs(n) === 1 ? "" : "s")
+                }}
+              </option>
+            </select>
+          </label>
+        </section>
+        <section class="sheet-block">
+          <h3 class="sheet-block__title">Music</h3>
+          <MusicOptions embedded />
+        </section>
+      </template>
+    </div>
+  </UiSheet>
 </template>
 <script setup>
 import MusicOptions from "./MusicOptions.vue";
 import { ref } from "vue";
 import { transpose, changePitch } from "./player";
-import { printBooklet } from "./booklet";
-defineProps({ title: String, date: String });
-const part = ref("all"),
-  offsets = Array.from({ length: 25 }, (_, i) => i - 12);
-
 import { displayState } from "@/helpers/displayPreferences";
 import { role, choose } from "./settings";
+const open = ref(false);
+const offsets = Array.from({ length: 25 }, (_, i) => i - 12);
+const roleOptions = [
+  { value: "book", label: "People" },
+  { value: "leader", label: "Officiant" },
+  { value: "off", label: "Off" },
+];
 </script>
 <style scoped>
-.chant-tool {
+.chant-button {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  color: var(--ink);
+  gap: 0.4rem;
+  min-height: 2.25rem;
+  padding: 0.2rem 0.7rem;
   border: 1px solid var(--rule);
   border-radius: var(--radius-pill);
-  min-height: 2.25rem;
+  background-color: var(--paper);
+  color: var(--ink-soft);
   font-size: var(--text-sm);
-  padding: 0.2rem 0.7rem;
-  text-decoration: none;
-}
-button.chant-tool {
-  background: transparent;
   cursor: pointer;
+  transition:
+    border-color var(--duration) var(--ease),
+    color var(--duration) var(--ease),
+    background-color var(--duration) var(--ease);
 }
-select {
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  border: 0;
-  width: auto;
-  padding: 0.15rem;
-  cursor: pointer;
+.chant-button::before {
+  content: "";
+  position: absolute;
+  inset: -0.25rem 0;
 }
-option {
-  background: var(--paper);
+.chant-button:hover {
+  border-color: var(--rule-strong);
   color: var(--ink);
+}
+.chant-button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.chant-button .ui-icon {
+  color: var(--accent);
+}
+.chant-button.is-on {
+  border-color: var(--accent-rule);
+  background-color: var(--accent-wash);
+  color: var(--ink);
+}
+.chant-settings {
+  display: flex;
+  flex-direction: column;
+}
+.chant-settings .sheet-block:first-of-type {
+  padding-top: 0;
+  border-top: 0;
+}
+.chant-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  font-size: var(--text-sm);
+}
+.chant-field > span {
+  font-family: var(--font-book);
+  color: var(--ink-soft);
 }
 </style>

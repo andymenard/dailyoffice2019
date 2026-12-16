@@ -25,8 +25,7 @@
         </p>
 
         <div class="canticle-tools" style="flex-wrap:wrap">
-          <label><input type="checkbox" :checked="chantDisplay.chantMode" @change="chooseChant($event.target.checked?chantRole:'off')" /> Chant</label>
-          <MusicOptions v-if="chantDisplay.chantMode" />
+          <ChantTools />
           <UiSegmented
             :model-value="style"
             :options="styleOptions"
@@ -127,9 +126,7 @@
 </template>
 
 <script setup>
-import MusicOptions from "@/chant/MusicOptions.vue";
-import {role as chantRole, choose as chooseChant} from "@/chant/settings";
-import {displayState as chantDisplay} from "@/helpers/displayPreferences";
+import ChantTools from "@/chant/ChantTools.vue";
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useStore } from 'vuex';
@@ -303,7 +300,10 @@ watch(() => route.params.slug, setTitle);
 
 .canticle-tools {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: center;
+  gap: var(--space-2);
   margin-top: var(--space-4);
 }
 
