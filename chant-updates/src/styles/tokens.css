@@ -56,6 +56,7 @@
   --page-width: 72rem;
   --content-width: 46rem;
   --header-height: 3.25rem;
+  --header-offset: calc(var(--sat) + var(--header-height));
   --gutter: clamp(1rem, 4vw, 1.75rem);
   --main-content-gutter: var(--gutter);
 
@@ -72,6 +73,11 @@
   /* Viewport fallbacks (helpers/viewport.ts refines these) */
   --vvh: 100vh;
   --vvh-unit: 1vh;
+}
+
+/* The header slides away while reading down the page. */
+:root.app-header-hidden {
+  --header-offset: var(--sat);
 }
 
 @supports (height: 100dvh) {

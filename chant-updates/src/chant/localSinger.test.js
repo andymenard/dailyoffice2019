@@ -49,12 +49,23 @@ it("keeps the last half and stops before the Gloria", () => {
   expect(
     prepare([module], "leader")[0].lines[0].localLines.map((l) => l.notes),
   ).toEqual([
-    [-65, 67],
-    [-65, 62],
+    [-67, 69],
+    [-67, 64],
   ]);
   expect(
     prepare([module], "leader", { gregorian: true })[0].lines[0].localLines,
   ).toBeDefined();
+});
+it("maps each sung syllable back to its word for singalong highlighting", () => {
+  const line = { text: "Praise the Lord.", notes: [-67, 72, 71] };
+  const events = phrase(line.text, line.notes, 0, line);
+  const words = [];
+  for (const event of events)
+    if (event.vowel && !event.joined && event.word)
+      words.push(line.text.slice(event.word.start, event.word.end));
+  expect(words).toEqual(["Praise", "the", "Lord"]);
+  expect(events[0].at).toBe(0);
+  expect(events.every((event) => Number.isFinite(event.at))).toBe(true);
 });
 it.runIf(process.env.PSALMS)(
   "covers all psalm half verses in both translations",

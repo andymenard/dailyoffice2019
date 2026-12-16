@@ -1,9 +1,9 @@
 import {transpose} from "../chant/player";
-import {loadPiano,strike} from "../chant/piano";
+import {loadOrgan,mergeOrganNotes,strike} from "../chant/organ";
 /*
   Chant player
   ============
-  Plays a psalm pointed for a plainsong tone on a sampled grand piano using bundled notes.
+  Plays a psalm pointed for a plainsong tone on a gentle synthesized organ.
 
   The server sends each sung syllable with its pitches ("p", MIDI, do at
   middle C) and their lengths in pulses ("d"); see psalter/chant/pointing.py.
@@ -121,10 +121,10 @@ export function createChantPlayer({ onPosition, onEnd } = {}) {
     if (!current) return;
     const now = context.currentTime - current.at;
     while (
-      current.next < current.timeline.notes.length &&
-      current.timeline.notes[current.next].start < now + LOOKAHEAD
+      current.next < current.organ.length &&
+      current.organ[current.next].start < now + LOOKAHEAD
     ) {
-      sound(current.timeline.notes[current.next], current.at);
+      sound(current.organ[current.next], current.at);
       current.next += 1;
     }
     const syllable = syllableAt(current.timeline, now);
@@ -164,8 +164,9 @@ export function createChantPlayer({ onPosition, onEnd } = {}) {
     const request = generation
     const shift=transpose.value
     timeline={...timeline, notes:timeline.notes.map(n=>({...n,midi:n.midi+shift}))}
+    const organ = mergeOrganNotes(timeline.notes)
     try {
-      await Promise.all([context.resume(),loadPiano(context,timeline.notes.map(n=>n.midi))])
+      await Promise.all([context.resume(),loadOrgan()])
     } catch {
       if(request!==generation)return null
       onEnd?.()
@@ -174,6 +175,7 @@ export function createChantPlayer({ onPosition, onEnd } = {}) {
     if(request!==generation)return null
     current = {
       timeline,
+      organ,
       at: context.currentTime + 0.1,
       next: 0,
       voices: [],

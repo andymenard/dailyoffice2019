@@ -1,9 +1,7 @@
 <template>
   <figure class="litany">
     <figcaption>
-      Kyrie<span class="control" v-if="instrument !== 'piano'">
-        · {{ sound }}</span
-      >
+      Kyrie<span class="control"> · {{ sound }}</span>
     </figcaption>
     <button
       type="button"
@@ -52,7 +50,12 @@
                   ') scale(.04 -.04)'
                 "
               />
-              <text :x="note.x" y="96" :font-weight="part.weight">
+              <text
+                :x="note.x"
+                y="96"
+                :font-weight="part.weight"
+                :class="{ 'is-sung': isSinging(part, note) }"
+              >
                 {{ note.word }}
               </text>
               <text
@@ -89,11 +92,11 @@
 <script setup>
 import { ref, onBeforeUnmount, onMounted, computed } from "vue";
 import { displayState } from "@/helpers/displayPreferences";
-import { instrument, playing, preview, stop, tunes } from "./player";
+import { activeWord, instrument, playing, preview, stop, tunes } from "./player";
 import { staffWidth, unitsPerEm } from "./staffLayout";
 import { clef, sharp, filled, openHead } from "./musicSymbols";
 const sound = computed(() =>
-  instrument.value === "local" ? "On-device voice" : "Piano",
+  instrument.value === "local" ? "On-device voice" : "Organ",
 );
 const props = defineProps({ lines: Array });
 const owner = Symbol(),
@@ -106,9 +109,18 @@ async function play() {
       "kyrie",
       owner,
       undefined,
-      props.lines.map((l, i) => ({
+        props.lines.map((l, i) => ({
         text: l.content,
         notes: tunes.kyrie.slice(i * 8, i * 8 + 7),
+        rowSpans: [
+          {
+            id: l.id,
+            localStart: 0,
+            localEnd: l.content.length,
+            rowStart: 0,
+            rowEnd: l.content.length,
+          },
+        ],
       })),
     );
   } catch {
@@ -124,6 +136,15 @@ onBeforeUnmount(() => {
   if (playing.value === owner) stop();
 });
 const ctx = document.createElement("canvas").getContext("2d");
+function isSinging(part, note) {
+  const word = activeWord.value;
+  return (
+    word &&
+    word.id === part.id &&
+    word.start < note.end &&
+    word.end > note.start
+  );
+}
 const systems = computed(() => {
   void fontRevision.value;
   void displayState.readingFont;
@@ -142,6 +163,13 @@ const systems = computed(() => {
       words[3].slice(2),
       words[4],
     ];
+    let cursor = 0;
+    const spans = syllables.map((piece) => {
+      const start = line.content.indexOf(piece, cursor);
+      const at = start >= 0 ? start : cursor;
+      cursor = at + piece.length;
+      return { start: at, end: at + piece.length };
+    });
     const weight = line.line_type.startsWith("congregation") ? 600 : 400;
     ctx.font = weight + " 23px " + family;
     const notes = syllables.map((word, k) => {
@@ -150,6 +178,7 @@ const systems = computed(() => {
         word,
         width: Math.max(17, ctx.measureText(word).width),
         y: { 66: 61, 67: 56, 69: 51, 71: 46, 72: 41 }[pitch],
+        ...spans[k],
       };
     });
     return { notes, id: line.id, weight };
@@ -195,6 +224,10 @@ onMounted(() => {
 onBeforeUnmount(() => observer?.disconnect());
 </script>
 <style scoped>
+.litany text.is-sung {
+  font-weight: 700;
+  fill: var(--accent);
+}
 .litany {
   margin: 0.9em auto;
   break-inside: avoid;

@@ -183,15 +183,55 @@ export function bernard(number) {
     ]
   ];
 }
+// Every chant in the edition is shown and sounded in G major (one sharp).
+export const COMMON_KEY = 1;
+// Diatonic degrees of G major, counted from C4 in the staff steps used by Formula.
+const DEGREES = { 0: 0, 2: 1, 4: 2, 6: 3, 7: 4, 9: 5, 11: 6 };
+// Chromatic notes that are not in the G-major scale itself.
+const ALTERED = {
+  1: [0, "sharp"], // C#
+  3: [1, "sharp"], // D#
+  5: [3, "natural"], // F natural, cancelling the key signature
+  8: [4, "sharp"], // G#
+  10: [5, "sharp"], // A#
+};
+export function gNote(midi) {
+  const pc = ((midi % 12) + 12) % 12;
+  const octave = Math.floor(midi / 12) - 1;
+  if (Object.hasOwn(DEGREES, pc)) {
+    return { step: (octave - 4) * 7 + DEGREES[pc] };
+  }
+  const [degree, accidental] = ALTERED[pc];
+  return { step: (octave - 4) * 7 + degree, accidental };
+}
+// Move a melody by the interval between its old key signature and G major,
+// choosing an octave that sits comfortably on the staff.
+export function shiftToCommon(key, midis) {
+  const base = 7 * (COMMON_KEY - key);
+  const pick = (low, high) => {
+    let best = null;
+    for (let octave = -4; octave <= 4; octave++) {
+      const shift = base + 12 * octave;
+      const lo = Math.min(...midis) + shift,
+        hi = Math.max(...midis) + shift;
+      if (
+        lo >= low &&
+        hi <= high &&
+        (best === null || Math.abs(shift) < Math.abs(best))
+      )
+        best = shift;
+    }
+    return best;
+  };
+  return pick(60, 76) ?? pick(59, 76) ?? pick(55, 76) ?? base;
+}
 export function pattern(id) {
   const [name, key, a, b] = catalog[id];
-  const half = (s) =>
+  const raw = (s) =>
     s.split(" ").map((t, i) => ({
       recite: i === 0,
       cue: t.includes("!"),
       optional: t.includes("?"),
-      natural: t.includes("n"),
-      sharp: t.includes("#"),
       notes: [...t.replace(/[!?n#]/g, "")].map((letter) => {
         const step = "CDEFGABcd".indexOf(letter),
           pitch = letter.toUpperCase();
@@ -202,13 +242,29 @@ export function pattern(id) {
             : key > 0
               ? Number("FCG".slice(0, key).includes(pitch))
               : -Number("BEAD".slice(0, -key).includes(pitch));
-        return {
-          step,
-          midi: [60, 62, 64, 65, 67, 69, 71, 72, 74][step] + delta,
-        };
+        return { midi: [60, 62, 64, 65, 67, 69, 71, 72, 74][step] + delta };
       }),
     }));
-  return { name, key, halves: [half(a), half(b)] };
+  const halves = [raw(a), raw(b)];
+  const midis = halves.flatMap((half) =>
+    half.flatMap((group) => group.notes.map((note) => note.midi)),
+  );
+  const shift = shiftToCommon(key, midis);
+  const converted = halves.map((half) =>
+    half.map((group) => {
+      let sharp = false,
+        natural = false;
+      const notes = group.notes.map((note) => {
+        const midi = note.midi + shift;
+        const { step, accidental } = gNote(midi);
+        if (accidental === "sharp") sharp = true;
+        if (accidental === "natural") natural = true;
+        return { step, midi };
+      });
+      return { ...group, sharp, natural, notes };
+    }),
+  );
+  return { name, key: COMMON_KEY, halves: converted };
 }
 export function pitches(score) {
   return score.halves.flatMap((h, i) => [

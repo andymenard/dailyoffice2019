@@ -10,12 +10,20 @@
           @change="changeInstrument($event.target.value)"
         >
           <option value="local">On-device voice</option>
-          <option value="piano">Piano</option>
+          <option value="organ">Organ</option>
         </select></label
       >
       <p v-if="instrument === 'local'">
         The voice follows the printed cues. Italics carry several notes on one
         syllable. Pitch changes keep the same tempo.
+      </p>
+      <label class="singalong-option">
+        <span>Singalong highlighting</span>
+        <input type="checkbox" v-model="p.singalong" />
+      </label>
+      <p>
+        Bolds each word as its syllable is sung or played. Works with both the
+        on-device voice and the organ.
       </p>
       <label
         >Canticle book<select
@@ -85,7 +93,8 @@
         An overline marks a line on the reciting pitch. Bold matches a tick
         below the staff. Italics join notes on one syllable. One solid underline
         joins words on one pitch. A dotted underline matches a parenthesized
-        note with a dashed tick. The piano plays the basic form.
+        note with a dashed tick. The organ follows the same syllables as the
+        voice.
       </p>
     </div>
   </details>

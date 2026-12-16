@@ -65,7 +65,8 @@ export function underlay({ text, notes, anchors = [], pins = [] }) {
   const targets = anchors.length ? anchors : pins;
   let count = 0;
   const emphasis = new Set(),
-    points = [];
+    points = [],
+    syllables = [];
   for (const [i, m] of spans.entries()) {
     const here = targets.filter(
       (t) => t.at >= m.index && t.at < m.index + m[0].length,
@@ -85,6 +86,12 @@ export function underlay({ text, notes, anchors = [], pins = [] }) {
       if (t.accent || t.note !== undefined) emphasis.add(k);
       points.push({ ...t, k });
     }
+    for (let s = 0; s < n; s++)
+      syllables.push({
+        start: m.index,
+        end: m.index + m[0].length,
+        word: i,
+      });
     count += n;
   }
   let groups = [];
@@ -108,16 +115,21 @@ export function underlay({ text, notes, anchors = [], pins = [] }) {
       n = target.note;
     }
   } else groups = align(notes, count);
-  return { seq: tokens.join(" "), groups, emphasis };
+  return { seq: tokens.join(" "), groups, emphasis, syllables };
 }
 export function phrase(text, notes, offset = 0, pointing = {}) {
-  const { seq, groups, emphasis } = underlay({ ...pointing, text, notes });
+  const { seq, groups, emphasis, syllables } = underlay({
+    ...pointing,
+    text,
+    notes,
+  });
   const count = groups.length;
   const held = notes[0] < 0;
   const tail = held ? notes.slice(1) : notes;
   const pitches = groups.map((group) => group.map((n) => n - 12 + offset));
   const events = [];
-  let k = 0;
+  let k = 0,
+    at = 0;
   for (const c of seq) {
     const v = vowel(c);
     const group = v ? pitches[k] : [pitches[Math.max(0, k - 1)].at(-1)];
@@ -142,14 +154,24 @@ export function phrase(text, notes, offset = 0, pointing = {}) {
             : "rwj".includes(c)
               ? 0.073
               : 0.084;
-    for (const [j, midi] of group.entries())
+    const size = Math.round(
+      (dur * sampleRate) / (group.length > 1 ? 1.4 : 1),
+    );
+    const word = v ? syllables[k] : null;
+    for (const [j, midi] of group.entries()) {
       events.push({
         c,
         midi,
         joined: j > 0,
         continues: j < group.length - 1,
-        size: Math.round((dur * sampleRate) / (group.length > 1 ? 1.4 : 1)),
+        size,
+        vowel: v,
+        syllable: v ? k : null,
+        word: word ? { start: word.start, end: word.end } : null,
+        at: at / sampleRate,
       });
+      at += size;
+    }
     if (v) k++;
   }
   return events;
@@ -269,12 +291,12 @@ export function render(events) {
 }
 
 // Keep just two half-verses of PCM in memory, including for long psalms.
-export function sing(context, lines, offset, nodes, active, done) {
+export function sing(context, lines, offset, nodes, active, done, startAt) {
   const queue = lines.map((line) =>
     phrase(line.text, line.notes, offset, line),
   );
   let index = 0,
-    time = context.currentTime + 0.07;
+    time = startAt ?? context.currentTime + 0.07;
   function schedule() {
     if (!active() || index >= queue.length) return;
     const i = index++;

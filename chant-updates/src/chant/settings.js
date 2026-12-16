@@ -20,12 +20,14 @@ export const musicPrefs = reactive({
   overrides: {},
   gregorian: false,
   mode: "auto",
+  singalong: true,
 });
 try {
   const pref = JSON.parse(localStorage.getItem("office-music-v1") || "{}");
   if (Object.hasOwn(books, pref.book)) musicPrefs.book = pref.book;
   musicPrefs.gregorian = pref.gregorian === true;
   if (psalmModes.includes(pref.mode)) musicPrefs.mode = pref.mode;
+  if (pref.singalong === false) musicPrefs.singalong = false;
   for (const [id, v] of Object.entries(pref.overrides || {}))
     if (choices(id).includes(v)) musicPrefs.overrides[id] = v;
 } catch {}

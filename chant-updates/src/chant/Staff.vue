@@ -16,7 +16,7 @@
       type="button"
       :aria-label="
         (playing === owner ? 'Stop' : 'Play') +
-        (hasVoice ? ' ' + vocalLabel + ' · ' : ' piano · ') +
+        (hasVoice ? ' ' + vocalLabel + ' · ' : ' organ · ') +
         (speaker ? speaker + ' · ' : '') +
         (formula?.name || labels[score] || titles[score] || 'response')
       "
@@ -25,7 +25,7 @@
       :title="
         hasVoice
           ? vocalLabel
-          : 'Piano · Salamander Grand Piano by Alexander Holm (CC BY 3.0)'
+          : 'Organ · gentle local Web Audio diapason'
       "
     >
       <Formula v-if="drawing" :score="drawing" :layout="layout" />
@@ -81,7 +81,7 @@ const props = defineProps({
   speaker: String,
 });
 const hasVoice = computed(
-  () => instrument.value !== "piano" && props.localLines?.length,
+  () => instrument.value === "local" && props.localLines?.length,
 );
 const vocalLabel = computed(
   () =>
@@ -115,14 +115,14 @@ const labels = {
   simple: "Psalm tone",
   merbecke: "Suffrages · Merbecke, Matins, 1550",
   unison: "Creed · recite on G",
-  rise: "Recite on F, finish on G",
-  fall: "Recite on F, finish on D",
-  "hear-leader": "O Lord, hear our prayer · recite on A, then G–A",
-  "hear-book": "And let our cry come to you · recite on A, then G–A",
+  rise: "Recite on G, finish on A",
+  fall: "Recite on G, finish on E",
+  "hear-leader": "O Lord, hear our prayer · recite on E, then D–E",
+  "hear-book": "And let our cry come to you · recite on E, then D–E",
   "sal-pray": "Let us pray · recite on G",
   "grace-leader": "The Grace · Officiant",
   father: "Our Father · recite on E",
-  pray: "Let us pray · A–G–A",
+  pray: "Let us pray · E–D–E",
 };
 const titles = {
   mag: "1916 · C30 · Elvey",

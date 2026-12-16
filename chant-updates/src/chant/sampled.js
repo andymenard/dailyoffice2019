@@ -50,7 +50,7 @@ function kyrie(bank, which, shift) {
 import index from "./voiceIndex.json";
 import { align, wordsOf } from "./alignment";
 import { phrase, render, sampleRate } from "./localSinger";
-import { loadPiano, strike } from "./piano";
+import { loadOrgan, strike } from "./organ";
 const cache = new Map();
 let decoder;
 async function load(id) {
@@ -220,7 +220,7 @@ export async function sampled(
   active,
   done,
   isKyrie,
-  withPiano,
+  withOrgan,
 ) {
   let next = 0,
     time = 0;
@@ -231,7 +231,7 @@ export async function sampled(
     const melody = line.notes.flat().map((n) => Math.abs(n) + offset);
     const [{ samples, rate, attacks }] = await Promise.all([
       synth(line, i, offset, isKyrie),
-      withPiano ? loadPiano(context, melody) : null,
+      withOrgan ? loadOrgan(context, melody) : null,
     ]);
     if (!active()) return;
     const buffer = context.createBuffer(1, samples.length, rate);
@@ -247,7 +247,7 @@ export async function sampled(
       else enqueue().catch(done);
     };
     time = Math.max(time, context.currentTime + 0.035);
-    if (withPiano) {
+    if (withOrgan) {
       const gain = context.createGain();
       gain.gain.value = 0.18;
       gain.connect(context.destination);

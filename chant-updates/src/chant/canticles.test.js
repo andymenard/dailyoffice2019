@@ -2,7 +2,8 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { prepare, splitSong } from "./music";
-import { books, choices, pitches, songs } from "./repertoire";
+import { books, choices, pitches, songs, preferred } from "./repertoire";
+import endings from "./endings.json";
 
 const fixture = process.env.CANTICLE_FIXTURE;
 it.runIf(fixture)(
@@ -40,10 +41,14 @@ it.runIf(fixture)(
           ).toBe(true);
           const halves = splitSong(id, verses);
           expect(halves.length % 2, label).toBe(0);
-          let score;
+          let score, scoreId, manual;
           expect(halves[0][0].score, label).toBeTruthy();
           for (const [index, h] of halves.entries()) {
-            if (h[0].score) score = h[0].formula;
+            if (h[0].score) {
+              score = h[0].formula;
+              scoreId = h[0].score;
+              manual = preferred[id] === scoreId && endings[scoreId];
+            }
             const marks = h.flatMap((l) => l.marks || []);
             expect(
               marks.some((m) => m.accent),
@@ -52,10 +57,13 @@ it.runIf(fixture)(
             if (!score) continue;
             const groups = score.halves[index % 2];
             expect(pitches(score).every(Number.isFinite), label).toBe(true);
-            expect(
-              marks.filter((m) => m.slur),
-              label,
-            ).toHaveLength(groups.filter((g) => g.notes.length > 1).length);
+            // The historical settings carry verse-specific slurs in the
+            // words; their fixed SVG staff shows only the melody.
+            if (!manual)
+              expect(
+                marks.filter((m) => m.slur),
+                label,
+              ).toHaveLength(groups.filter((g) => g.notes.length > 1).length);
             expect(
               marks.filter((m) => m.accent && !m.optional),
               label,

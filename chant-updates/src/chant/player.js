@@ -1,7 +1,14 @@
-import { loadPiano, strike } from "./piano";
-// Sounding pitches in the unison booklets. Negative values mark a recitation.
-// The sample illustrates pitch, not the free rhythm of sung speech.
+import { mergeOrganNotes, strike } from "./organ";
+// Sounding pitches in the unison booklets, all in G major. Negative values
+// mark a recitation. The sample illustrates pitch, not the free rhythm of
+// sung speech.
 import { shallowRef } from "vue";
+import { pattern, pitches } from "./repertoire";
+const song = (id) => pitches(pattern(id));
+const shift = (notes, amount) =>
+  notes.map((n) => (n ? Math.sign(n) * (Math.abs(n) + amount) : 0));
+// Responses previously written with no key signature move up a fifth to G.
+const toCommon = (notes) => shift(notes, 7);
 const pre = [
   [[-67], [-67, 69, 69, 67]],
   [
@@ -17,24 +24,24 @@ const pre = [
 const kyrie = [71, 69, 67, 67, 67, 66, 67];
 export const tunes = {
   merbecke: [-67, 64, 66],
-  mag: [-70, 74, 72, 70, 0, -67, 69, 70, 70, 69, 70],
-  nunc: [-65, 69, 70, 72, 0, -70, 67, 65, 65, 64, 65],
-  phos: [-67, 68, 70, 67, 0, -72, 70, 63, 67, 65, 65],
-  champneys: [-71, 67, 72, 69, 0, -74, 72, 69, 67, 66, 67],
-  rise: [-65, 67],
-  fall: [-65, 62],
-  "easter-call": [-69, 0, -69, 65, 69],
-  "easter-reply": [-67, 0, 67, 64, 62, 60],
-  "call-easter": [-69, 65, 69, 0, -69],
-  "reply-easter": [67, 64, 62, 60, 0, -60],
-  simple: [-65, 67, 0, -65, 62],
-  venite: [-67, 72, 71, 69, 0, -69, 74, 72, 72, 71, 72],
-  te: [-70, 62, 63, 65, 0, -67, 69, 70, 70, 69, 70],
-  ben: [-67, 71, 69, 67, 0, -67, 64, 72, 71, 69, 67],
+  mag: song("mag"),
+  nunc: song("nunc"),
+  phos: song("phos"),
+  champneys: song("champneys"),
+  rise: shift([-65, 67], 2),
+  fall: shift([-65, 62], 2),
+  "easter-call": toCommon([-69, 0, -69, 65, 69]),
+  "easter-reply": toCommon([-67, 0, 67, 64, 62, 60]),
+  "call-easter": toCommon([-69, 65, 69, 0, -69]),
+  "reply-easter": toCommon([67, 64, 62, 60, 0, -60]),
+  simple: shift([-65, 67, 0, -65, 62], 2),
+  venite: song("venite"),
+  te: song("te"),
+  ben: song("ben"),
   father: [-64],
   unison: [-67],
   amen: [-67],
-  pray: [69, 67, 69],
+  pray: toCommon([69, 67, 69]),
   "sal-pray": [-67],
   "grace-leader": [-67, 71, 69, 67],
   grace: [-67, 71, 69, 67],
@@ -47,27 +54,31 @@ function pair(id, [call, answer]) {
 pre.forEach((notes, i) => pair("pre" + (i + 1), notes));
 
 pair("hear", [
-  [-69, 67, 69],
-  [-69, 67, 69],
+  toCommon([-69, 67, 69]),
+  toCommon([-69, 67, 69]),
 ]);
 pair("sal", [[64, -67], [-67]]);
 pair("dismiss", [
-  [-69, 65, 69],
-  [67, 64, 62, 60],
+  toCommon([-69, 65, 69]),
+  toCommon([67, 64, 62, 60]),
 ]);
-import { sing } from "./localSinger";
-const choices = ["local", "piano"];
+import { phrase, sampleRate, sing } from "./localSinger";
+export function normaliseInstrument(value) {
+  return value === "organ" || value === "piano" ? "organ" : "local";
+}
 export const instrument = shallowRef("local");
 try {
-  if (localStorage.getItem("chantInstrument") === "piano")
-    instrument.value = "piano";
+  const saved = localStorage.getItem("chantInstrument");
+  instrument.value = normaliseInstrument(saved);
+  if (saved === "piano") localStorage.setItem("chantInstrument", "organ");
 } catch {}
 export function changeInstrument(value) {
-  if (!choices.includes(value)) return;
+  if (!["local", "organ", "piano"].includes(value)) return;
   stop();
-  instrument.value = value;
+  const next = normaliseInstrument(value);
+  instrument.value = next;
   try {
-    localStorage.setItem("chantInstrument", value);
+    localStorage.setItem("chantInstrument", next);
   } catch {}
 }
 let generation = 0;
@@ -84,16 +95,116 @@ export function changePitch(n) {
   } catch {}
 }
 export const playing = shallowRef(null);
+// The displayed word currently sounding: { id, start, end } in line content.
+export const activeWord = shallowRef(null);
 let context,
-  nodes = [];
+  nodes = [],
+  cueFrame = 0;
+function clearHighlight() {
+  if (cueFrame) cancelAnimationFrame(cueFrame);
+  cueFrame = 0;
+  activeWord.value = null;
+}
 export function stop() {
   generation++;
   playing.value = null;
+  clearHighlight();
   for (const osc of nodes) {
     osc.onended = null;
     osc.stop();
   }
   nodes = [];
+}
+function mapWord(line, word) {
+  for (const span of line.rowSpans || []) {
+    if (!span.id || word.end <= span.localStart || word.start >= span.localEnd)
+      continue;
+    const from = Math.max(word.start, span.localStart);
+    const to = Math.min(word.end, span.localEnd);
+    if (to <= from) continue;
+    return {
+      id: span.id,
+      start: span.rowStart + from - span.localStart,
+      end: span.rowStart + to - span.localStart,
+    };
+  }
+  return null;
+}
+// Turn the words and their underlay into organ notes and word cues, using
+// the same phrase timing as the on-device voice. Notes of equal sounding
+// pitch are merged across syllable boundaries; real pauses stay silent.
+export function buildPlan(lines, offset, pad) {
+  const cues = [],
+    raw = [];
+  let time = 0;
+  const count = lines.length;
+  for (const [index, line] of lines.entries()) {
+    const events = phrase(line.text, line.notes, offset, line);
+    let total = 0;
+    const vowels = [];
+    for (const event of events) {
+      const at = time + event.at;
+      if (event.vowel) {
+        vowels.push({ at, midi: event.midi });
+        if (!event.joined && event.word) {
+          const target = mapWord(line, event.word);
+          if (target) cues.push({ time: at, ...target });
+        }
+      }
+      total += event.size;
+    }
+    const lineEnd = time + total / sampleRate;
+    // Hold the sounding pitch across the whole phrase: consonants before the
+    // first vowel take its pitch, and pitch changes happen at vowel onsets
+    // (including a second pitch inside a slur).
+    if (vowels.length) {
+      let start = time,
+        midi = vowels[0].midi;
+      for (const vowel of vowels.slice(1)) {
+        if (vowel.midi !== midi) {
+          raw.push({ midi, start, end: vowel.at });
+          start = vowel.at;
+          midi = vowel.midi;
+        }
+      }
+      raw.push({ midi, start, end: lineEnd });
+    }
+    time =
+      lineEnd +
+      pad / sampleRate +
+      (index % 2 || count === 3 ? 0.32 : 0.11);
+  }
+  return { cues, notes: mergeOrganNotes(raw), end: time };
+}
+function startCues(cues, end, token, base) {
+  clearHighlight();
+  if (!cues.length) return;
+  let index = -1;
+  const stopAt = base + end;
+  const tick = () => {
+    if (token !== generation) return;
+    const now = context.currentTime;
+    if (now > stopAt) {
+      activeWord.value = null;
+      cueFrame = 0;
+      return;
+    }
+    while (index + 1 < cues.length && base + cues[index + 1].time <= now)
+      index++;
+    if (index >= 0) {
+      const cue = cues[index],
+        current = activeWord.value;
+      if (
+        !current ||
+        current.id !== cue.id ||
+        current.start !== cue.start ||
+        current.end !== cue.end
+      )
+        activeWord.value = { id: cue.id, start: cue.start, end: cue.end };
+    }
+    cueFrame = requestAnimationFrame(tick);
+  };
+  cueFrame = requestAnimationFrame(tick);
 }
 export async function preview(id, owner, melody = tunes[id], localLines) {
   const wasPlaying = playing.value === owner;
@@ -104,42 +215,95 @@ export async function preview(id, owner, melody = tunes[id], localLines) {
   try {
     context ||= new (window.AudioContext || window.webkitAudioContext)();
     const offset = transpose.value;
-    if (instrument.value === "local" && localLines?.length) {
-      await context.resume();
-      if (token !== generation) return;
-      sing(
-        context,
-        localLines,
-        offset,
-        nodes,
-        () => token === generation,
-        () => {
-          playing.value = null;
-        },
-      );
-      return;
+    if (localLines?.length) {
+      if (instrument.value === "local") {
+        await context.resume();
+        if (token !== generation) return;
+        const base = context.currentTime + 0.07;
+        const plan = buildPlan(localLines, offset + 12, 1600);
+        startCues(plan.cues, plan.end, token, base);
+        sing(
+          context,
+          localLines,
+          offset,
+          nodes,
+          () => token === generation,
+          () => {
+            if (token === generation) {
+              playing.value = null;
+              clearHighlight();
+            }
+          },
+          base,
+        );
+        return;
+      }
+      // Organ: follow the pointed syllables, holding repeated pitches.
+      const plan = buildPlan(localLines, offset + 12, 0);
+      if (plan.notes.length) {
+        await context.resume();
+        if (token !== generation) return;
+        const base = context.currentTime + 0.06;
+        for (const note of plan.notes) {
+          if (!note.midi) continue;
+          nodes.push(
+            strike(
+              context,
+              context.destination,
+              Math.abs(note.midi),
+              base + note.start,
+              note.end - note.start,
+            ),
+          );
+        }
+        if (nodes.length) {
+          nodes.at(-1).onended = () => {
+            if (token === generation) {
+              playing.value = null;
+              clearHighlight();
+              nodes = [];
+            }
+          };
+          startCues(plan.cues, plan.end, token, base);
+          return;
+        }
+      }
     }
+    // Fallback for a melody without syllable data: play its notes in order.
     const notes = melody.map((n) => Math.sign(n) * (Math.abs(n) + offset));
-    await Promise.all([
-      context.resume(),
-      loadPiano(context, notes.filter(Boolean).map(Math.abs)),
-    ]);
+    await context.resume();
     if (token !== generation) return;
-    let t = context.currentTime + 0.08;
+    const base = context.currentTime + 0.08;
+    let t = base;
+    const raw = [];
     notes.forEach((note, i) => {
       if (!note) {
         t += 0.28;
         return;
       }
       const length = note < 0 ? 1.05 : !notes[i + 1] ? 0.72 : 0.42;
-      nodes.push(
-        strike(context, context.destination, Math.abs(note), t, length),
-      );
+      raw.push({ midi: Math.abs(note), start: t, end: t + length });
       t += length;
     });
+    const merged = mergeOrganNotes(raw);
+    for (const note of merged)
+      nodes.push(
+        strike(
+          context,
+          context.destination,
+          note.midi,
+          note.start,
+          note.end - note.start,
+        ),
+      );
+    if (!nodes.length) {
+      if (token === generation) playing.value = null;
+      return;
+    }
     nodes.at(-1).onended = () => {
       if (token === generation) {
         playing.value = null;
+        clearHighlight();
         nodes = [];
       }
     };

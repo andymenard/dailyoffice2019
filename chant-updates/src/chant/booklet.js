@@ -122,7 +122,11 @@ export async function printBooklet(title, date, part) {
         /Opening Sentence|Psalm|Reading|Scripture|Collect|Intercession/i.test(
           mod.dataset.section,
         );
-      const children = Array.from(mod.children);
+      const children = Array.from(mod.children).flatMap((node) =>
+        node.matches("[data-chant-group]")
+          ? Array.from(node.children)
+          : [node],
+      );
       const collects =
         mod.dataset.section === "Prayers"
           ? children.findIndex(

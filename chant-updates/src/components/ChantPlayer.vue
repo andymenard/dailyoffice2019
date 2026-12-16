@@ -93,10 +93,10 @@ const pitch = ref('medium');
 const playing = ref(null); // 'psalm' | 'tone' | null
 const voices = [
   { value: 'choir', label: 'Choir' },
-  { value: 'piano', label: 'Piano' },
+  { value: 'organ', label: 'Organ' },
 ];
-const voice = ref('piano');
-// The choir recording has its own speed and pitch; the piano follows the
+const voice = ref('organ');
+// The choir recording has its own speed and pitch; the organ follows the
 // settings.
 const useChoir = computed(
   () => Boolean(props.recording?.url) && voice.value === 'choir'
@@ -126,7 +126,13 @@ onMounted(async () => {
   ]);
   if (TEMPOS.some((t) => t.value === storedTempo)) tempo.value = storedTempo;
   if (PITCHES.some((p) => p.value === storedPitch)) pitch.value = storedPitch;
-  if (voices.some((v) => v.value === storedVoice)) voice.value = storedVoice;
+  if (storedVoice === 'piano' || storedVoice === 'organ') {
+    voice.value = 'organ';
+    if (storedVoice === 'piano')
+      await DynamicStorage.setItem('chantVoice', 'organ').catch(() => {});
+  } else if (storedVoice === 'choir') {
+    voice.value = 'choir';
+  }
 });
 
 onBeforeUnmount(() => {
@@ -186,7 +192,7 @@ async function playRecording(verseNumber) {
   );
   if (started === false) {
     playing.value = null;
-    toast('The choir recording couldn’t be played. Try the piano.');
+    toast('The choir recording couldn’t be played. Try the organ.');
   }
 }
 

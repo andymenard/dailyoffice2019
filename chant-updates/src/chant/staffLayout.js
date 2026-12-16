@@ -1,3 +1,4 @@
+import { COMMON_KEY, gNote } from "./repertoire";
 // 10 drawing units per space. Inline dimensions survive booklet import.
 export const unitsPerEm = 25;
 export const staffWidth = (units) => units / unitsPerEm + "em";
@@ -39,8 +40,7 @@ export const cues = {
   simple: [1, 3],
 };
 export function responseScore(id, notes, name) {
-  if (!notes || Object.hasOwn(engravingWidths, id)) return;
-  const key = /^(pre|sal|grace|amen|father|merbecke|unison)/.test(id) ? 1 : 0;
+  if (!notes) return;
   const halves = [[]];
   let index = 0;
   for (const pitch of notes) {
@@ -48,17 +48,17 @@ export function responseScore(id, notes, name) {
       halves.push([]);
       continue;
     }
-    const midi = Math.abs(pitch),
-      step = [60, 62, 64, 65 + key, 67, 69, 71, 72, 74].indexOf(midi);
-    halves
-      .at(-1)
-      .push({
-        recite: pitch < 0,
-        cue: (cues[id] || [0]).includes(index++),
-        notes: [{ step, midi }],
-      });
+    const midi = Math.abs(pitch);
+    const { step, accidental } = gNote(midi);
+    const group = {
+      recite: pitch < 0,
+      cue: (cues[id] || [0]).includes(index++),
+      notes: [{ step, midi }],
+    };
+    if (accidental) group[accidental] = true;
+    halves.at(-1).push(group);
   }
-  return { key, halves, name };
+  return { key: COMMON_KEY, halves, name };
 }
 export function staffLayout({ halves, key }) {
   let left = 51 + Math.abs(key) * 10;

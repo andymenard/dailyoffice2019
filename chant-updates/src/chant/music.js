@@ -237,9 +237,39 @@ function pointHalf(rows, groups, sung) {
   if (sung) sung.push(chantLine(rows, use));
   return model;
 }
+// Map offsets in a sung local line back to the displayed lines it came from.
+function spansForRows(rows) {
+  let at = 0;
+  return rows.map((row) => {
+    const base = row.charOffset || 0;
+    const span = {
+      id: row.id,
+      localStart: at,
+      localEnd: at + row.content.length,
+      rowStart: base,
+      rowEnd: base + row.content.length,
+    };
+    at += row.content.length + 1;
+    return span;
+  });
+}
+function spanInRow(row, text) {
+  const at = row.content.indexOf(text);
+  const start = at >= 0 ? at : 0;
+  return [
+    {
+      id: row.id,
+      localStart: 0,
+      localEnd: text.length,
+      rowStart: start,
+      rowEnd: start + text.length,
+    },
+  ];
+}
 // Keep the same optional notes and slurs as the pointed half verse.
 function chantLine(rows, groups, manual) {
-  const text = rows.map((l) => l.content).join(" ");
+  const text = rows.map((l) => l.content).join(" "),
+    rowSpans = spansForRows(rows);
   const notes = groups.map((g) => g.notes.map((n) => n.midi));
   const recite = -notes[0][0];
   // Carry exact text offsets through line wraps, independent of pronunciation.
@@ -259,7 +289,7 @@ function chantLine(rows, groups, manual) {
           return group;
         });
     });
-    return { text, notes: [recite, ...cadence], anchors };
+    return { text, notes: [recite, ...cadence], anchors, rowSpans };
   }
   const stops = units(rows).slice(-groups.length);
   const anchors = stops.map((u, i) => ({
@@ -274,9 +304,11 @@ function chantLine(rows, groups, manual) {
     text,
     notes: groups.length === 1 ? notes : [recite, ...notes.slice(1)],
     anchors,
+    rowSpans,
   };
 }
 function responseLine(row, notes, id = row.score) {
+  const rowSpans = row.rowSpans || spansForRows([row]);
   const marks = (row.marks || []).filter((m) => m.accent);
   const ticks = cues[id] || [];
   const pins = marks
@@ -293,9 +325,9 @@ function responseLine(row, notes, id = row.score) {
       group: [Math.abs(notes[pins[0].note + i])],
       accent: i === 0,
     }));
-    return { text: row.content, notes, anchors };
+    return { text: row.content, notes, anchors, rowSpans };
   }
-  return { text: row.content, notes, pins };
+  return { text: row.content, notes, pins, rowSpans };
 }
 export function splitSong(id, rows) {
   const parts = [];
@@ -343,8 +375,16 @@ function setChant(rows, id, score, role) {
     if (key.startsWith("guideuswaking")) {
       const split = l.content.indexOf(";");
       if (split >= 0) {
-        const a = { content: l.content.slice(0, split) },
-          b = { content: l.content.slice(split + 1) };
+        const a = {
+            content: l.content.slice(0, split),
+            id: l.id,
+            charOffset: 0,
+          },
+          b = {
+            content: l.content.slice(split + 1),
+            id: l.id,
+            charOffset: split + 1,
+          };
         const form = pattern(score);
         l.localLines = [];
         form.halves = [
@@ -361,6 +401,7 @@ function setChant(rows, id, score, role) {
         ];
         l.sung = true;
         l.score = score;
+        l.chantPassage = true;
         l.formula = form;
         continue;
       }
@@ -407,10 +448,11 @@ function setChant(rows, id, score, role) {
     const shape = JSON.stringify(form.halves);
     if (last !== shape) {
       first.score = strain;
+      first.chantPassage = true;
       if (!i && id === "venite" && ["venite", "goodson16"].includes(score))
         first.cantor = veniteTrack(halves, manual);
       track = first.localLines = [];
-      if (!manual) first.formula = form;
+      first.formula = form;
       last = shape;
     }
     track.push(...sung);
@@ -440,6 +482,7 @@ function gregorian(lines, mode) {
     if (show || shape !== last) {
       const first = pair[0][0];
       first.score = mode;
+      first.chantPassage = true;
       track = first.localLines = [];
       first.formula = form;
       show = false;
@@ -484,9 +527,19 @@ function complete(lines) {
       const hit = text.match(alleluia);
       if (hit) {
         const rest = text.replace(alleluia, "");
+        const firstText = leading ? hit[0] : rest,
+          secondText = leading ? rest : hit[0];
         row.localLines = [
-          { text: leading ? hit[0] : rest, notes: melody.slice(0, bar) },
-          { text: leading ? rest : hit[0], notes: melody.slice(bar + 1) },
+          {
+            text: firstText,
+            notes: melody.slice(0, bar),
+            rowSpans: spanInRow(row, firstText),
+          },
+          {
+            text: secondText,
+            notes: melody.slice(bar + 1),
+            rowSpans: spanInRow(row, secondText),
+          },
         ];
         continue;
       }
@@ -495,7 +548,11 @@ function complete(lines) {
     if (["unison", "father"].includes(row.score)) {
       for (const next of lines.slice(i + 1)) {
         if (next.score || !next.sung) break;
-        row.localLines.push({ text: next.content, notes: melody });
+        row.localLines.push({
+          text: next.content,
+          notes: melody,
+          rowSpans: spansForRows([next]),
+        });
       }
     }
   }
@@ -528,6 +585,7 @@ export function prepare(modules, role, options = {}) {
         l.sung = true;
         if (!started) {
           l.score = "unison";
+          l.chantPassage = true;
           entry(l);
           started = true;
         }
@@ -567,7 +625,10 @@ export function prepare(modules, role, options = {}) {
         if (l.line_type === "heading" && /^Psalm\s+\d/i.test(l.content))
           started = false;
         if (l.preface) {
-          if (!started) l.score = "simple";
+          if (!started) {
+            l.score = "simple";
+            l.chantPassage = true;
+          }
           started = true;
           isVerse = true;
         }
@@ -673,6 +734,7 @@ export function prepare(modules, role, options = {}) {
         key.startsWith("ourfatherinheaven")
       ) {
         l.score = "father";
+        l.chantPassage = true;
         entry(l);
         for (const row of lines.slice(i)) {
           if (!["leader", "congregation"].includes(row.line_type)) break;
@@ -728,8 +790,8 @@ export function prepare(modules, role, options = {}) {
           }));
           track.push(
             responseLine(
-              { content, marks },
-              [-65, end],
+              { content, marks, rowSpans: spansForRows(half) },
+              end === 67 ? tunes.rise : tunes.fall,
               end === 67 ? "rise" : "fall",
             ),
           );

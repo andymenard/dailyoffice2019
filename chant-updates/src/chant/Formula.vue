@@ -53,41 +53,45 @@
         stroke-width="2"
         :stroke-dasharray="g.optional ? '3 2' : undefined"
       />
-      <g
-        v-for="(note, j) in g.notes"
-        :key="j"
-        :transform="'translate(' + note.x + ' ' + note.y + ')'"
-      >
+      <template v-for="(note, j) in g.notes" :key="j">
         <path
-          v-if="g.sharp"
-          :d="sharp"
-          transform="translate(-20 0) scale(.027 -.027)"
-        />
-        <path v-if="note.step === 0" d="M-11 0H11" stroke="currentColor" />
-        <path
-          v-if="g.natural"
-          d="M-17 -14v19l7 -3v-8l-7 3 M-10 2v11"
+          v-for="(ledger, k) in ledgers(note.step)"
+          :key="'l' + k"
+          :d="'M' + (note.x - 11) + ' ' + ledger + 'h22'"
           stroke="currentColor"
-          stroke-width="1.5"
-          fill="none"
+          stroke-width="1"
         />
-        <rect v-if="g.recite" x="-14" y="-5" width="28" height="10" />
-        <path
-          v-else
-          :d="note.open ? openHead : filled"
-          :transform="
-            g.optional
-              ? 'translate(-4 0) scale(.026 -.026)'
-              : 'translate(-6 0) scale(.04 -.04)'
-          "
-        />
-        <path
-          v-if="g.optional"
-          d="M-7 -7q-7 7 0 14M7 -7q7 7 0 14"
-          stroke="currentColor"
-          fill="none"
-        />
-      </g>
+        <g :transform="'translate(' + note.x + ' ' + note.y + ')'">
+          <path
+            v-if="g.sharp"
+            :d="sharp"
+            transform="translate(-20 0) scale(.027 -.027)"
+          />
+          <path
+            v-if="g.natural"
+            d="M-17 -14v19l7 -3v-8l-7 3 M-10 2v11"
+            stroke="currentColor"
+            stroke-width="1.5"
+            fill="none"
+          />
+          <rect v-if="g.recite" x="-14" y="-5" width="28" height="10" />
+          <path
+            v-else
+            :d="note.open ? openHead : filled"
+            :transform="
+              g.optional
+                ? 'translate(-4 0) scale(.026 -.026)'
+                : 'translate(-6 0) scale(.04 -.04)'
+            "
+          />
+          <path
+            v-if="g.optional"
+            d="M-7 -7q-7 7 0 14M7 -7q7 7 0 14"
+            stroke="currentColor"
+            fill="none"
+          />
+        </g>
+      </template>
       <path
         v-if="g.notes.length > 1"
         :d="g.arc"
@@ -101,6 +105,13 @@
 <script setup>
 import { clef, sharp, filled, openHead } from "./musicSymbols";
 defineProps({ score: Object, layout: Object });
+// Short ledger lines for notes below the staff (or above, if ever needed).
+function ledgers(step) {
+  const lines = [];
+  if (step < 2) for (let s = 0; s >= step; s -= 2) lines.push(76 - s * 5);
+  else if (step > 10) for (let s = 12; s <= step; s += 2) lines.push(76 - s * 5);
+  return lines;
+}
 </script>
 <style scoped>
 svg {
