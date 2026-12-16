@@ -63,10 +63,11 @@ pair("dismiss", [
   toCommon([67, 64, 62, 60]),
 ]);
 import { phrase, sampleRate, sing } from "./localSinger";
+import { targetFor } from "./noteMap";
 export function normaliseInstrument(value) {
-  return value === "organ" || value === "piano" ? "organ" : "local";
+  return value === "local" ? "local" : "organ";
 }
-export const instrument = shallowRef("local");
+export const instrument = shallowRef("organ");
 try {
   const saved = localStorage.getItem("chantInstrument");
   instrument.value = normaliseInstrument(saved);
@@ -97,6 +98,8 @@ export function changePitch(n) {
 export const playing = shallowRef(null);
 // The displayed word currently sounding: { id, start, end } in line content.
 export const activeWord = shallowRef(null);
+// The staff note currently sounding: { owner, group, note }.
+export const activeNote = shallowRef(null);
 let context,
   nodes = [],
   cueFrame = 0;
@@ -104,6 +107,7 @@ function clearHighlight() {
   if (cueFrame) cancelAnimationFrame(cueFrame);
   cueFrame = 0;
   activeWord.value = null;
+  activeNote.value = null;
 }
 export function stop() {
   generation++;
@@ -135,6 +139,7 @@ function mapWord(line, word) {
 // pitch are merged across syllable boundaries; real pauses stay silent.
 export function buildPlan(lines, offset, pad) {
   const cues = [],
+    noteCues = [],
     raw = [];
   let time = 0;
   const count = lines.length;
@@ -142,10 +147,13 @@ export function buildPlan(lines, offset, pad) {
     const events = phrase(line.text, line.notes, offset, line);
     let total = 0;
     const vowels = [];
+    const noteStart = noteCues.length;
     for (const event of events) {
       const at = time + event.at;
       if (event.vowel) {
         vowels.push({ at, midi: event.midi });
+        const noteTarget = targetFor(event.source, line.noteMap);
+        if (noteTarget) noteCues.push({ time: at, target: noteTarget });
         if (!event.joined && event.word) {
           const target = mapWord(line, event.word);
           if (target) cues.push({ time: at, ...target });
@@ -169,23 +177,27 @@ export function buildPlan(lines, offset, pad) {
       }
       raw.push({ midi, start, end: lineEnd });
     }
+    if (noteCues.length > noteStart)
+      noteCues.push({ time: lineEnd, target: null });
     time =
       lineEnd +
       pad / sampleRate +
       (index % 2 || count === 3 ? 0.32 : 0.11);
   }
-  return { cues, notes: mergeOrganNotes(raw), end: time };
+  return { cues, notes: mergeOrganNotes(raw), noteCues, end: time };
 }
-function startCues(cues, end, token, base) {
+function startCues(cues, end, token, base, noteCues = [], owner = null) {
   clearHighlight();
-  if (!cues.length) return;
-  let index = -1;
+  if (!cues.length && !noteCues.length) return;
+  let index = -1,
+    noteIndex = -1;
   const stopAt = base + end;
   const tick = () => {
     if (token !== generation) return;
     const now = context.currentTime;
     if (now > stopAt) {
       activeWord.value = null;
+      activeNote.value = null;
       cueFrame = 0;
       return;
     }
@@ -201,6 +213,29 @@ function startCues(cues, end, token, base) {
         current.end !== cue.end
       )
         activeWord.value = { id: cue.id, start: cue.start, end: cue.end };
+    }
+    while (
+      noteIndex + 1 < noteCues.length &&
+      base + noteCues[noteIndex + 1].time <= now
+    )
+      noteIndex++;
+    if (noteIndex >= 0) {
+      const target = noteCues[noteIndex].target,
+        current = activeNote.value;
+      if (!target) {
+        if (current) activeNote.value = null;
+      } else if (
+        !current ||
+        current.owner !== owner ||
+        current.group !== target.group ||
+        current.note !== target.note
+      ) {
+        activeNote.value = {
+          owner,
+          group: target.group,
+          note: target.note,
+        };
+      }
     }
     cueFrame = requestAnimationFrame(tick);
   };
@@ -221,7 +256,7 @@ export async function preview(id, owner, melody = tunes[id], localLines) {
         if (token !== generation) return;
         const base = context.currentTime + 0.07;
         const plan = buildPlan(localLines, offset + 12, 1600);
-        startCues(plan.cues, plan.end, token, base);
+        startCues(plan.cues, plan.end, token, base, plan.noteCues, owner);
         sing(
           context,
           localLines,
@@ -264,7 +299,7 @@ export async function preview(id, owner, melody = tunes[id], localLines) {
               nodes = [];
             }
           };
-          startCues(plan.cues, plan.end, token, base);
+          startCues(plan.cues, plan.end, token, base, plan.noteCues, owner);
           return;
         }
       }

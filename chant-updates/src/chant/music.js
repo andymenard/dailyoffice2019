@@ -278,14 +278,24 @@ function chantLine(rows, groups, manual) {
     let pos = letters.length - manual.join("").replace(/[+*]/g, "").length;
     const tail = notes.slice(1).flat();
     const anchors = [];
+    let entry = 1;
     const cadence = manual.flatMap((s, i) => {
       const group = tail.splice(0, s.startsWith("*") ? 2 : 1);
       return s
         .replace("*", "")
         .split("+")
         .map((piece) => {
-          anchors.push({ at: letters[pos].index, group, accent: i === 0 });
+          anchors.push({
+            at: letters[pos].index,
+            group,
+            accent: i === 0,
+            source: entry,
+          });
           pos += piece.length;
+          return group;
+        })
+        .map((group) => {
+          entry++;
           return group;
         });
     });
@@ -299,6 +309,7 @@ function chantLine(rows, groups, manual) {
         .reduce((n, r) => n + r.content.length + 1, 0) + u.start,
     group: notes[i],
     accent: !!(groups[i].cue || groups[i].optional),
+    source: i,
   }));
   return {
     text,
@@ -324,6 +335,7 @@ function responseLine(row, notes, id = row.score) {
       at,
       group: [Math.abs(notes[pins[0].note + i])],
       accent: i === 0,
+      source: pins[0].note + i,
     }));
     return { text: row.content, notes, anchors, rowSpans };
   }

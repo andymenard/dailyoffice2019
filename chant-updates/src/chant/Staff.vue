@@ -28,7 +28,7 @@
           : 'Organ · gentle local Web Audio diapason'
       "
     >
-      <Formula v-if="drawing" :score="drawing" :layout="layout" />
+      <Formula v-if="drawing" :score="drawing" :layout="layout" :active="activeNoteState" />
       <span
         v-else
         v-for="key in score === 'kyrie' ? [score, 'repeat'] : [score]"
@@ -63,7 +63,7 @@
 </template>
 <script setup>
 import { computed, ref, onBeforeUnmount, watch } from "vue";
-import { instrument, tunes, playing, preview, stop } from "./player";
+import { activeNote, instrument, tunes, playing, preview, stop } from "./player";
 import {
   staffWidth,
   staffLayout,
@@ -72,6 +72,8 @@ import {
 } from "./staffLayout";
 import Formula from "./Formula.vue";
 import { pitches } from "./repertoire";
+import { mapLocalLinesToLayout } from "./noteMap";
+import { musicPrefs } from "./settings";
 const props = defineProps({
   formula: Object,
   cantor: Array,
@@ -90,14 +92,27 @@ const vocalLabel = computed(
 );
 const owner = Symbol(),
   error = ref(false);
+const activeNoteState = computed(() =>
+  musicPrefs.singalong && activeNote.value?.owner === owner
+    ? activeNote.value
+    : null,
+);
+const noteMaps = computed(() =>
+  props.localLines?.length && layout.value
+    ? mapLocalLinesToLayout(props.localLines, layout.value)
+    : [],
+);
 async function play() {
   error.value = false;
   try {
+    const lines = props.localLines?.map((line, i) =>
+      noteMaps.value[i] ? { ...line, noteMap: noteMaps.value[i] } : line,
+    );
     await preview(
       props.score,
       owner,
       props.formula ? pitches(props.formula) : undefined,
-      props.localLines,
+      lines,
     );
   } catch {
     error.value = true;

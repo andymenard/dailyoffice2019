@@ -29,7 +29,7 @@ const formants = {
 };
 const glides = { Y: "ɑɪ", W: "ɑʊ", E: "eɪ", O: "oʊ", J: "ɔɪ" };
 const vowel = (c) => "iɪɛæɑɔʊuʌəɚYWEJO".includes(c);
-import { align, wordsOf } from "./alignment";
+import { align, alignDetailed, wordsOf } from "./alignment";
 function phones(text) {
   return wordsOf(text)
     .map((word) => {
@@ -94,13 +94,21 @@ export function underlay({ text, notes, anchors = [], pins = [] }) {
       });
     count += n;
   }
-  let groups = [];
+  let groups = [],
+    groupSources = [];
   if (anchors.length) {
     let cur = [Math.abs(notes.flat()[0])],
+      curSources = [{ entry: 0, note: 0 }],
       j = 0;
     for (let k = 0; k < count; k++) {
-      if (points[j]?.k === k) cur = points[j++].group;
+      if (points[j]?.k === k) {
+        const point = points[j++];
+        cur = point.group;
+        const entry = point.source ?? 0;
+        curSources = cur.map((_, note) => ({ entry, note }));
+      }
       groups.push(cur);
+      groupSources.push(curSources);
     }
   } else if (points.length) {
     let k = 0,
@@ -109,16 +117,23 @@ export function underlay({ text, notes, anchors = [], pins = [] }) {
       if (target.k > k) {
         const slice = notes.slice(n, target.note);
         const segment = slice.length ? slice : [notes[Math.max(0, n - 1)]];
-        groups.push(...align(segment, target.k - k));
+        const offset = slice.length ? n : Math.max(0, n - 1);
+        const result = alignDetailed(segment, target.k - k, offset);
+        groups.push(...result.groups);
+        groupSources.push(...result.sources);
       }
       k = target.k;
       n = target.note;
     }
-  } else groups = align(notes, count);
-  return { seq: tokens.join(" "), groups, emphasis, syllables };
+  } else {
+    const result = alignDetailed(notes, count, 0);
+    groups = result.groups;
+    groupSources = result.sources;
+  }
+  return { seq: tokens.join(" "), groups, emphasis, syllables, groupSources };
 }
 export function phrase(text, notes, offset = 0, pointing = {}) {
-  const { seq, groups, emphasis, syllables } = underlay({
+  const { seq, groups, emphasis, syllables, groupSources } = underlay({
     ...pointing,
     text,
     notes,
@@ -167,6 +182,7 @@ export function phrase(text, notes, offset = 0, pointing = {}) {
         size,
         vowel: v,
         syllable: v ? k : null,
+        source: v ? groupSources[k]?.[j] || null : null,
         word: word ? { start: word.start, end: word.end } : null,
         at: at / sampleRate,
       });

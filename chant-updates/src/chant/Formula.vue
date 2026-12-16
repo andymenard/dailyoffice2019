@@ -61,7 +61,14 @@
           stroke="currentColor"
           stroke-width="1"
         />
-        <g :transform="'translate(' + note.x + ' ' + note.y + ')'">
+        <g
+          :transform="'translate(' + note.x + ' ' + note.y + ')'"
+          class="formula-note"
+          :class="{
+            'is-sung':
+              active && active.group === i && active.note === j,
+          }"
+        >
           <path
             v-if="g.sharp"
             :d="sharp"
@@ -104,7 +111,7 @@
 </template>
 <script setup>
 import { clef, sharp, filled, openHead } from "./musicSymbols";
-defineProps({ score: Object, layout: Object });
+defineProps({ score: Object, layout: Object, active: Object });
 // Short ledger lines for notes below the staff (or above, if ever needed).
 function ledgers(step) {
   const lines = [];
@@ -119,5 +126,10 @@ svg {
   width: 100%;
   height: auto;
   overflow: visible;
+}
+.formula-note.is-sung {
+  fill: var(--accent);
+  color: var(--accent);
+  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--accent) 55%, transparent));
 }
 </style>

@@ -1,6 +1,8 @@
 import { it, expect } from "vitest";
 import { loadOrgan, mergeOrganNotes, strike } from "./organ";
-import { activeWord, buildPlan, changeInstrument, normaliseInstrument, preview, stop } from "./player";
+import { activeNote, activeWord, buildPlan, changeInstrument, normaliseInstrument, preview, stop } from "./player";
+import { mapLocalLinesToLayout } from "./noteMap";
+import { responseScore, staffLayout } from "./staffLayout";
 import { buildTimeline } from "../helpers/chantPlayer";
 
 const line = (text, notes, id = "line-1") => ({
@@ -177,7 +179,7 @@ it("migrates saved piano instrument preferences to organ", () => {
   expect(normaliseInstrument("piano")).toBe("organ");
   expect(normaliseInstrument("organ")).toBe("organ");
   expect(normaliseInstrument("local")).toBe("local");
-  expect(normaliseInstrument(null)).toBe("local");
+  expect(normaliseInstrument(null)).toBe("organ");
 });
 
 it("keeps highlighting when the AudioContext clock is already past the passage duration", async () => {
@@ -225,10 +227,29 @@ it("keeps highlighting when the AudioContext clock is already past the passage d
   globalThis.cancelAnimationFrame = () => {
     frame = null;
   };
+  const [noteMap] = mapLocalLinesToLayout(
+    [
+      {
+        text: "Amen",
+        notes: [-67],
+        rowSpans: [
+          {
+            id: "row-1",
+            localStart: 0,
+            localEnd: 4,
+            rowStart: 0,
+            rowEnd: 4,
+          },
+        ],
+      },
+    ],
+    staffLayout(responseScore("amen", [-67], "Amen")),
+  );
   const line = [
     {
       text: "Amen",
       notes: [-67],
+      noteMap,
       rowSpans: [
         {
           id: "row-1",
@@ -242,16 +263,125 @@ it("keeps highlighting when the AudioContext clock is already past the passage d
   ];
   try {
     changeInstrument("organ");
-    await preview("amen", Symbol("owner"), undefined, line);
+    const owner = Symbol("owner");
+    await preview("amen", owner, undefined, line);
     now = 100.2;
     const tick = frame;
     expect(tick).toBeTypeOf("function");
     tick();
     expect(activeWord.value).toMatchObject({ id: "row-1", start: 0, end: 4 });
+    expect(activeNote.value).toMatchObject({ owner, group: 0, note: 0 });
+    stop();
+    expect(activeWord.value).toBeNull();
+    expect(activeNote.value).toBeNull();
   } finally {
     stop();
     globalThis.window = previousWindow;
     globalThis.requestAnimationFrame = previousRAF;
     globalThis.cancelAnimationFrame = previousCancel;
   }
+});
+
+it("maps shared and repeated pitches to the drawn staff notes", () => {
+  const drawing = responseScore("sample", [-67, 67, 67], "Sample");
+  const layout = staffLayout(drawing);
+  expect(layout.groups.map((g) => g.half)).toEqual([0, 0, 0]);
+  const line = {
+    text: "Praise the Lord.",
+    notes: [-67, 67, 67],
+    rowSpans: [
+      {
+        id: "row-1",
+        localStart: 0,
+        localEnd: 16,
+        rowStart: 0,
+        rowEnd: 16,
+      },
+    ],
+  };
+  const [noteMap] = mapLocalLinesToLayout([line], layout);
+  const plan = buildPlan([{ ...line, noteMap }], 12, 0);
+  expect(
+    plan.noteCues
+      .filter((c) => c.target)
+      .map((c) => `${c.target.group}:${c.target.note}`),
+  ).toEqual(["0:0", "1:0", "2:0"]);
+  expect(plan.cues.map((c) => c.start)).toEqual([0, 7, 11]);
+});
+
+it("highlights each note of a slur while keeping one word cue", () => {
+  const drawing = {
+    key: 1,
+    halves: [
+      [
+        { recite: true, notes: [{ step: 4, midi: 67 }] },
+        {
+          recite: false,
+          notes: [
+            { step: 5, midi: 69 },
+            { step: 3, midi: 67 },
+          ],
+        },
+      ],
+    ],
+  };
+  const layout = staffLayout(drawing);
+  const line = {
+    text: "Lord",
+    notes: [-67, [69, 67]],
+    rowSpans: [
+      { id: "row-1", localStart: 0, localEnd: 4, rowStart: 0, rowEnd: 4 },
+    ],
+  };
+  const [noteMap] = mapLocalLinesToLayout([line], layout);
+  const plan = buildPlan([{ ...line, noteMap }], 12, 0);
+  expect(plan.cues).toHaveLength(1);
+  expect(
+    plan.noteCues
+      .filter((c) => c.target)
+      .map((c) => `${c.target.group}:${c.target.note}`),
+  ).toEqual(["0:0", "1:0", "1:1"]);
+  const shifted = buildPlan([{ ...line, noteMap }], 19, 0);
+  expect(shifted.noteCues.map((c) => c.target)).toEqual(
+    plan.noteCues.map((c) => c.target),
+  );
+});
+
+it("selects alternating staff halves and ignores skipped optional notes", () => {
+  const drawing = {
+    key: 1,
+    halves: [
+      [
+        { recite: true, notes: [{ step: 4, midi: 67 }] },
+        { recite: false, optional: true, notes: [{ step: 5, midi: 69 }] },
+        { recite: false, notes: [{ step: 2, midi: 64 }] },
+      ],
+      [
+        { recite: true, notes: [{ step: 4, midi: 67 }] },
+        { recite: false, notes: [{ step: 1, midi: 62 }] },
+      ],
+    ],
+  };
+  const layout = staffLayout(drawing);
+  const lines = [
+    {
+      text: "Lord",
+      notes: [-67, [64]],
+      rowSpans: [
+        { id: "a", localStart: 0, localEnd: 4, rowStart: 0, rowEnd: 4 },
+      ],
+    },
+    {
+      text: "Lord",
+      notes: [-67, [62]],
+      rowSpans: [
+        { id: "b", localStart: 0, localEnd: 4, rowStart: 0, rowEnd: 4 },
+      ],
+    },
+  ];
+  const [first, second] = mapLocalLinesToLayout(lines, layout);
+  expect(first[0][0]).toMatchObject({ group: 0, note: 0 });
+  expect(first[1][0]).toMatchObject({ group: 2, note: 0 });
+  expect(second[0][0]).toMatchObject({ group: 3, note: 0 });
+  expect(second[1][0]).toMatchObject({ group: 4, note: 0 });
 });

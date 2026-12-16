@@ -85,7 +85,7 @@ export function staffLayout({ halves, key }) {
       const a = notes[0],
         b = notes.at(-1);
       const arc = `M${a.x} ${a.y + 7} Q${x} ${Math.max(...notes.map((n) => n.y)) + 21} ${b.x} ${b.y + 7}`;
-      groups.push({ ...g, notes, x, arc });
+      groups.push({ ...g, half: i, notes, x, arc });
       left += w;
     });
   }

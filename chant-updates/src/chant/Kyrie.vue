@@ -41,6 +41,7 @@
             />
             <g v-for="(note, k) in part.notes" :key="k">
               <path
+                :class="{ 'note-sung': isNoteSung(part, k) }"
                 :d="k === 6 ? openHead : filled"
                 :transform="
                   'translate(' +
@@ -92,9 +93,10 @@
 <script setup>
 import { ref, onBeforeUnmount, onMounted, computed } from "vue";
 import { displayState } from "@/helpers/displayPreferences";
-import { activeWord, instrument, playing, preview, stop, tunes } from "./player";
+import { activeNote, activeWord, instrument, playing, preview, stop, tunes } from "./player";
 import { staffWidth, unitsPerEm } from "./staffLayout";
 import { clef, sharp, filled, openHead } from "./musicSymbols";
+import { musicPrefs } from "./settings";
 const sound = computed(() =>
   instrument.value === "local" ? "On-device voice" : "Organ",
 );
@@ -109,19 +111,23 @@ async function play() {
       "kyrie",
       owner,
       undefined,
-        props.lines.map((l, i) => ({
-        text: l.content,
-        notes: tunes.kyrie.slice(i * 8, i * 8 + 7),
-        rowSpans: [
-          {
-            id: l.id,
-            localStart: 0,
-            localEnd: l.content.length,
-            rowStart: 0,
-            rowEnd: l.content.length,
-          },
-        ],
-      })),
+      props.lines.map((l, i) => {
+        const notes = tunes.kyrie.slice(i * 8, i * 8 + 7);
+        return {
+          text: l.content,
+          notes,
+          rowSpans: [
+            {
+              id: l.id,
+              localStart: 0,
+              localEnd: l.content.length,
+              rowStart: 0,
+              rowEnd: l.content.length,
+            },
+          ],
+          noteMap: notes.map((_, k) => [{ group: i, note: k }]),
+        };
+      }),
     );
   } catch {
     error.value = true;
@@ -136,6 +142,16 @@ onBeforeUnmount(() => {
   if (playing.value === owner) stop();
 });
 const ctx = document.createElement("canvas").getContext("2d");
+function isNoteSung(part, index) {
+  const note = activeNote.value;
+  return Boolean(
+    musicPrefs.singalong &&
+      note &&
+      note.owner === owner &&
+      note.group === part.index &&
+      note.note === index,
+  );
+}
 function isSinging(part, note) {
   const word = activeWord.value;
   return (
@@ -181,7 +197,7 @@ const systems = computed(() => {
         ...spans[k],
       };
     });
-    return { notes, id: line.id, weight };
+    return { notes, id: line.id, weight, index: i };
   });
   const wideLetters = displayState.readingFont === "opendyslexic";
   function system(row) {
@@ -224,7 +240,8 @@ onMounted(() => {
 onBeforeUnmount(() => observer?.disconnect());
 </script>
 <style scoped>
-.litany text.is-sung {
+.litany text.is-sung,
+.litany .note-sung {
   font-weight: 700;
   fill: var(--accent);
 }
