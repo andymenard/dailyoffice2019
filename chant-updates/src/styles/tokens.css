@@ -114,6 +114,8 @@
   --season-blue: #2a4d97;
   --accent-default: #8a2c25;
   --on-accent: #ffffff;
+  --chant-highlight: #b45309;
+  --chant-highlight-halo: rgb(251 191 36 / 0.34);
 
   --tone-info: #2a4d97;
   --tone-success: #2f6a3b;
@@ -147,6 +149,8 @@
   --season-blue: #2f4f86;
   --accent-default: #8a3524;
   --on-accent: #fffaf0;
+  --chant-highlight: #9a3412;
+  --chant-highlight-halo: rgb(245 158 11 / 0.32);
 
   --tone-info: #2f4f86;
   --tone-success: #3d6635;
@@ -180,6 +184,8 @@
   --season-blue: #93b2ec;
   --accent-default: #df8a7c;
   --on-accent: #161513;
+  --chant-highlight: var(--accent);
+  --chant-highlight-halo: transparent;
 
   --tone-info: #93b2ec;
   --tone-success: #82bf8f;

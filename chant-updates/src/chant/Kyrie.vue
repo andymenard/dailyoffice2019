@@ -40,6 +40,13 @@
               stroke-width="1.4"
             />
             <g v-for="(note, k) in part.notes" :key="k">
+              <circle
+                v-if="isNoteSung(part, k)"
+                class="note-halo"
+                :cx="note.x"
+                :cy="note.y"
+                r="13"
+              />
               <path
                 :class="{ 'note-sung': isNoteSung(part, k) }"
                 :d="k === 6 ? openHead : filled"
@@ -240,10 +247,16 @@ onMounted(() => {
 onBeforeUnmount(() => observer?.disconnect());
 </script>
 <style scoped>
-.litany text.is-sung,
-.litany .note-sung {
+.litany text.is-sung {
   font-weight: 700;
   fill: var(--accent);
+}
+.litany .note-sung {
+  fill: var(--chant-highlight);
+}
+.litany .note-halo {
+  fill: var(--chant-highlight-halo);
+  pointer-events: none;
 }
 .litany {
   margin: 0.9em auto;

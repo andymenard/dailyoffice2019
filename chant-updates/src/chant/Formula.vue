@@ -61,6 +61,13 @@
           stroke="currentColor"
           stroke-width="1"
         />
+        <circle
+          v-if="active && active.group === i && active.note === j"
+          class="formula-note__halo"
+          :cx="note.x"
+          :cy="note.y"
+          :r="g.recite ? 20 : 13"
+        />
         <g
           :transform="'translate(' + note.x + ' ' + note.y + ')'"
           class="formula-note"
@@ -127,9 +134,15 @@ svg {
   height: auto;
   overflow: visible;
 }
+.formula-note__halo {
+  fill: var(--chant-highlight-halo);
+  pointer-events: none;
+}
 .formula-note.is-sung {
-  fill: var(--accent);
-  color: var(--accent);
-  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--accent) 55%, transparent));
+  fill: var(--chant-highlight);
+  color: var(--chant-highlight);
+  filter: drop-shadow(
+    0 0 1.5px color-mix(in srgb, var(--chant-highlight) 60%, transparent)
+  );
 }
 </style>
