@@ -334,3 +334,15 @@ it("uses distinct sources for the evening canticles in the 1940 collection", () 
     -67, 71, 67, 64, 0, -66, 67, 69, 71, 73, 74,
   ]);
 });
+it("uses the printed keys and upper lines for the 1940 alternatives", () => {
+  for (const [id, key, notes] of [
+    ["brown", -1, [-69, 67, 72, 70, 0, -65, 69, 67, 65, 64, 65]],
+    ["monk651", 0, [-72, 64, 65, 67, 0, -69, 71, 72, 72, 71, 72]],
+    ["corfe", -1, [-69, 67, 65, 67, 0, -69, 70, 69, 67, 67, 65]],
+    ["aldrich", 1, [-71, 69, 71, 72, 0, -71, 69, 67, 67, 66, 67]],
+    ["goss", 1, [-67, 71, 69, 72, 0, -71, 69, 67, 67, 66, 67]],
+  ]) {
+    expect(pattern(id).key).toBe(key);
+    expect(pitches(pattern(id))).toEqual(notes);
+  }
+});

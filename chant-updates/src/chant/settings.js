@@ -20,12 +20,17 @@ export const musicPrefs = reactive({
   book: "mixed",
   overrides: {},
   responses: {},
+  disabled: [],
   gregorian: false,
   mode: "auto",
   singalong: true,
 });
 try {
   const pref = JSON.parse(localStorage.getItem("office-music-v1") || "{}");
+  if (Array.isArray(pref.disabled))
+    musicPrefs.disabled = pref.disabled.filter(
+      (key) => typeof key === "string",
+    );
   musicPrefs.responses = readResponses(pref.responses);
   if (Object.hasOwn(books, pref.book)) musicPrefs.book = pref.book;
   musicPrefs.gregorian = pref.gregorian === true;

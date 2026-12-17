@@ -31,6 +31,11 @@
             stroke-width="1"
           />
           <path :d="clef" transform="translate(2 56) scale(.04 -.04)" />
+          <path
+            v-if="inG"
+            :d="sharp"
+            transform="translate(45 26) scale(.034 -.034)"
+          />
           <g v-for="(part, j) in system.parts" :key="j" :data-line-id="part.id">
             <path
               v-if="j"
@@ -111,7 +116,7 @@ import {
   tunes,
 } from "./player";
 import { cNote, staffWidth, unitsPerEm } from "./staffLayout";
-import { clef, filled, openHead } from "./musicSymbols";
+import { clef, sharp, filled, openHead } from "./musicSymbols";
 import { musicPrefs } from "./settings";
 const sound = computed(() =>
   instrument.value === "local" ? "On-device voice" : "Organ",
@@ -123,6 +128,7 @@ const owner = Symbol(),
 const melody = computed(() =>
   kyrieNotes(musicPrefs.responses?.kyrie, tunes.kyrie),
 );
+const inG = computed(() => melody.value.includes(66));
 watch(melody, () => {
   if (playing.value === owner) stop();
 });
@@ -223,7 +229,7 @@ const systems = computed(() => {
   });
   const wideLetters = displayState.readingFont === "opendyslexic";
   function system(row) {
-    let x = 48;
+    let x = inG.value ? 60 : 48;
     const widths = row.map(
       (p) =>
         p.notes.reduce((a, b) => a + b.width, 0) + (wideLetters ? 104 : 84),

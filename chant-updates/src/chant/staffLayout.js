@@ -50,7 +50,13 @@ export const cues = {
   fall: [1],
   simple: [1, 3],
 };
-export function responseScore(id, notes, name, ticks = cues[id] || [0]) {
+export function responseScore(
+  id,
+  notes,
+  name,
+  ticks = cues[id] || [0],
+  key = RESPONSE_KEY,
+) {
   if (!notes) return;
   const halves = [[]];
   let index = 0;
@@ -66,10 +72,10 @@ export function responseScore(id, notes, name, ticks = cues[id] || [0]) {
       cue: ticks.includes(index++),
       notes: [{ step, midi }],
     };
-    if (accidental) group[accidental] = true;
+    if (accidental && !(key === 1 && midi % 12 === 6)) group[accidental] = true;
     halves.at(-1).push(group);
   }
-  return { key: RESPONSE_KEY, halves, name };
+  return { key, halves, name };
 }
 export function staffLayout({ halves, key }) {
   let left = 51 + Math.abs(key) * 10;
