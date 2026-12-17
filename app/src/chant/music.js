@@ -1,4 +1,5 @@
-import { setting } from './responses';
+import { collectTone } from './collect';
+import { setting, groupOf } from './responses';
 import { cues, responseScore } from './staffLayout';
 
 import words from './syllables.txt?raw';
@@ -527,7 +528,7 @@ function complete(lines, options) {
     if (selected) {
       const { ticks, label } = selected;
       row.formula = {
-        ...responseScore(row.score, melody, label, ticks),
+        ...responseScore(row.score, melody, label, ticks, selected.key),
         response: true,
       };
       if (ticks) row.responseTicks = ticks;
@@ -585,23 +586,35 @@ export function prepare(modules, role, options = {}) {
     const lines = mod.lines
       .filter((l) => l.line_type !== 'speaker')
       .map((l) => ({ ...l }));
+    const off = new Set(options.disabled || []);
+    const original = lines.map((l) => ({ ...l }));
     const head = normalize(
       lines.find((l) => l.line_type === 'heading')?.content || ''
     );
     const id = songNames.get(head) || songNames.get(normalize(mod.name || ''));
     if (id) {
+      if (off.has(id)) return { ...mod, lines };
       setChant(lines, id, selection(id, options), role);
       return { ...mod, lines: complete(lines, options) };
     }
     const ps = mod.name === 'Psalms' || /^thepsalms?appointed/.test(head);
-    let inSuffrages = false;
+    if (
+      (ps && off.has('psalms')) ||
+      (/creed/i.test(mod.name) && off.has('unison'))
+    )
+      return { ...mod, lines };
+    let inSuffrages = false,
+      section = head;
     let isVerse = false,
       started = false,
       kyrie = false;
     for (const [i, l] of lines.entries()) {
       const next = lines[i + 1],
         key = normalize(l.content || '');
-      if (l.line_type === 'heading') inSuffrages = key.includes('suffrages');
+      if (l.line_type === 'heading') {
+        section = key;
+        inSuffrages = key.includes('suffrages');
+      }
       const voice = ['leader', 'congregation'].includes(l.line_type);
       if (/creed/i.test(mod.name) && voice) {
         l.sung = true;
@@ -617,6 +630,7 @@ export function prepare(modules, role, options = {}) {
         key === 'thewordofthelord' &&
         normalize(next?.content || '') === 'thanksbetogod'
       ) {
+        l.chantPart = next.chantPart = 'lessons';
         if (role === 'leader') phrase(l, 'rise');
         phrase(next, 'fall');
       }
@@ -627,6 +641,7 @@ export function prepare(modules, role, options = {}) {
       ) {
         const invitation = lines[i + 2];
 
+        l.chantPart = next.chantPart = 'hear';
         l.sung = next.sung = true;
         if (role === 'leader') {
           l.score = 'hear-leader';
@@ -635,6 +650,7 @@ export function prepare(modules, role, options = {}) {
         next.score = 'hear-book';
         mark(next, ['to', 'you']);
         if (normalize(invitation?.content || '') === 'letuspray') {
+          invitation.chantPart = 'hear';
           invitation.sung = true;
           if (role === 'leader') {
             invitation.score = 'pray';
@@ -677,6 +693,7 @@ export function prepare(modules, role, options = {}) {
             inSuffrages ||
             normalize(next.content).startsWith('weentreatyou')
           ) {
+            l.chantPart = next.chantPart = 'suffrages';
             l.sung = next.sung = true;
             if (role === 'leader') suffrage(l);
             suffrage(next);
@@ -685,6 +702,13 @@ export function prepare(modules, role, options = {}) {
             phrase(next, 'fall');
           }
         }
+        if (
+          !match &&
+          /conclusion/i.test(mod.name) &&
+          key.startsWith('thealmighty')
+        )
+          l.chantPart = next.chantPart = 'grace';
+        if (match) l.chantPart = next.chantPart = match[1];
         if (match) {
           const [, name, a, b] = match;
           l.sung = next.sung = true;
@@ -732,6 +756,7 @@ export function prepare(modules, role, options = {}) {
         }
       }
       if (
+        !off.has('kyrie') &&
         !kyrie &&
         key === 'lordhavemercyuponus' &&
         normalize(next?.content || '') === 'christhavemercyuponus' &&
@@ -770,6 +795,7 @@ export function prepare(modules, role, options = {}) {
         for (const row of lines.slice(i)) {
           if (!['leader', 'congregation'].includes(row.line_type)) break;
           row.sung = true;
+          row.chantPart = 'father';
           recitingLine(row);
           if (normalize(row.content).endsWith('amen')) break;
         }
@@ -778,11 +804,51 @@ export function prepare(modules, role, options = {}) {
         /Dismissal|Conclusion|Collect|Prayers/i.test(mod.name) &&
         l.line_type === 'leader' &&
         normalize(next?.content || '') === 'amen' &&
-        role === 'leader' &&
         !l.score &&
         !l.content.includes('<')
-      )
-        phrase(l, 'rise');
+      ) {
+        const closing = /Dismissal|Conclusion/i.test(mod.name);
+        l.chantPart = closing
+          ? 'grace'
+          : section.includes('mission')
+            ? 'mission'
+            : section.includes('oftheday')
+              ? 'daycollect'
+              : /Final Prayers/i.test(mod.name)
+                ? 'final'
+                : 'collect';
+        if (role === 'leader') {
+          const tone = options.responses?.collect;
+          if (closing || tone === 'office') phrase(l, 'rise');
+          else if (tone === 'plain') {
+            l.sung = true;
+            l.score = 'unison';
+            entry(l);
+          } else collectTone(l, units);
+        }
+        if (
+          !closing &&
+          !options.responses?.amen &&
+          !options.responses?.collect?.match(/^(office|plain)$/) &&
+          !off.has(l.chantPart)
+        ) {
+          next.formula = {
+            key: -1,
+            name: 'Collect Amen',
+            response: true,
+            halves: [
+              [{ recite: true, cue: true, notes: [{ midi: 70, step: 6 }] }],
+            ],
+          };
+          next.localLines = [
+            {
+              text: next.content,
+              notes: [-70],
+              rowSpans: spansForRows([next]),
+            },
+          ];
+        }
+      }
       if (
         key === 'amen' &&
         (voice || l.line_type === 'congregation_dialogue')
@@ -858,6 +924,15 @@ export function prepare(modules, role, options = {}) {
         else simple(row);
       }
     }
-    return { ...mod, lines: complete(lines, options) };
+    return {
+      ...mod,
+      lines: complete(
+        lines.map((row, i) => {
+          const part = row.chantPart || (row.score && groupOf(row.score));
+          return off.has(part) ? original[i] : row;
+        }),
+        options
+      ),
+    };
   });
 }

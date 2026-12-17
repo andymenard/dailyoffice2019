@@ -133,6 +133,19 @@ const grouped = computed(() =>
   background-color: var(--paper);
   transition: top 260ms var(--ease);
 }
+@media screen {
+  .chant-group__staff.is-sticky::after {
+    content: '';
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 1.2em;
+    background: linear-gradient(to bottom, var(--paper), transparent);
+    pointer-events: none;
+  }
+  .chant-group__staff.is-sticky {
+    margin-bottom: 1.2em;
+  }
+}
 .chant-group__staff.is-sticky .staff {
   margin-top: 0;
   padding-top: 0.5em;

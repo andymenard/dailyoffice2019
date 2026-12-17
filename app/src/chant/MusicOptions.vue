@@ -8,6 +8,7 @@
       Music · {{ books[p.book] }}{{ count ? ' + ' + count + ' custom' : '' }}
     </summary>
     <div class="options">
+      <ChantParts />
       <label
         >Playback<select
           :value="instrument"
@@ -73,15 +74,11 @@
           {{ title }}
           <select
             :aria-label="title + ' setting'"
-            :value="p.responses[key] || ''"
+            :value="p.responses[key] || defaults[key] || 'office'"
             @change="setResponse(key, $event.target.value)"
           >
-            <option value="">
-              {{
-                key === 'suffrages'
-                  ? 'Default · after Merbecke'
-                  : 'Default · office setting'
-              }}
+            <option value="office">
+              {{ officeLabels[key] || 'Office setting' }}
             </option>
             <option v-for="(label, id) in choices" :key="id" :value="id">
               {{ label }}
@@ -89,6 +86,10 @@
           </select>
         </label>
         <p>
+          The collect tone follows the 2019 Altar Book. Its cadences follow
+          punctuation and may need adjustment when spoken phrasing differs. The
+          1912 Kyrie and dismissal response come from the Evangelical Lutheran
+          Hymn Book. The dismissal call and Easter extensions are editorial.
           Hopkins follows the ferial service at Temple Church. The C version
           keeps a common reciting pitch. Merbecke follows the 1550 Mattins. Both
           use adapted pointing.
@@ -145,7 +146,8 @@
   </component>
 </template>
 <script setup>
-import { responseGroups } from './responses';
+import ChantParts from './ChantParts.vue';
+import { responseGroups, defaults, officeLabels } from './responses';
 import { instrument, changeInstrument } from './player';
 defineProps({ embedded: { type: Boolean, default: false } });
 import { computed } from 'vue';
@@ -163,6 +165,7 @@ function override(id, v) {
   if (v) p.overrides[id] = v;
   else delete p.overrides[id];
 }
+
 function setResponse(key, value) {
   if (value) p.responses[key] = value;
   else delete p.responses[key];

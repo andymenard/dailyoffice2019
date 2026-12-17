@@ -57,7 +57,7 @@ it('keeps Hopkins’s first exchange on C and moves the other exchanges as a uni
     [-72],
     [-67, 64, 66],
     [-67, 67, 64],
-    [69, 71],
+    [72, 72],
   ]);
   for (const row of rows.filter((r) => r.score)) {
     const part = row.localLines[0];
@@ -166,6 +166,106 @@ it.runIf(process.env.OFFICE_DIR)(
             lines.find((r) => r.score === 'hear-book')?.localLines[0].notes
           ).toEqual([-72]);
       }
+    }
+  }
+);
+
+import ChantParts from './ChantParts.vue';
+import { mapLocalLinesToLayout } from './noteMap';
+import { staffLayout } from './staffLayout';
+it('prints the 1912 Kyrie in G and the response in C', () => {
+  expect(kyrieNotes()).toEqual([
+    71, 69, 67, 67, 67, 66, 67, 0, 71, 72, 71, 69, 67, 69, 71, 0, 71, 69, 67,
+    67, 67, 66, 67,
+  ]);
+  expect(
+    render(
+      {},
+      'leader',
+      dialogue('Let us bless the Lord.', 'Thanks be to God.')
+    )[1].localLines[0].notes
+  ).toEqual([67, 64, 62, 60]);
+  expect(render({})[5].formula.key).toBe(1);
+  expect(render({ preces: 'centred' })[5].formula.key).toBe(0);
+});
+it('points the collect by clause and carries the note map to the Amen', () => {
+  const lines = [
+    {
+      id: 'v',
+      line_type: 'leader',
+      content:
+        'O God, the author of peace: Defend us from our foes; through Jesus Christ our Lord.',
+    },
+    { id: 'r', line_type: 'congregation', content: 'Amen.' },
+  ];
+  const [call, reply] = render({}, 'leader', lines);
+  expect(call.formula.key).toBe(-1);
+  expect(call.localLines.map((l) => l.notes)).toEqual([
+    [-70, 69, 67, 70],
+    [-70, 70, 69],
+    [-70],
+  ]);
+  expect(call.localLines.map((l) => l.text).join('')).toBe(lines[0].content);
+  expect(
+    mapLocalLinesToLayout(call.localLines, staffLayout(call.formula)).every(
+      Boolean
+    )
+  ).toBe(true);
+  expect(reply.localLines[0].notes).toEqual([-70]);
+  expect(render({}, 'book', lines)[0].score).toBeUndefined();
+  expect(render({ collect: 'office' }, 'leader', lines)[0].score).toBe('rise');
+});
+it.runIf(process.env.OFFICE_DIR)(
+  'lets the reader enable only the psalms without losing words in any office',
+  async () => {
+    const view = mount(ChantParts);
+    try {
+      await view
+        .findAll('button')
+        .find((b) => b.text() === 'All off')
+        .trigger('click');
+      for (const office of [
+        'morning_prayer',
+        'evening_prayer',
+        'midday_prayer',
+        'compline',
+      ]) {
+        const { modules } = JSON.parse(
+          readFileSync(process.env.OFFICE_DIR + '/' + office, 'utf8')
+        );
+        for (const role of ['leader', 'book']) {
+          const rows = prepare(modules, role, musicPrefs).flatMap(
+            (m) => m.lines
+          );
+          expect(
+            rows
+              .filter((l) => l.score || l.sung || l.inKyrie || l.kyrieLines)
+              .map((l) => l.content.slice(0, 24)),
+            office
+          ).toEqual([]);
+          expect(rows.map((l) => l.content)).toEqual(
+            modules.flatMap((m) =>
+              m.lines
+                .filter((l) => l.line_type !== 'speaker')
+                .map((l) => l.content)
+            )
+          );
+          const only = prepare(modules, role, {
+            disabled: musicPrefs.disabled.filter((id) => id !== 'psalms'),
+          });
+          expect(
+            only.filter((m) => m.lines.some((l) => l.score)).map((m) => m.name)
+          ).toEqual(['Psalms']);
+        }
+      }
+      await view
+        .findAll('button')
+        .find((b) => b.text() === 'All on')
+        .trigger('click');
+      expect(musicPrefs.disabled).toEqual([]);
+    } finally {
+      musicPrefs.disabled = [];
+      view.unmount();
     }
   }
 );
