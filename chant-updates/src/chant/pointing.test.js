@@ -44,25 +44,36 @@ it.each([
   expect(groups.slice(-2)).toEqual([[69], [71]]);
   expect([...emphasis]).toEqual([groups.length - 2]);
 });
-it("follows the Venite underline and does not move a cue when the preceding text varies", () => {
-  const line = {
-    text: "O come, let us sing unto the Lord",
-    notes: [-67, 72, 71, 71, 69],
-    anchors: [
-      { at: 20, group: [72], accent: true },
-      { at: 22, group: [71] },
-      { at: 25, group: [71] },
-      { at: 29, group: [69] },
-    ],
-  };
-  expect(underlay(line).groups.slice(-4)).toEqual([[72], [71], [71], [69]]);
-  const alt = {
-    ...line,
-    text: "O come, let us sing unto the Lord forever",
-    notes: [-67, 72, 71, 71, 69],
-  };
-  expect(underlay(alt).groups[5]).toEqual([72]);
-});
+it.each(["venite", "goodson16"])(
+  "follows the printed Goodson pointing in %s even if another verse changes",
+  (score) => {
+    const lines = [
+      "O come, let us sing unto the Lord; *",
+      "let us heartily rejoice in the strength of our salvation.",
+      "Let us come before his presence with thanksgiving *",
+      "and show ourselves glad in him with psalms.",
+      "For the Lord is a great God *",
+      "and a different ending.",
+    ].map((content) => ({ content, line_type: "congregation" }));
+    const rows = prepare([{ name: "Venite", lines }], "book", {
+      overrides: { venite: score },
+    })[0].lines;
+    const [call, response, thanks, , great] = rows.flatMap(
+      (r) => r.localLines || [],
+    );
+    const tail = (l, n) => underlay(l).groups.slice(-n);
+    expect(tail(call, 4)).toEqual([[72], [72], [71], [69]]);
+    expect(tail(response, 4)).toEqual([[74], [72], [72, 71], [72]]);
+    expect(tail(thanks, 3)).toEqual([[72, 71], [69], [69]]);
+    expect(tail(great, 2)).toEqual([[72, 71], [69]]);
+    expect(rows[0].marks[0]).toMatchObject({ same: true, accent: true });
+    expect(
+      rows[1].marks.map((m) => rows[1].content.slice(m.start, m.end)),
+    ).toEqual(["our", "va"]);
+    expect(rows[1].marks[1].slur).toBe(true);
+    expect(rows[0].formula.halves[1][3].verseSlur).toBe(true);
+  },
+);
 it("makes a slur continuous and follows its printed start", () => {
   const line = {
     text: "O Lord",

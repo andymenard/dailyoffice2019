@@ -20,7 +20,7 @@ const normalize = (s) =>
 function mark(line, groups) {
   // Seasonal acclamations follow the cadence and do not change its anchor.
   const text =
-    groups.length > 1
+    groups.length > 1 && !groups.join("").endsWith("alleluia")
       ? line.content.replace(/(?:[\s.,;!]*alleluia[\s.,;!]*)+$/i, "")
       : line.content;
   const letters = [...text.matchAll(/[a-zᴏʀᴅ]/gi)];
@@ -148,14 +148,7 @@ for (const w of "free-dom al-le-lu-ia a-dam cov-ers be-hold-ing a-bound-ing fath
   " ",
 ))
   syllables.set(w.replaceAll("-", ""), w.split("-"));
-import {
-  songs,
-  pattern,
-  selection,
-  bernard,
-  psalmModes,
-  preferred,
-} from "./repertoire";
+import { songs, pattern, selection, bernard, psalmModes } from "./repertoire";
 const songNames = new Map(
   songs.flatMap(([name, id]) => [
     [normalize(name), id],
@@ -358,7 +351,7 @@ export function splitSong(id, rows) {
       jubilate: traditional ? [1, 3, 6] : [1, 4, 6],
       phoshilaron: [0, 3, 7],
       tedeum: traditional ? [] : [10],
-      benedictus: traditional ? [10, 11] : [4, 12, 20],
+      benedictus: traditional ? [] : [4, 12, 20],
       magnaetmirabilia: traditional ? [] : [0, 5],
       quaeritedominum: traditional ? [] : [9],
       paschanostrum: traditional ? [2] : [],
@@ -377,6 +370,112 @@ function recitingLine(row) {
   if (row.marks?.length) return;
   const first = units([row])[0];
   if (first) row.marks = [{ start: first.start, end: first.end, recite: true }];
+}
+// A local change of translation must not cancel all the other verses.
+// * joins two notes on a syllable, + shares a note between syllables.
+// Numbered alternatives cover the traditional wording and the long Venite.
+const alternateEndings = {
+  venite: {
+    8: "his+and he made+it",
+    12: "lord our god",
+    16: "tempt ed me",
+    17: "me and saw my works",
+  },
+  goodson16: {
+    12: "lord our god",
+    16: "tempt ed me",
+    17: "me and saw my works",
+  },
+  te: {
+    0: "be the lord",
+    4: "sa ba oth",
+    5: "of thy *glo ry",
+    6: "*praise thee",
+    7: "proph ets *praise thee",
+    8: "*praise thee",
+    12: "glo+ry o christ",
+    15: "born of+a *vir gin",
+    16: "sharp+ness of death",
+    17: "all be *liev ers",
+    24: "her i tage",
+    25: "up for *ev er",
+    28: "*out sin",
+    29: "mer+cy up *on us",
+    33: "be con *found ed",
+  },
+  ben: {
+    1: "deemed his *peo ple",
+    2: "va tion for+us",
+    4: "ho ly proph+ets",
+    5: "been since+the world be gan",
+    6: "from our en+e+mies",
+    7: "all that *hate us",
+    8: "*fore fa+thers",
+    9: "ho ly cov e nant",
+    10: "a bra ham",
+    11: "he would *give us",
+    12: "hand+of our en+e+mies",
+    13: "serve him+with *out fear",
+    14: "ness be fore+him",
+    15: "days of *our life",
+    16: "of the high+est",
+    17: "lord+to pre pare his ways",
+    18: "un+to his peo+ple",
+    19: "mis sion of their sins",
+    20: "of our god",
+    21: "high hath vis+it ed us",
+    22: "shad+ow of death",
+    23: "in+to the way of peace",
+    24: "the ho+ly ghost",
+    25: "*end *a men",
+  },
+  brown: { 0: "all ye lands", 2: "we our selves" },
+  champneys: { 0: "all ye lands", 2: "we our selves" },
+  monk651: {
+    2: "he+hath re gard+ed",
+    5: "call me *bless ed",
+    8: "them that fear+him",
+    10: "strength+with his arm",
+    12: "from their seat",
+  },
+  turton: {
+    1: "all for *ev er",
+    3: "all for *ev er",
+    5: "all for *ev er",
+    7: "all for *ev er",
+    9: "all for *ev er",
+    11: "all for *ev er",
+    13: "all for *ev er",
+  },
+  goss: {
+    4: "di eth no+more",
+    6: "*sin once",
+    7: "liv eth un to god",
+    8: "deed un to+sin",
+    11: "first fruits+of them that slept",
+  },
+  mag: {
+    4: "*hence forth",
+    8: "*fear him",
+    10: "with his arm",
+    12: "from their seat",
+  },
+  aldrich: { 5: "peo ple *praise thee", 9: "peo ple *praise thee" },
+};
+function verseEnding(score, index, part) {
+  const text = normalize(part.at(-1).content);
+  const table = { jones: "aldrich", humphreys: "goss" }[score] || score;
+  const choices = [
+    alternateEndings[table]?.[index]?.split(" "),
+    endings[score]?.[index],
+  ];
+  return choices.find(
+    (row) =>
+      row &&
+      row.reduce((n, token) => n + (token.startsWith("*") ? 2 : 1), 0) ===
+        (index % 2 ? 5 : 3) &&
+      text.endsWith(row.join("").replace(/[+*]/g, "")),
+  );
 }
 function setChant(rows, id, score, role) {
   let verses = [];
@@ -436,13 +535,8 @@ function setChant(rows, id, score, role) {
     verses.push(l);
   }
   const halves = splitSong(id, verses);
-  const explicit = preferred[id] === score && endings[score];
-  const manual =
-    explicit &&
-    halves.every((part, i) => {
-      const tail = explicit[i]?.join("").replace(/[+*]/g, "");
-      return tail && normalize(part.at(-1).content).endsWith(tail);
-    });
+  const manual = halves.map((part, i) => verseEnding(score, i, part));
+  let staff;
   let last = "",
     track;
   for (let i = 0; i < halves.length; i += 2) {
@@ -456,9 +550,10 @@ function setChant(rows, id, score, role) {
     const sung = [];
     for (let j = 0; j < 2 && halves[i + j]; j++) {
       const part = halves[i + j];
-      if (manual) {
-        mark(part.at(-1), explicit[i + j]);
-        sung.push(chantLine(part, form.halves[j], explicit[i + j]));
+      const ending = manual[i + j];
+      if (ending) {
+        mark(part.at(-1), ending);
+        sung.push(chantLine(part, form.halves[j], ending));
       } else form.halves[j] = pointHalf(part, form.halves[j], sung);
       for (const line of part) recitingLine(line);
     }
@@ -467,11 +562,20 @@ function setChant(rows, id, score, role) {
       first.score = strain;
       first.chantPassage = true;
       if (!i && id === "venite" && ["venite", "goodson16"].includes(score))
-        first.cantor = veniteTrack(halves, manual);
+        first.cantor = veniteTrack(halves, Boolean(manual[0]));
       track = first.localLines = [];
-      first.formula = form;
+      staff = first.formula = form;
       last = shape;
     }
+    // A single staff covers many verses. Show only the joins actually
+    // used, with dashed arcs for the singer to follow on italic syllables.
+    sung.forEach((line, j) => {
+      let at = 1;
+      for (const token of manual[i + j] || []) {
+        if (token.startsWith("*")) staff.halves[j][at++].verseSlur = true;
+        at++;
+      }
+    });
     track.push(...sung);
   }
 }

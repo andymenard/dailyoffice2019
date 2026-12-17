@@ -11,7 +11,7 @@ Piano recordings from Salamander Grand Piano v3 by Alexander Holm. See [credits 
 
 ## Music and printing
 
-Goodson 609, soprano, from the supplied Hymnal 1940 image. G | C B | A || A | D C | C B | C. Both Cs sound in the second cadence. The optional parenthesized B allows the first verse’s underlined “to the” on one pitch. The editorial text assignments in endings.json are for the 2019 translation. Bold marks the move away from recitation, italics mark slurs. The piano gives a pitch model, with speech rhythm and optional repeated syllables left to the singers.
+Goodson 609 follows the [1940 directions, p. 698](https://hymnary.org/page/fetch/HPEC1940/698/high) and [Venite, p. 705](https://hymnary.org/page/fetch/HPEC1940/705/high). The upper line is G | C B | A ‖ A | D C | C B | C. “Un-to” shares C, “the” takes B and “Lord” takes A. The second cadence begins at “our” on D. “Sal” takes the first C, “va” takes the second C and B, and “tion” takes the final C. Both Cs remain distinct on the staff while the organ sustains their common pitch. Compare [1916 C6](https://hymnary.org/page/fetch/EH1916/802/high), where the fifth verse leaves the recitation at “made.”
 
 The two sets of suffrages share a public-domain Anglican formula from John Merbecke, [The Book of Common Prayer Noted, Matins, 1550](https://justus.anglican.org/resources/bcp/Merbecke/Merbecke_Matins5.htm), “O Lord save the King” and its answer. At the printed pitch, in C with the Preces. Recite on C, then A and B on the last two syllables. Reuse across petitions, the new engraving and 2019 pointing are editorial. The fixed simple tone remains for appointed psalms. The Easter dismissal extends the existing tone with recited Alleluias. The Creed uses unison recitation.
 
@@ -32,7 +32,7 @@ Turn on Chant, open Music and choose a collection. A book selects the canticle m
 
 * Gregorian uses the cadences from the [St. Bernard Psalter](https://sttims.squarespace.com/s/Bernard-PSALTER-2-3.pdf), starting directly on the reciting pitch. Automatic uses the thirty-day division containing the first psalm and keeps that tone for the office. VII.7 for Psalm 104 is inferred from the repeating sequence. Choose any of the twelve tones manually to override the assignment.
 
-The original six pointed scores use endings.json when the actual words match. For other combinations repertoire.js defines each syllable group, key signature, accents, passing notes and slurs. The text, SVG staff and basic piano model share that definition. A dotted underline indicates an optional note in generated scores, a solid underline joins syllables on one pitch, and italics carry multiple pitches. The piano demonstrates the basic contour without optional notes. Pointing follows the app's line divisions and pronunciation dictionary and may need local adjustments. See music.test.js for regression checks.
+Pointing is matched separately for each half-verse. In endings.json and the traditional variants in music.js, + joins syllables on one note and * assigns two notes to one syllable. Bold indicates departure from recitation, a solid underline marks a shared note, and italics identify the applicable dashed slur. The same melody may have different slurs in different verses. Only take a dashed slur on an italic syllable. Where the 2019 wording changes, the pointing is editorial. Goodson verses 8–11 follow Psalm 95 rather than the different conclusion in the hymnal. Unmatched lines use syllable-based pointing. The simplified plainsong settings retain their existing abbreviations.
 
 ## Canticle sources
 

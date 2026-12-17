@@ -134,10 +134,10 @@
       </details>
       <p>
         An overline marks a line on the reciting pitch. Bold matches a tick
-        below the staff. Italics join notes on one syllable. One solid underline
-        joins words on one pitch. A dotted underline matches a parenthesized
-        note with a dashed tick. The organ follows the same syllables as the
-        voice.
+        below the staff. Italics join two or more notes on one syllable. Follow
+        a dashed slur only when the syllable is italic. A solid underline joins
+        syllables on one pitch. A dotted underline matches a parenthesized note
+        with a dashed tick. The organ follows the same syllables as the voice.
       </p>
     </div>
   </component>

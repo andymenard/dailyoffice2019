@@ -2,8 +2,10 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { prepare, splitSong } from "./music";
-import { books, choices, pitches, songs, preferred } from "./repertoire";
-import endings from "./endings.json";
+import { books, choices, pitches, songs } from "./repertoire";
+import { staffLayout } from "./staffLayout";
+import { mapLocalLinesToLayout } from "./noteMap";
+import { underlay } from "./localSinger";
 
 const fixture = process.env.CANTICLE_FIXTURE;
 it.runIf(fixture)(
@@ -41,13 +43,14 @@ it.runIf(fixture)(
           ).toBe(true);
           const halves = splitSong(id, verses);
           expect(halves.length % 2, label).toBe(0);
-          let score, scoreId, manual;
+          let score, linesForStaff, maps, verse;
           expect(halves[0][0].score, label).toBeTruthy();
           for (const [index, h] of halves.entries()) {
             if (h[0].score) {
               score = h[0].formula;
-              scoreId = h[0].score;
-              manual = preferred[id] === scoreId && endings[scoreId];
+              linesForStaff = h[0].localLines;
+              maps = mapLocalLinesToLayout(linesForStaff, staffLayout(score));
+              verse = 0;
             }
             const marks = h.flatMap((l) => l.marks || []);
             expect(
@@ -57,13 +60,39 @@ it.runIf(fixture)(
             if (!score) continue;
             const groups = score.halves[index % 2];
             expect(pitches(score).every(Number.isFinite), label).toBe(true);
-            // The historical settings carry verse-specific slurs in the
-            // words; their fixed SVG staff shows only the melody.
-            if (!manual)
-              expect(
-                marks.filter((m) => m.slur),
-                label,
-              ).toHaveLength(groups.filter((g) => g.notes.length > 1).length);
+            const line = linesForStaff[verse];
+            const map = maps[verse++];
+            const detail = label + " " + line.text;
+            const sung = underlay(line);
+            expect(map, detail).toBeTruthy();
+            expect(
+              sung.groupSources.every((refs, k) =>
+                refs.every(
+                  ({ entry, note }, i) =>
+                    map[entry]?.[note]?.midi === sung.groups[k][i],
+                ),
+              ),
+              detail,
+            ).toBe(true);
+            expect(
+              marks.filter((m) => m.slur),
+              detail,
+            ).toHaveLength(
+              line.anchors.filter((a) => a.group.length > 1).length,
+            );
+            for (const a of line.anchors.filter((a) => a.group.length > 1)) {
+              const refs = map[a.source];
+              const start = refs[0].group;
+              const drawn = staffLayout(score).groups[start];
+              expect(drawn.notes.length > 1 || drawn.verseSlur, detail).toBe(
+                true,
+              );
+            }
+            if (line.anchors[0]?.source === 1) {
+              expect(sung.groups.slice(-line.anchors.length), detail).toEqual(
+                line.anchors.map((a) => a.group),
+              );
+            }
             expect(
               marks.filter((m) => m.accent && !m.optional),
               label,

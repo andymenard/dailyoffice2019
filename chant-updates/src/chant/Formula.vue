@@ -72,8 +72,7 @@
           :transform="'translate(' + note.x + ' ' + note.y + ')'"
           class="formula-note"
           :class="{
-            'is-sung':
-              active && active.group === i && active.note === j,
+            'is-sung': active && active.group === i && active.note === j,
           }"
         >
           <path
@@ -107,6 +106,14 @@
         </g>
       </template>
       <path
+        v-if="g.verseSlur"
+        :d="verseArc(g, layout.groups[i + 1])"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-dasharray="4 3"
+        fill="none"
+      />
+      <path
         v-if="g.notes.length > 1"
         :d="g.arc"
         stroke="currentColor"
@@ -119,11 +126,16 @@
 <script setup>
 import { clef, sharp, filled, openHead } from "./musicSymbols";
 defineProps({ score: Object, layout: Object, active: Object });
-// Short ledger lines for notes below the staff (or above, if ever needed).
+function verseArc(g, next) {
+  const a = g.notes[0],
+    b = next.notes[0];
+  return `M${a.x} ${a.y + 7} Q${(a.x + b.x) / 2} ${Math.max(a.y, b.y) + 22} ${b.x} ${b.y + 7}`;
+}
 function ledgers(step) {
   const lines = [];
   if (step < 2) for (let s = 0; s >= step; s -= 2) lines.push(76 - s * 5);
-  else if (step > 10) for (let s = 12; s <= step; s += 2) lines.push(76 - s * 5);
+  else if (step > 10)
+    for (let s = 12; s <= step; s += 2) lines.push(76 - s * 5);
   return lines;
 }
 </script>

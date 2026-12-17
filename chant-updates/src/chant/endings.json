@@ -1,21 +1,19 @@
 {
  "venite": [
   [
-   "un",
-   "to+the",
+   "un+to",
+   "the",
    "lord"
   ],
   [
-   "of",
    "our",
    "sal",
-   "va",
+   "*va",
    "tion"
   ],
   [
-   "thanks",
-   "giv",
-   "ing"
+   "*thanks",
+   "giv+ing"
   ],
   [
    "glad",
@@ -25,8 +23,7 @@
    "psalms"
   ],
   [
-   "a",
-   "great",
+   "*great",
    "god"
   ],
   [
@@ -42,34 +39,29 @@
    "earth"
   ],
   [
-   "hills",
-   "are",
-   "his",
-   "al",
+   "*his",
+   "*al",
    "so"
   ],
   [
+   "his+for",
    "he",
-   "made",
-   "it"
+   "made+it"
   ],
   [
-   "pre",
    "pared",
    "the",
-   "dry",
+   "*dry",
    "land"
   ],
   [
-   "and",
-   "fall",
+   "*fall",
    "down"
   ],
   [
-   "the",
    "lord",
    "our",
-   "mak",
+   "*mak",
    "er"
   ],
   [
@@ -78,10 +70,9 @@
    "god"
   ],
   [
-   "the",
    "sheep",
    "of",
-   "his",
+   "*his",
    "hand"
   ],
   [
@@ -109,7 +100,7 @@
    "works"
   ],
   [
-   "tion",
+   "a+tion",
    "and",
    "said"
   ],
@@ -126,7 +117,7 @@
    "wrath"
   ],
   [
-   "ter",
+   "en+ter",
    "in",
    "to",
    "my",
@@ -158,8 +149,8 @@
    "praise"
   ],
   [
-   "pow",
-   "er+and",
+   "pow+er",
+   "and",
    "might"
   ],
   [
@@ -206,8 +197,8 @@
    "ry"
   ],
   [
-   "son",
-   "of+the",
+   "son+of",
+   "the",
    "*fa",
    "ther"
   ],
@@ -432,13 +423,13 @@
    "us"
   ],
   [
-   "ow",
+   "shad+ow",
    "of",
    "death"
   ],
   [
-   "in",
-   "to+the",
+   "in+to",
+   "the",
    "way",
    "of",
    "peace"
@@ -449,8 +440,7 @@
    "it"
   ],
   [
-   "out",
-   "end",
+   "*end",
    "*a",
    "men"
   ]
@@ -462,23 +452,20 @@
    "lord"
   ],
   [
-   "in",
    "god",
    "my",
-   "sav",
+   "*sav",
    "ior"
   ],
   [
-   "re",
-   "gard",
+   "*gard",
    "ed"
   ],
   [
    "of",
    "his",
-   "hand",
-   "maid",
-   "en"
+   "*hand",
+   "maid+en"
   ],
   [
    "from",
@@ -486,14 +473,750 @@
    "on"
   ],
   [
-   "will",
    "call",
    "me",
+   "*bless",
+   "ed"
+  ],
+  [
+   "mag+ni",
+   "fied",
+   "me"
+  ],
+  [
+   "ho",
+   "ly",
+   "is",
+   "his",
+   "name"
+  ],
+  [
+   "*fear",
+   "him"
+  ],
+  [
+   "all",
+   "gen",
+   "er",
+   "a",
+   "tions"
+  ],
+  [
+   "of",
+   "his",
+   "arm"
+  ],
+  [
+   "na",
+   "tion",
+   "of",
+   "their",
+   "hearts"
+  ],
+  [
+   "from",
+   "their",
+   "thrones"
+  ],
+  [
+   "*hum",
+   "ble",
+   "and",
+   "meek"
+  ],
+  [
+   "*good",
+   "things"
+  ],
+  [
+   "*sent",
+   "emp+ty",
+   "a",
+   "way"
+  ],
+  [
+   "is",
+   "ra",
+   "el"
+  ],
+  [
+   "seed",
+   "for",
+   "*ev",
+   "er"
+  ],
+  [
+   "ly",
+   "spir",
+   "it"
+  ],
+  [
+   "*end",
+   "*a",
+   "men"
+  ]
+ ],
+ "nunc": [
+  [
+   "part",
+   "in",
+   "peace"
+  ],
+  [
+   "cord",
+   "ing",
+   "to",
+   "your",
+   "word"
+  ],
+  [
+   "sal",
+   "va",
+   "tion"
+  ],
+  [
+   "*all",
+   "*peo",
+   "ple"
+  ],
+  [
+   "*gen",
+   "tiles"
+  ],
+  [
+   "peo",
+   "ple",
+   "is",
+   "ra",
+   "el"
+  ],
+  [
+   "ly",
+   "spir",
+   "it"
+  ],
+  [
+   "*end",
+   "*a",
+   "men"
+  ]
+ ],
+ "phos": [
+  [
+   "in",
+   "heav",
+   "en"
+  ],
+  [
+   "ho",
+   "ly",
+   "and",
    "bless",
    "ed"
   ],
   [
-   "ni",
+   "ves",
+   "per",
+   "light"
+  ],
+  [
+   "and",
+   "ho",
+   "ly",
+   "spir",
+   "it"
+  ],
+  [
+   "py",
+   "voi",
+   "ces"
+  ],
+  [
+   "fied",
+   "through",
+   "all",
+   "the",
+   "worlds"
+  ]
+ ],
+ "brown": [
+  [
+   "all",
+   "you",
+   "lands"
+  ],
+  [
+   "pres",
+   "ence",
+   "with",
+   "a",
+   "song"
+  ],
+  [
+   "he",
+   "is",
+   "god"
+  ],
+  [
+   "sheep+of",
+   "his",
+   "*pas",
+   "ture"
+  ],
+  [
+   "courts",
+   "with",
+   "praise"
+  ],
+  [
+   "*speak",
+   "good",
+   "of+his",
+   "name"
+  ],
+  [
+   "ev",
+   "er",
+   "last+ing"
+  ],
+  [
+   "gen",
+   "er",
+   "*a",
+   "tion"
+  ]
+ ],
+ "turton": [
+  [
+   "god+of",
+   "our",
+   "fa+thers"
+  ],
+  [
+   "praise",
+   "glo",
+   "ry",
+   "to",
+   "you"
+  ],
+  [
+   "ho",
+   "ly",
+   "name"
+  ],
+  [
+   "you",
+   "for",
+   "*ev",
+   "er"
+  ],
+  [
+   "of",
+   "your",
+   "tem+ple"
+  ],
+  [
+   "ty",
+   "glo",
+   "ry",
+   "to",
+   "you"
+  ],
+  [
+   "cher",
+   "u",
+   "bim"
+  ],
+  [
+   "you",
+   "for",
+   "*ev",
+   "er"
+  ],
+  [
+   "ing",
+   "the",
+   "depths"
+  ],
+  [
+   "en",
+   "glo",
+   "ry",
+   "to",
+   "you"
+  ],
+  [
+   "ly",
+   "spir",
+   "it"
+  ],
+  [
+   "you",
+   "for",
+   "*ev",
+   "er"
+  ]
+ ],
+ "aldrich": [
+  [
+   "us",
+   "and",
+   "bless+us"
+  ],
+  [
+   "mer",
+   "ci+ful",
+   "un",
+   "to",
+   "us"
+  ],
+  [
+   "known",
+   "up+on",
+   "earth"
+  ],
+  [
+   "mong",
+   "all",
+   "*na",
+   "tions"
+  ],
+  [
+   "you",
+   "o",
+   "god"
+  ],
+  [
+   "peo",
+   "ples",
+   "*praise",
+   "you"
+  ],
+  [
+   "joice",
+   "and+be",
+   "glad"
+  ],
+  [
+   "na",
+   "tions",
+   "up",
+   "on",
+   "earth"
+  ],
+  [
+   "you",
+   "o",
+   "god"
+  ],
+  [
+   "peo",
+   "ples",
+   "*praise",
+   "you"
+  ],
+  [
+   "forth",
+   "her",
+   "in+crease"
+  ],
+  [
+   "give",
+   "us+his",
+   "*bless",
+   "ing"
+  ],
+  [
+   "shall",
+   "bless",
+   "us"
+  ],
+  [
+   "world",
+   "shall",
+   "*fear",
+   "him"
+  ]
+ ],
+ "goss660": [
+  [
+   "*new",
+   "song"
+  ],
+  [
+   "*done",
+   "mar+vel",
+   "ous",
+   "things"
+  ],
+  [
+   "ho",
+   "ly",
+   "arm"
+  ],
+  [
+   "self",
+   "the",
+   "vic",
+   "to",
+   "ry"
+  ],
+  [
+   "his",
+   "sal",
+   "va+tion"
+  ],
+  [
+   "sight",
+   "of+the",
+   "*na",
+   "tions"
+  ],
+  [
+   "is",
+   "ra",
+   "el"
+  ],
+  [
+   "va",
+   "tion",
+   "of",
+   "our",
+   "god"
+  ],
+  [
+   "all",
+   "you",
+   "lands"
+  ],
+  [
+   "joice",
+   "and",
+   "*give",
+   "thanks"
+  ],
+  [
+   "with",
+   "the",
+   "harp"
+  ],
+  [
+   "psalm",
+   "of",
+   "*thanks",
+   "giv+ing"
+  ],
+  [
+   "so",
+   "and",
+   "horns"
+  ],
+  [
+   "fore",
+   "the",
+   "lord",
+   "the",
+   "king"
+  ],
+  [
+   "that",
+   "is",
+   "in+it"
+  ],
+  [
+   "those",
+   "that",
+   "dwell",
+   "there",
+   "in"
+  ],
+  [
+   "fore",
+   "the",
+   "lord"
+  ],
+  [
+   "come",
+   "to",
+   "judge",
+   "the",
+   "earth"
+  ],
+  [
+   "judge",
+   "the",
+   "world"
+  ],
+  [
+   "peo+ples",
+   "with",
+   "e",
+   "qui",
+   "ty"
+  ],
+  [
+   "ly",
+   "spir",
+   "it"
+  ],
+  [
+   "*end",
+   "*a",
+   "men"
+  ]
+ ],
+ "corfe": [
+  [
+   "part",
+   "in",
+   "peace"
+  ],
+  [
+   "cord",
+   "ing",
+   "to",
+   "your",
+   "word"
+  ],
+  [
+   "sal",
+   "va",
+   "tion"
+  ],
+  [
+   "*all",
+   "*peo",
+   "ple"
+  ],
+  [
+   "light+en",
+   "the",
+   "gen+tiles"
+  ],
+  [
+   "peo",
+   "ple",
+   "is",
+   "ra",
+   "el"
+  ],
+  [
+   "ly",
+   "spir",
+   "it"
+  ],
+  [
+   "*end",
+   "*a",
+   "men"
+  ]
+ ],
+ "champneys": [
+  [
+   "all",
+   "you",
+   "lands"
+  ],
+  [
+   "pres",
+   "ence",
+   "with",
+   "a",
+   "song"
+  ],
+  [
+   "he",
+   "is",
+   "god"
+  ],
+  [
+   "sheep+of",
+   "his",
+   "*pas",
+   "ture"
+  ],
+  [
+   "courts",
+   "with",
+   "praise"
+  ],
+  [
+   "*good",
+   "of",
+   "his",
+   "name"
+  ],
+  [
+   "*last",
+   "ing"
+  ],
+  [
+   "gen",
+   "er",
+   "*a",
+   "tion"
+  ]
+ ],
+ "goodson16": [
+  [
+   "un+to",
+   "the",
+   "lord"
+  ],
+  [
+   "our",
+   "sal",
+   "*va",
+   "tion"
+  ],
+  [
+   "*thanks",
+   "giv+ing"
+  ],
+  [
+   "glad",
+   "in",
+   "him",
+   "with",
+   "psalms"
+  ],
+  [
+   "*great",
+   "god"
+  ],
+  [
+   "king",
+   "a",
+   "bove",
+   "all",
+   "gods"
+  ],
+  [
+   "of",
+   "the",
+   "earth"
+  ],
+  [
+   "*his",
+   "*al",
+   "so"
+  ],
+  [
+   "*made",
+   "it"
+  ],
+  [
+   "pared",
+   "the",
+   "*dry",
+   "land"
+  ],
+  [
+   "*fall",
+   "down"
+  ],
+  [
+   "lord",
+   "our",
+   "*mak",
+   "er"
+  ],
+  [
+   "is",
+   "our",
+   "god"
+  ],
+  [
+   "sheep",
+   "of",
+   "*his",
+   "hand"
+  ],
+  [
+   "not",
+   "your",
+   "hearts"
+  ],
+  [
+   "in",
+   "the",
+   "wil",
+   "der",
+   "ness"
+  ],
+  [
+   "test",
+   "ed",
+   "me"
+  ],
+  [
+   "they",
+   "had",
+   "seen",
+   "my",
+   "works"
+  ],
+  [
+   "a+tion",
+   "and",
+   "said"
+  ],
+  [
+   "have",
+   "not",
+   "known",
+   "my",
+   "ways"
+  ],
+  [
+   "in",
+   "my",
+   "wrath"
+  ],
+  [
+   "en+ter",
+   "in",
+   "to",
+   "my",
+   "rest"
+  ]
+ ],
+ "monk651": [
+  [
+   "fies",
+   "the",
+   "lord"
+  ],
+  [
+   "god",
+   "my",
+   "*sav",
+   "ior"
+  ],
+  [
+   "he+has",
+   "re",
+   "gard+ed"
+  ],
+  [
+   "of",
+   "his",
+   "*hand",
+   "maid+en"
+  ],
+  [
+   "from",
+   "now",
+   "on"
+  ],
+  [
+   "call",
+   "me",
+   "*bless",
+   "ed"
+  ],
+  [
+   "mag+ni",
    "fied",
    "me"
   ],
@@ -541,14 +1264,12 @@
    "meek"
   ],
   [
-   "with",
-   "good",
+   "*good",
    "things"
   ],
   [
-   "sent",
-   "emp",
-   "ty",
+   "*sent",
+   "emp+ty",
    "a",
    "way"
   ],
@@ -558,10 +1279,9 @@
    "el"
   ],
   [
-   "his",
    "seed",
    "for",
-   "ev",
+   "*ev",
    "er"
   ],
   [
@@ -570,97 +1290,280 @@
    "it"
   ],
   [
-   "out",
-   "end",
+   "*end",
    "*a",
    "men"
   ]
  ],
- "nunc": [
+ "goss": [
   [
-   "part",
-   "in",
-   "peace"
+   "ficed",
+   "for",
+   "us"
   ],
   [
-   "cord",
-   "ing",
+   "let",
+   "us",
+   "keep",
+   "the",
+   "feast"
+  ],
+  [
+   "and",
+   "e",
+   "vil"
+  ],
+  [
+   "truth",
+   "al",
+   "le",
+   "lu",
+   "ia"
+  ],
+  [
+   "die",
+   "a",
+   "gain"
+  ],
+  [
+   "min",
+   "ion",
+   "o",
+   "ver",
+   "him"
+  ],
+  [
+   "once",
+   "for",
+   "all"
+  ],
+  [
+   "lives",
+   "he",
+   "lives",
    "to",
-   "your",
-   "word"
+   "god"
   ],
   [
-   "sal",
-   "va",
-   "tion"
+   "dead",
+   "to",
+   "sin"
   ],
   [
-   "face",
-   "of",
-   "all",
-   "peo",
-   "ple"
+   "lord",
+   "al",
+   "le",
+   "lu",
+   "ia"
   ],
   [
+   "from",
    "the",
-   "gen",
-   "tiles"
+   "dead"
   ],
   [
-   "peo",
-   "ple",
-   "is",
-   "ra",
-   "el"
+   "have",
+   "fall",
+   "en",
+   "a",
+   "sleep"
   ],
   [
-   "ly",
-   "spir",
-   "it"
+   "man",
+   "came",
+   "death"
   ],
   [
-   "out",
-   "end",
-   "*a",
-   "men"
+   "rec",
+   "tion",
+   "of",
+   "the",
+   "dead"
+  ],
+  [
+   "*all",
+   "die"
+  ],
+  [
+   "live",
+   "al",
+   "le",
+   "lu",
+   "ia"
   ]
  ],
- "phos": [
+ "jones": [
   [
-   "in",
-   "heav",
-   "en"
+   "*bless",
+   "us"
   ],
   [
-   "ho",
-   "ly",
-   "and",
-   "bless",
-   "ed"
+   "mer",
+   "ci+ful",
+   "un",
+   "to",
+   "us"
   ],
   [
-   "ves",
-   "per",
-   "light"
+   "known",
+   "up+on",
+   "earth"
   ],
   [
-   "and",
-   "ho",
-   "ly",
-   "spir",
-   "it"
-  ],
-  [
-   "py",
-   "voi",
-   "ces"
-  ],
-  [
-   "fied",
-   "through",
+   "mong",
    "all",
+   "*na",
+   "tions"
+  ],
+  [
+   "you",
+   "o",
+   "god"
+  ],
+  [
+   "peo",
+   "ples",
+   "*praise",
+   "you"
+  ],
+  [
+   "joice",
+   "and+be",
+   "glad"
+  ],
+  [
+   "na",
+   "tions",
+   "up",
+   "on",
+   "earth"
+  ],
+  [
+   "you",
+   "o",
+   "god"
+  ],
+  [
+   "peo",
+   "ples",
+   "*praise",
+   "you"
+  ],
+  [
+   "*in",
+   "crease"
+  ],
+  [
+   "give",
+   "us+his",
+   "*bless",
+   "ing"
+  ],
+  [
+   "*bless",
+   "us"
+  ],
+  [
+   "world",
+   "shall",
+   "*fear",
+   "him"
+  ]
+ ],
+ "humphreys": [
+  [
+   "*for",
+   "us"
+  ],
+  [
+   "let",
+   "us",
+   "keep",
    "the",
-   "worlds"
+   "feast"
+  ],
+  [
+   "and",
+   "e",
+   "vil"
+  ],
+  [
+   "truth",
+   "al",
+   "le",
+   "lu",
+   "ia"
+  ],
+  [
+   "die",
+   "a",
+   "gain"
+  ],
+  [
+   "min",
+   "ion",
+   "o",
+   "ver",
+   "him"
+  ],
+  [
+   "once",
+   "for",
+   "all"
+  ],
+  [
+   "lives",
+   "he",
+   "lives",
+   "to",
+   "god"
+  ],
+  [
+   "dead",
+   "to",
+   "sin"
+  ],
+  [
+   "lord",
+   "al",
+   "le",
+   "lu",
+   "ia"
+  ],
+  [
+   "from",
+   "the",
+   "dead"
+  ],
+  [
+   "have",
+   "fall",
+   "en",
+   "a",
+   "sleep"
+  ],
+  [
+   "man",
+   "came",
+   "death"
+  ],
+  [
+   "rec",
+   "tion",
+   "of",
+   "the",
+   "dead"
+  ],
+  [
+   "*all",
+   "die"
+  ],
+  [
+   "live",
+   "al",
+   "le",
+   "lu",
+   "ia"
   ]
  ]
 }
