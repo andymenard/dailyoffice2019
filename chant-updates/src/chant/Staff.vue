@@ -7,8 +7,8 @@
       split,
     }"
   >
-    <figcaption v-if="formula || titles[score]">
-      {{ formula?.name || titles[score] }}
+    <figcaption v-if="(formula && !formula.response) || titles[score]">
+      {{ formula?.response ? titles[score] : formula?.name || titles[score] }}
     </figcaption>
     <button
       class="audition"
@@ -22,13 +22,14 @@
       "
       :aria-pressed="playing === owner"
       @click="play"
-      :title="
-        hasVoice
-          ? vocalLabel
-          : 'Organ · gentle local Web Audio diapason'
-      "
+      :title="hasVoice ? vocalLabel : 'Organ · gentle local Web Audio diapason'"
     >
-      <Formula v-if="drawing" :score="drawing" :layout="layout" :active="activeNoteState" />
+      <Formula
+        v-if="drawing"
+        :score="drawing"
+        :layout="layout"
+        :active="activeNoteState"
+      />
       <span
         v-else
         v-for="key in score === 'kyrie' ? [score, 'repeat'] : [score]"
@@ -63,7 +64,14 @@
 </template>
 <script setup>
 import { computed, ref, onBeforeUnmount, watch } from "vue";
-import { activeNote, instrument, tunes, playing, preview, stop } from "./player";
+import {
+  activeNote,
+  instrument,
+  tunes,
+  playing,
+  preview,
+  stop,
+} from "./player";
 import {
   staffWidth,
   staffLayout,

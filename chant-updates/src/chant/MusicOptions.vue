@@ -43,7 +43,7 @@
       <p>
         Choose a preferred book. Where a setting is unavailable, the source
         shown is for the same canticle in another collection. Changing books
-        resets individual choices.
+        resets individual canticle choices.
       </p>
       <div class="radios">
         <strong>Psalms</strong
@@ -63,6 +63,51 @@
           </option>
         </select></label
       >
+      <details>
+        <summary>Preces and responses</summary>
+        <p>
+          Choose each part independently. The 2019 words stay the same when you
+          change music or canticle books.
+        </p>
+        <label v-for="[key, title, choices] in responseGroups" :key="key">
+          {{ title }}
+          <select
+            :aria-label="title + ' setting'"
+            :value="p.responses[key] || ''"
+            @change="setResponse(key, $event.target.value)"
+          >
+            <option value="">
+              {{
+                key === "preces"
+                  ? "Default · Hopkins centred on C"
+                  : key === "suffrages"
+                    ? "Default · after Merbecke"
+                    : "Default · office setting"
+              }}
+            </option>
+            <option
+              v-for="(label, id) in choices"
+              :hidden="key === 'preces' && id === 'centred'"
+              :key="id"
+              :value="id"
+            >
+              {{ label }}
+            </option>
+          </select>
+        </label>
+        <p>
+          Hopkins follows the ferial service at Temple Church. The C version
+          keeps a common reciting pitch. Merbecke follows the 1550 Mattins. Both
+          use adapted pointing.
+        </p>
+        <button
+          v-if="Object.keys(p.responses).length"
+          type="button"
+          @click="p.responses = {}"
+        >
+          Reset responses
+        </button>
+      </details>
       <details>
         <summary>Mix and match canticles</summary>
         <label v-for="[title, id] in songs" :key="id"
@@ -104,6 +149,7 @@
   </component>
 </template>
 <script setup>
+import { responseGroups } from "./responses";
 import { instrument, changeInstrument } from "./player";
 defineProps({ embedded: { type: Boolean, default: false } });
 import { computed } from "vue";
@@ -120,6 +166,10 @@ const count = computed(() => Object.keys(p.overrides).length);
 function override(id, v) {
   if (v) p.overrides[id] = v;
   else delete p.overrides[id];
+}
+function setResponse(key, value) {
+  if (value) p.responses[key] = value;
+  else delete p.responses[key];
 }
 </script>
 <style scoped>

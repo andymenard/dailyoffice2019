@@ -97,9 +97,19 @@
   </figure>
 </template>
 <script setup>
+import { kyrieNotes } from "./responses";
+import { watch } from "vue";
 import { ref, onBeforeUnmount, onMounted, computed } from "vue";
 import { displayState } from "@/helpers/displayPreferences";
-import { activeNote, activeWord, instrument, playing, preview, stop, tunes } from "./player";
+import {
+  activeNote,
+  activeWord,
+  instrument,
+  playing,
+  preview,
+  stop,
+  tunes,
+} from "./player";
 import { cNote, staffWidth, unitsPerEm } from "./staffLayout";
 import { clef, filled, openHead } from "./musicSymbols";
 import { musicPrefs } from "./settings";
@@ -110,15 +120,21 @@ const props = defineProps({ lines: Array });
 const owner = Symbol(),
   error = ref(false),
   fontRevision = ref(0);
+const melody = computed(() =>
+  kyrieNotes(musicPrefs.responses?.kyrie, tunes.kyrie),
+);
+watch(melody, () => {
+  if (playing.value === owner) stop();
+});
 async function play() {
   error.value = false;
   try {
     await preview(
       "kyrie",
       owner,
-      undefined,
+      melody.value,
       props.lines.map((l, i) => {
-        const notes = tunes.kyrie.slice(i * 8, i * 8 + 7);
+        const notes = melody.value.slice(i * 8, i * 8 + 7);
         return {
           text: l.content,
           notes,
@@ -152,10 +168,10 @@ function isNoteSung(part, index) {
   const note = activeNote.value;
   return Boolean(
     musicPrefs.singalong &&
-      note &&
-      note.owner === owner &&
-      note.group === part.index &&
-      note.note === index,
+    note &&
+    note.owner === owner &&
+    note.group === part.index &&
+    note.note === index,
   );
 }
 function isSinging(part, note) {
@@ -195,7 +211,7 @@ const systems = computed(() => {
     const weight = line.line_type.startsWith("congregation") ? 600 : 400;
     ctx.font = weight + " 23px " + family;
     const notes = syllables.map((word, k) => {
-      const pitch = tunes.kyrie[i * 8 + k];
+      const pitch = melody.value[i * 8 + k];
       return {
         word,
         width: Math.max(17, ctx.measureText(word).width),

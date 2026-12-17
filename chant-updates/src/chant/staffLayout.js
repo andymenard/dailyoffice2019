@@ -50,7 +50,7 @@ export const cues = {
   fall: [1],
   simple: [1, 3],
 };
-export function responseScore(id, notes, name) {
+export function responseScore(id, notes, name, ticks = cues[id] || [0]) {
   if (!notes) return;
   const halves = [[]];
   let index = 0;
@@ -63,7 +63,7 @@ export function responseScore(id, notes, name) {
     const { step, accidental } = cNote(midi);
     const group = {
       recite: pitch < 0,
-      cue: (cues[id] || [0]).includes(index++),
+      cue: ticks.includes(index++),
       notes: [{ step, midi }],
     };
     if (accidental) group[accidental] = true;

@@ -1,4 +1,5 @@
-import { cues } from "./staffLayout";
+import { setting } from "./responses";
+import { cues, responseScore } from "./staffLayout";
 import { veniteTrack } from "./cantor";
 import words from "./syllables.txt?raw";
 import endings from "./endings.json";
@@ -321,7 +322,7 @@ function chantLine(rows, groups, manual) {
 function responseLine(row, notes, id = row.score) {
   const rowSpans = row.rowSpans || spansForRows([row]);
   const marks = (row.marks || []).filter((m) => m.accent);
-  const ticks = cues[id] || [];
+  const ticks = row.responseTicks || cues[id] || [];
   const pins = marks
     .slice(0, ticks.length)
     .map((m, i) => ({ at: m.start, note: ticks[i] }));
@@ -524,10 +525,25 @@ function gregorian(lines, mode) {
 }
 
 import { tunes } from "./player";
-function complete(lines) {
+function complete(lines, options) {
   for (const [i, row] of lines.entries()) {
     if (!row.score || row.localLines?.length) continue;
-    const melody = tunes[row.score];
+    const selected = setting(row, options.responses);
+    const melody = selected?.notes ?? tunes[row.score];
+    if (selected) {
+      const { ticks, label } = selected;
+      row.formula = {
+        ...responseScore(row.score, melody, label, ticks),
+        response: true,
+      };
+      if (ticks) row.responseTicks = ticks;
+      if (melody.length === 1) {
+        delete row.pointing;
+        entry(row);
+      } else if (row.score === "sal-book") {
+        mark(row, ["with", "your", "spir", "it"]);
+      }
+    }
     if (!melody) continue;
     let text = row.content;
     const bar = melody.indexOf(0);
@@ -581,7 +597,7 @@ export function prepare(modules, role, options = {}) {
     const id = songNames.get(head) || songNames.get(normalize(mod.name || ""));
     if (id) {
       setChant(lines, id, selection(id, options), role);
-      return { ...mod, lines: complete(lines) };
+      return { ...mod, lines: complete(lines, options) };
     }
     const ps = mod.name === "Psalms" || /^thepsalms?appointed/.test(head);
     let inSuffrages = false;
@@ -839,6 +855,6 @@ export function prepare(modules, role, options = {}) {
         else simple(row);
       }
     }
-    return { ...mod, lines: complete(lines) };
+    return { ...mod, lines: complete(lines, options) };
   });
 }
