@@ -5,7 +5,7 @@ import { pitches } from './repertoire';
 import { kyrieNotes, readResponses } from './responses';
 import { musicPrefs } from './settings';
 import MusicOptions from './MusicOptions.vue';
-import { phrase } from './localSinger';
+import { phrase, underlay } from './localSinger';
 
 const dialogue = (v, r) => [
   { line_type: 'leader_dialogue', content: v },
@@ -56,7 +56,7 @@ it('keeps Hopkins’s first exchange on C and moves the other exchanges as a uni
     [69, -72],
     [-72],
     [-67, 64, 66],
-    [-67, 67, 64],
+    [-67, 64],
     [72, 72],
   ]);
   for (const row of rows.filter((r) => r.score)) {
@@ -74,8 +74,8 @@ it('keeps Hopkins’s first exchange on C and moves the other exchanges as a uni
   ).toBe(true);
   expect(book[1].localLines[0].notes).toEqual([-72, 74, 74, 72]);
   expect(book[3].localLines[0].notes).toEqual([-72, 74, 72, -72]);
-  expect(book[13].localLines[0].notes).toEqual([-72, 72, 69]);
-  expect(book[13].content.slice(book[13].marks[0].start)).toBe('vation.');
+  expect(book[13].localLines[0].notes).toEqual([-72, 69]);
+  expect(book[13].content.slice(book[13].marks[0].start)).toBe('tion.');
 });
 it('changes Easter responses without losing words or retaining stale points', () => {
   const pair = dialogue(
@@ -160,7 +160,7 @@ it.runIf(process.env.OFFICE_DIR)(
                 r.score === 'merbecke' &&
                 r.line_type === 'congregation_dialogue'
             )?.localLines[0].notes
-          ).toEqual([-72, 72, 69]);
+          ).toEqual([-72, 69]);
         } else
           expect(
             lines.find((r) => r.score === 'hear-book')?.localLines[0].notes
@@ -202,7 +202,7 @@ it('points the collect by clause and carries the note map to the Amen', () => {
   expect(call.formula.key).toBe(-1);
   expect(call.localLines.map((l) => l.notes)).toEqual([
     [-70, 69, 67, 70],
-    [-70, 70, 69],
+    [-70, 69],
     [-70],
   ]);
   expect(call.localLines.map((l) => l.text).join('')).toBe(lines[0].content);
@@ -269,3 +269,49 @@ it.runIf(process.env.OFFICE_DIR)(
     }
   }
 );
+
+it.each([
+  ['ferial', 67, 64],
+  ['centred', 72, 69],
+])(
+  'holds both final syllables of inheritance on one written note in %s',
+  (suffrages, recite, finish) => {
+    const rows = render({ suffrages }, 'leader', [
+      { line_type: 'heading', content: 'Suffrages' },
+      ...dialogue('O Lord, save your people', 'And bless your inheritance.'),
+    ]);
+    expect(pitches(rows[1].formula)).toHaveLength(3);
+    const r = rows[2];
+    expect(pitches(r.formula)).toEqual([-recite, finish]);
+    expect(r.content.slice(r.marks[0].start, r.marks[0].end)).toBe('ri');
+    const line = r.localLines[0];
+    expect(underlay(line).groups.flat().slice(-4)).toEqual([
+      recite,
+      recite,
+      finish,
+      finish,
+    ]);
+    expect(line.anchors.map((a) => a.source)).toEqual([1, 1]);
+  }
+);
+it('keeps the last syllable of salvation on the lower note', () => {
+  const line = render({ suffrages: 'ferial' })[13].localLines[0];
+  expect(underlay(line).groups.flat().slice(-3)).toEqual([67, 67, 64]);
+});
+it('condenses the flex and metrum while preserving held syllables', () => {
+  const row = render({}, 'leader', [
+    {
+      line_type: 'leader',
+      content:
+        'O God, the author of freedom: Grant us your mercy; through Jesus Christ our Lord.',
+    },
+    { line_type: 'congregation', content: 'Amen.' },
+  ])[0];
+  const [address, petition] = row.localLines;
+  expect(address.notes).toEqual([-70, 69, 67, 70]);
+  expect(petition.notes).toEqual([-70, 69]);
+  expect(underlay(address).groups.flat().slice(-4)).toEqual([69, 67, 70, 70]);
+  expect(underlay(petition).groups.flat().slice(-3)).toEqual([70, 69, 69]);
+  expect(row.content.slice(row.marks[1].start, row.marks[1].end)).toBe('mer');
+  expect(pitches(row.formula)).toEqual([-70, 69, 67, 70, 0, -70, 69, 0, -70]);
+});

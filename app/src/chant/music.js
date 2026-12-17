@@ -330,14 +330,17 @@ function responseLine(row, notes, id = row.score) {
   // Retain unbolded syllables inside the cadence as well (sal-VA-tion).
   if (
     pins.length === 1 &&
-    row.pointing?.length === notes.length - pins[0].note &&
+    (row.pointing?.length === notes.length - pins[0].note ||
+      (id === 'merbecke' &&
+        notes.length === 2 &&
+        row.pointing?.length === 2)) &&
     row.pointing[0] === pins[0].at
   ) {
     const anchors = row.pointing.map((at, i) => ({
       at,
-      group: [Math.abs(notes[pins[0].note + i])],
+      group: [Math.abs(notes[Math.min(pins[0].note + i, notes.length - 1)])],
       accent: i === 0,
-      source: pins[0].note + i,
+      source: Math.min(pins[0].note + i, notes.length - 1),
     }));
     return { text: row.content, notes, anchors, rowSpans };
   }
@@ -532,6 +535,11 @@ function complete(lines, options) {
         response: true,
       };
       if (ticks) row.responseTicks = ticks;
+      if (row.score === 'merbecke' && melody.length === 2) {
+        if (normalize(row.content).endsWith('inheritance'))
+          mark(row, ['ri', 'tance']);
+        else simple(row);
+      }
       if (melody.length === 1) {
         delete row.pointing;
         entry(row);
