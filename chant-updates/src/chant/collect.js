@@ -32,20 +32,25 @@ export function collectTone(row, units) {
     const words = units([{ content: segment }]);
     if (!words.length) continue;
     const tail = words.at(-1).weak ? 2 : 1;
-    const n = type === "metrum" ? tail + 2 : type === "flex" ? tail + 1 : 0;
+    const n = type === "metrum" ? tail + 2 : type === "flex" ? tail : 0;
     const cadence =
       n && words.length > n
         ? type === "metrum"
           ? [69, 67, ...Array(tail).fill(70)]
-          : [70, ...Array(tail).fill(69)]
+          : Array(tail).fill(69)
         : [];
-    const notes = [-70, ...cadence];
-    const anchors = cadence.map((pitch, i) => ({
-      at: words[words.length - cadence.length + i].start,
-      group: [pitch],
-      source: i + 1,
-      accent: i === 0,
-    }));
+    // Keep an anchor for each syllable, but only engrave a pitch change.
+    // The flex starts on the reciting note, already shown by the block.
+    const notes = [-70];
+    const anchors = cadence.map((pitch, i) => {
+      if (pitch !== Math.abs(notes.at(-1))) notes.push(pitch);
+      return {
+        at: words[words.length - cadence.length + i].start,
+        group: [pitch],
+        source: notes.length - 1,
+        accent: i === 0,
+      };
+    });
     const cue = words[cadence.length ? words.length - cadence.length : 0];
     marks.push({
       start: start + cue.start,

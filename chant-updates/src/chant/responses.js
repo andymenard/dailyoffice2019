@@ -118,12 +118,13 @@ export function setting(row, choices) {
     if (id === "sal-pray") return { notes: [-72], label: mer, ticks: [0] };
     return { notes: [69, -72], label: mer, ticks: [1] };
   }
-  // Extend the first petition and answer on p. 46 to the 2019 suffrages.
+  // Hopkins pp. 46–47. Repeated G belongs to the recitation. The
+  // answer drops to E on the last syllable, or on “ri” in inheritance.
   const original =
     group === "suffrages"
       ? row.line_type === "leader_dialogue"
         ? [-67, 64, 66]
-        : [-67, 67, 64]
+        : [-67, 64]
       : ferial[id];
   if (!original) return;
   const lift = choice === "centred" && !id.startsWith("pre1") ? 5 : 0;

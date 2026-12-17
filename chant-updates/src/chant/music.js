@@ -144,7 +144,7 @@ const syllables = new Map(
     .split(/\s+/)
     .map((w) => [w.replaceAll("-", ""), w.split("-")]),
 );
-for (const w of "al-le-lu-ia a-dam cov-ers be-hold-ing a-bound-ing fath-om gra-cious dawn-ing sa-cri-ficed do-min-ion al-so res-ur-rec-tion fall-en a-sleep a-live spir-it on-ly glo-ry ex-alt heav-ens ev-er right-eous right-eous-ness ma-jes-ty cher-u-bim tem-ple fa-thers pow-ers en-fold-ing a-bove glo-ri-fy wa-ters ev-il a-gain giv-ing wor-ship pres-ence ev-er-last-ing gen-er-a-tions thank-ful sing-ing a-lone oth-er por-tals en-shrouds dark-ness sal-va-tion bor-ders bright-ness al-ways o-pen off-spring ar-ray com-pas-sion de-serve sin-ners wick-ed-ness for-give re-pent good-ness prais-es a-ges a-men".split(
+for (const w of "free-dom al-le-lu-ia a-dam cov-ers be-hold-ing a-bound-ing fath-om gra-cious dawn-ing sa-cri-ficed do-min-ion al-so res-ur-rec-tion fall-en a-sleep a-live spir-it on-ly glo-ry ex-alt heav-ens ev-er right-eous right-eous-ness ma-jes-ty cher-u-bim tem-ple fa-thers pow-ers en-fold-ing a-bove glo-ri-fy wa-ters ev-il a-gain giv-ing wor-ship pres-ence ev-er-last-ing gen-er-a-tions thank-ful sing-ing a-lone oth-er por-tals en-shrouds dark-ness sal-va-tion bor-ders bright-ness al-ways o-pen off-spring ar-ray com-pas-sion de-serve sin-ners wick-ed-ness for-give re-pent good-ness prais-es a-ges a-men".split(
   " ",
 ))
   syllables.set(w.replaceAll("-", ""), w.split("-"));
@@ -330,14 +330,17 @@ function responseLine(row, notes, id = row.score) {
   // Retain unbolded syllables inside the cadence as well (sal-VA-tion).
   if (
     pins.length === 1 &&
-    row.pointing?.length === notes.length - pins[0].note &&
+    (row.pointing?.length === notes.length - pins[0].note ||
+      (id === "merbecke" &&
+        notes.length === 2 &&
+        row.pointing?.length === 2)) &&
     row.pointing[0] === pins[0].at
   ) {
     const anchors = row.pointing.map((at, i) => ({
       at,
-      group: [Math.abs(notes[pins[0].note + i])],
+      group: [Math.abs(notes[Math.min(pins[0].note + i, notes.length - 1)])],
       accent: i === 0,
-      source: pins[0].note + i,
+      source: Math.min(pins[0].note + i, notes.length - 1),
     }));
     return { text: row.content, notes, anchors, rowSpans };
   }
@@ -538,6 +541,11 @@ function complete(lines, options) {
         response: true,
       };
       if (ticks) row.responseTicks = ticks;
+      if (row.score === "merbecke" && melody.length === 2) {
+        if (normalize(row.content).endsWith("inheritance"))
+          mark(row, ["ri", "tance"]);
+        else simple(row);
+      }
       if (melody.length === 1) {
         delete row.pointing;
         entry(row);
