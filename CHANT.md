@@ -82,3 +82,17 @@ Open **Music → Preces and responses** to choose settings independently of the 
 | Amen | [Hopkins, p. 47](https://static1.squarespace.com/static/5b11858da2772cf01402ee6e/t/5bede0f94fa51a364a12b788/1542316307618/Hopkins-TempleChurch-1869-2ndEd.pdf#page=62), F♯ G after the collects, transposed to B C in the C option. [Merbecke, end of Mattins](https://justus.anglican.org/resources/bcp/Merbecke/Merbecke_Mattins24.gif), C C in the simplified reduction. Applies to standalone responses. |
 
 These are melody reductions with fresh 2019 pointing. Octave placement is for a single voice. The monotone option is an editorial recitation on C. The short Midday and Compline versicle remains an independent adaptation.
+
+### Canticle reciting pitches
+
+The simplified canticles follow the pitch of the verse recitation in each book. In the following cases a St. Bernard psalm in the same mode begins its recitation elsewhere. The psalter has its own settings. The first note of an intonation or antiphon can also differ from the recitation.
+
+| Print | Verse recitation | Signature |
+| --- | --- | --- |
+| [1916 C14 Te Deum](https://hymnary.org/page/fetch/EH1916/807/high) | A | Three sharps |
+| [1916 C18 Benedicite](https://hymnary.org/page/fetch/EH1916/811/high) | A | No sharps or flats |
+| 1982 S11 Jubilate and S254 Nunc dimittis | A | One sharp |
+| 1982 S185 Magnificat, S237 Kyrie Pantokrator and S261 Dignus es | A | Three sharps |
+| 1982 S213 Ecce, Deus | B♭ | Two flats |
+
+These are still adaptations. They retain the simplified endings and one mode per canticle. For S190, S242 and S267 the simplified signature carries B♭ where the print uses local flats. Playback at zero transposition follows the staff. The on-device singer sounds an octave lower.

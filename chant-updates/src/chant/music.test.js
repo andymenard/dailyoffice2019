@@ -346,3 +346,30 @@ it("uses the printed keys and upper lines for the 1940 alternatives", () => {
     expect(pitches(pattern(id))).toEqual(notes);
   }
 });
+
+it("keeps the canticle prints at their own pitch independently of psalm models", () => {
+  // Signature (negative for flats), recitations, then final pitch.
+  for (const [ids, key, first, second, end] of [
+    ["c14 s185 s261", 3, 69, 69, 64],
+    ["c18", 0, 69, 69, 64],
+    ["s11 s254", 1, 69, 69, 69],
+    ["s213", -2, 70, 70, 69],
+    ["s237", 3, 69, 69, 68],
+    ["VIII.1", 1, 67, 67, 62],
+    ["IV.4", -2, 67, 67, 62],
+    ["IV.2", -2, 67, 67, 67],
+    ["III.4", 1, 67, 67, 66],
+    ["VII.7", -1, 67, 67, 67],
+  ]) {
+    for (const id of ids.split(" ")) {
+      const score = pattern(id);
+      expect(score.key, id).toBe(key);
+      const notes = pitches(score);
+      expect(
+        notes.filter((n) => n < 0),
+        id,
+      ).toEqual([-first, -second]);
+      expect(notes.at(-1), id).toBe(end);
+    }
+  }
+});

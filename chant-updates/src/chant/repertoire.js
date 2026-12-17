@@ -121,6 +121,31 @@ export const catalog = {
   goss: ["1940 · 680 Goss", 1, "G !B A c", "B !A G G F G"],
   goss660: ["1940 · 660 Goss · I", 1, "G !B G E", "F !G A B #c d"],
   goss660b: ["1940 · 660 Goss · II", 1, "A !d B G", "c !B A G F G"],
+  // The canticle prints place these modes at a different pitch from the
+  // St. Bernard psalm settings. Preserve the shortened cadence groups.
+  c14: ["1916 · C14 · VIII.1 adapted", 3, "A !B ?A A", "A !G A !F ?E E"],
+  c18: ["1916 · C18 · IV.4 adapted", 0, "A !G A !B ?A A", "A !G A B !G ?E E"],
+  s11: [
+    "1982 · S11 · VII.7 adapted",
+    1,
+    "A !c ?B B !A ?B B",
+    "A !B ?A A !G ?G A",
+  ],
+  s185: ["1982 · S185 · VIII.1 adapted", 3, "A !B ?A A", "A !G A !F ?E E"],
+  s213: [
+    "1982 · S213 · III.4 adapted",
+    -2,
+    "B !c ?B B ?B !AG B",
+    "B !G B ?B !A",
+  ],
+  s237: [
+    "1982 · S237 · III.4 adapted",
+    3,
+    "A !B ?A A ?A !GF A",
+    "A !F A ?A !G",
+  ],
+  s254: ["1982 · S254 · IV.2 adapted", 1, "A !G A !B ?A A", "A !G A B !G ?G A"],
+  s261: ["1982 · S261 · VIII.1 adapted", 3, "A !B ?A A", "A !G A !F ?E E"],
   scottish: [
     "Old Scottish Chant · S204 adapted",
     -1,
@@ -130,25 +155,17 @@ export const catalog = {
 };
 // Keep a named canticle adaptation separate from the psalter's selectable tones.
 const models = {
-  c14: ["VIII.1", "1916 · C14"],
-  c18: ["IV.4", "1916 · C18"],
   c44: ["VI", "1916 · C44"],
   s3: ["II.1"],
-  s11: ["VII.7"],
   s46: ["I.1"],
   s177: ["I.1"],
-  s185: ["VIII.1"],
   s190: ["peregrinus"],
   s205: ["VIII.1"],
   s208: ["I.1"],
-  s213: ["III.4"],
   s217: ["II.1"],
   s223: ["V.1"],
   s231: ["VIII.1"],
-  s237: ["III.4"],
   s242: ["peregrinus"],
-  s254: ["IV.2"],
-  s261: ["VIII.1"],
   s267: ["I.1"],
 };
 export const psalmModes = Object.keys(catalog).filter(
