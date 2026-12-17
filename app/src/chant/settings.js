@@ -1,3 +1,4 @@
+import { readResponses } from './responses';
 import { ref } from 'vue';
 export const role = ref('off');
 try {
@@ -19,6 +20,7 @@ import { books, choices, psalmModes, songs } from './repertoire';
 export const musicPrefs = reactive({
   book: 'mixed',
   overrides: {},
+  responses: {},
   gregorian: false,
   mode: 'auto',
   singalong: true,
@@ -27,6 +29,7 @@ try {
   const pref = JSON.parse(
     window.localStorage.getItem('office-music-v1') || '{}'
   );
+  musicPrefs.responses = readResponses(pref.responses);
   if (Object.hasOwn(books, pref.book)) musicPrefs.book = pref.book;
   musicPrefs.gregorian = pref.gregorian === true;
   if (psalmModes.includes(pref.mode)) musicPrefs.mode = pref.mode;

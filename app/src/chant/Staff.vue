@@ -7,8 +7,8 @@
       split,
     }"
   >
-    <figcaption v-if="formula || titles[score]">
-      {{ formula?.name || titles[score] }}
+    <figcaption v-if="(formula && !formula.response) || titles[score]">
+      {{ formula?.response ? titles[score] : formula?.name || titles[score] }}
     </figcaption>
     <button
       class="audition"
@@ -111,15 +111,15 @@ watch(() => props.formula, cancel);
 const labels = {
   simple: 'Psalm tone',
   merbecke: 'Suffrages · Merbecke, Matins, 1550',
-  unison: 'Creed · recite on G',
+  unison: 'Creed · recite on C',
   rise: 'Recite on G, finish on A',
   fall: 'Recite on G, finish on E',
-  'hear-leader': 'O Lord, hear our prayer · recite on E, then D–E',
-  'hear-book': 'And let our cry come to you · recite on E, then D–E',
-  'sal-pray': 'Let us pray · recite on G',
+  'hear-leader': 'O Lord, hear our prayer · recite on A, then G–A',
+  'hear-book': 'And let our cry come to you · recite on A, then G–A',
+  'sal-pray': 'Let us pray · recite on C',
   'grace-leader': 'The Grace · Officiant',
-  father: 'Our Father · recite on E',
-  pray: 'Let us pray · E–D–E',
+  father: 'Our Father · recite on A',
+  pray: 'Let us pray · A–G–A',
 };
 const titles = {
   kyrie: 'Kyrie',

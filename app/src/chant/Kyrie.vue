@@ -97,6 +97,8 @@
   </figure>
 </template>
 <script setup>
+import { kyrieNotes } from './responses';
+import { watch } from 'vue';
 import { ref, onBeforeUnmount, onMounted, computed } from 'vue';
 import { displayState } from '@/helpers/displayPreferences';
 import {
@@ -119,16 +121,22 @@ const props = defineProps({ lines: Array });
 const owner = Symbol(),
   error = ref(false),
   fontRevision = ref(0);
+const melody = computed(() =>
+  kyrieNotes(musicPrefs.responses?.kyrie, tunes.kyrie)
+);
+watch(melody, () => {
+  if (playing.value === owner) stop();
+});
 async function play() {
   error.value = false;
   try {
     await preview(
       'kyrie',
       owner,
-      undefined,
+      melody.value,
       props.lines.map((l, i) => {
         const start = (l.strain ?? i) * 8;
-        const notes = tunes.kyrie.slice(start, start + 7);
+        const notes = melody.value.slice(start, start + 7);
         return {
           text: l.content,
           notes,
@@ -206,7 +214,7 @@ const systems = computed(() => {
     const weight = line.line_type.startsWith('congregation') ? 600 : 400;
     ctx.font = weight + ' 23px ' + family;
     const notes = syllables.map((word, k) => {
-      const pitch = tunes.kyrie[(line.strain ?? i) * 8 + k];
+      const pitch = melody.value[(line.strain ?? i) * 8 + k];
       return {
         word,
         width: Math.max(17, ctx.measureText(word).width),
