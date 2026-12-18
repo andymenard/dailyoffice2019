@@ -132,7 +132,7 @@
             stroke-width="1.5"
             fill="none"
           />
-          <rect v-if="g.recite" x="-14" y="-5" width="28" height="10" />
+          <rect v-if="g.recite" x="-14" y="-4" width="28" height="8" />
           <path
             v-else
             :d="note.open ? openHead : filled"

@@ -25,8 +25,11 @@
     <path
       v-else-if="accidental === 'flat'"
       d="M-17 -19V5Q-3 -1 -10 -6Q-17 -9 -17 -3"
+      stroke="currentColor"
+      stroke-width="1.5"
+      fill="none"
     />
-    <rect v-if="recite" x="-14" y="-5" width="28" height="10" />
+    <rect v-if="recite" x="-14" y="-4" width="28" height="8" />
     <path
       v-else
       :d="open ? openHead : filled"

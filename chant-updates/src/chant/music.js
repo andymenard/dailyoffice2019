@@ -529,15 +529,43 @@ function verseEnding(score, index, part) {
       text.endsWith(row.join("").replace(/[+*]/g, "")),
   );
 }
+// An antiphon said before and after a canticle, such as the O Antiphons
+// at the Magnificat, stands apart from it, set off by a blank line, and has
+// no pointing. It is said, not sung to the canticle's chant. (Compline's
+// “Guide us waking” and the Invitatory have settings of their own.)
+function antiphons(rows) {
+  const blocks = [[]];
+  for (const l of rows) {
+    if (l.line_type === "spacer") blocks.push([]);
+    else if (["leader", "congregation"].includes(l.line_type))
+      blocks.at(-1).push(l);
+  }
+  if (blocks.length < 2) return new Set();
+  return new Set(
+    blocks
+      .filter(
+        (b) =>
+          b.length &&
+          !b.some((l) => l.content?.includes("*")) &&
+          !b.some((l) => /^\s*Glory (be )?to the Father/i.test(l.content)) &&
+          !normalize(b[0].content || "").startsWith("guideuswaking"),
+      )
+      .flat(),
+  );
+}
 function setChant(rows, id, score, role, options = {}) {
   let verses = [];
+  const said = ["venite", "jubilate", "paschanostrum"].includes(id)
+    ? new Set()
+    : antiphons(rows);
   for (let i = 0; i < rows.length; i++) {
     const l = rows[i],
       key = normalize(l.content || "");
     if (
       !["leader", "congregation"].includes(l.line_type) ||
       !key ||
-      l.content.includes("<")
+      l.content.includes("<") ||
+      said.has(l)
     )
       continue;
     if (key.startsWith("guideuswaking")) {

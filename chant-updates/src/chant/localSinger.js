@@ -198,9 +198,11 @@ export function phrase(text, notes, offset = 0, pointing = {}) {
       return { midi: midi - 12 + offset, source, key, recite, optional, open };
     }),
   );
-  const shares = new Map();
+  const shares = new Map(),
+    recited = new Map();
   for (const note of written.flat())
     if (!note.recite) shares.set(note.key, (shares.get(note.key) || 0) + 1);
+    else recited.set(note.key, (recited.get(note.key) || 0) + 1);
   const events = [];
   let at = 0;
   function append(c, note, k, size, joined, continues, start) {
@@ -246,8 +248,13 @@ export function phrase(text, notes, offset = 0, pointing = {}) {
       const duration = breathe
         ? (chantPulse * BAR) / shares.get(note.key)
         : note.recite || (note.optional && shares.get(note.key) > 1)
-          ? chantPulse *
-            (emphasis.has(k) ? 1 : chunk.vowel === "ə" ? 0.625 : 0.875)
+          ? // A reciting chord with only a syllable or two (“ac-cording”)
+            // still lasts as long as a cadence note, not a flicker.
+            Math.max(
+              chantPulse *
+                (emphasis.has(k) ? 1 : chunk.vowel === "ə" ? 0.625 : 0.875),
+              note.recite ? (chantPulse * CADENCE) / recited.get(note.key) : 0,
+            )
           : (chantPulse * (note.open ? HELD : CADENCE)) / shares.get(note.key);
       const total = Math.round(duration * sampleRate);
       const before = j === 0 ? chunk.prefix : [];
