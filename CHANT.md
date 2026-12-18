@@ -100,3 +100,11 @@ With the common reciting note off, the simplified canticles follow the pitch of 
 | 1982 S213 Ecce, Deus | B♭ | Two flats |
 
 These are still adaptations. They retain the simplified endings and one mode per canticle. For S190, S242 and S267 the simplified signature carries B♭ where the print uses local flats. Playback at zero transposition follows the staff. The on-device singer sounds an octave lower.
+
+### Printed psalter and historical suffrages
+
+Under Chant → Music, select Gregorian psalms and choose the text-based St. Bernard Psalter PDF (second edition 2.3). The reader indexes the embedded bold and italic cues and printed tone headings on the device. It matches the full half-verse within its psalm, applies compatible cue patterns including repeated passing notes, and uses the printed tone in Automatic mode. A custom tone only accepts matching printed cues for that tone. Unmatched, ambiguous or incompatible lines continue to use automatic pointing. The file is processed locally, and the searchable index remains in browser storage until cleared. The PDF parser's worker is included in the offline app shell.
+
+Aldrich 675 verse 7 follows [The Hymnal 1940, p. 731](https://hymnary.org/page/fetch/HPEC1940/731/high): two pitches on the first syllable of the mediation, with the remaining syllables held on its final pitch. Hopkins [pp. 46–47](https://static1.squarespace.com/static/5b11858da2772cf01402ee6e/t/5bede0f94fa51a364a12b788/1542316307618/Hopkins-TempleChurch-1869-2ndEd.pdf#page=61) now has distinct upper-part cadences for the recognizable petitions, including both notes of the inheritance ending and the two repeated pitches at Spirit before the closing E–F♯. The modern suffrages retain their adapted wording.
+
+The current organ and synthesized voice are tested together across all four offices, and the imported-PDF integration test accepts PSALTER_INDEX and PSALMS pointing to local JSON fixtures.

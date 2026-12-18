@@ -277,15 +277,15 @@ it.each([
   ["ferial", 67, 64],
   ["centred", 72, 69],
 ])(
-  "holds both final syllables of inheritance on one written note in %s",
+  "preserves the two closing notes of inheritance in %s",
   (suffrages, recite, finish) => {
     const rows = render({ suffrages }, "leader", [
       { line_type: "heading", content: "Suffrages" },
       ...dialogue("O Lord, save your people", "And bless your inheritance."),
     ]);
-    expect(pitches(rows[1].formula)).toHaveLength(3);
+    expect(pitches(rows[1].formula)).toEqual([-recite, finish]);
     const r = rows[2];
-    expect(pitches(r.formula)).toEqual([-recite, finish]);
+    expect(pitches(r.formula)).toEqual([-recite, finish, finish]);
     expect(r.content.slice(r.marks[0].start, r.marks[0].end)).toBe("ri");
     const line = r.localLines[0];
     expect(underlay(line).groups.flat().slice(-4)).toEqual([
@@ -294,7 +294,7 @@ it.each([
       finish,
       finish,
     ]);
-    expect(line.anchors.map((a) => a.source)).toEqual([1, 1]);
+    expect(line.anchors.map((a) => a.source)).toEqual([1, 2]);
   },
 );
 it("keeps the last syllable of salvation on the lower note", () => {
@@ -317,4 +317,29 @@ it("condenses the flex and metrum while preserving held syllables", () => {
   expect(underlay(petition).groups.flat().slice(-3)).toEqual([70, 69, 69]);
   expect(row.content.slice(row.marks[1].start, row.marks[1].end)).toBe("mer");
   expect(pitches(row.formula)).toEqual([-70, 69, 67, 70, 0, -70, 69, 0, -70]);
+});
+
+it("retains Hopkins's distinct suffrage endings and the final Spirit cadence", () => {
+  const lines = [
+    { line_type: "heading", content: "The Suffrages" },
+    ...dialogue("O Lord, save your people", "And bless your inheritance."),
+    ...dialogue(
+      "Create in us clean hearts, O God",
+      "And take not your Holy Spirit from us.",
+    ),
+  ];
+  const rendered = render({ suffrages: "ferial" }, "leader", lines).slice(1);
+  expect(rendered.map((row) => row.localLines[0].notes)).toEqual([
+    [-67, 64],
+    [-67, 64, 64],
+    [-67, 64, 66],
+    [-67, 67, 67, 64, 66],
+  ]);
+  expect(rendered[1].marks[0].start).toBe(lines[2].content.indexOf("ritance"));
+  expect(underlay(rendered[3].localLines[0]).groups.slice(-4)).toEqual([
+    [67],
+    [67],
+    [64],
+    [66],
+  ]);
 });

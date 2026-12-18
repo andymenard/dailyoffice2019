@@ -4,8 +4,7 @@ import { prepare } from "./music";
 import { planWords } from "./sampled";
 import { phrase } from "./localSinger";
 import { psalmModes, choices } from "./repertoire";
-import { wordsOf } from "./alignment";
-import index from "./voiceIndex.json";
+import { buildPlan } from "./player";
 const path = process.env.OFFICE_DIR;
 function check(lines) {
   for (const l of lines) {
@@ -13,6 +12,7 @@ function check(lines) {
     expect(l.localLines?.length, l.score + " " + l.content).toBeGreaterThan(0);
     for (const part of l.localLines) {
       const events = phrase(part.text, part.notes, 0, part);
+      expect(events.length, part.text).toBeGreaterThan(0);
       expect(
         events.every((e) => Number.isFinite(e.midi) && Number.isFinite(e.size)),
         part.text,
@@ -22,11 +22,22 @@ function check(lines) {
         expect(
           groups.flatMap((g) => g.tones.flat()).every(Number.isFinite),
         ).toBe(true);
-      else for (const w of wordsOf(part.text)) if (!index[w]) missing.add(w);
+      // The recorded sample bank is optional; both current instruments use
+      // the local phoneme voice and its timing for every word.
+      const organ = buildPlan([part], 0, 0);
+      expect(organ.notes.length, part.text).toBeGreaterThan(0);
+      expect(
+        organ.notes.every(
+          (note) =>
+            Number.isFinite(note.midi) &&
+            Number.isFinite(note.start) &&
+            note.end > note.start,
+        ),
+        part.text,
+      ).toBe(true);
     }
   }
 }
-const missing = new Set();
 it.runIf(path)("covers four offices, both roles and all psalm tones", () => {
   for (const name of [
     "morning_prayer",
@@ -52,7 +63,6 @@ it.runIf(path)("covers four offices, both roles and all psalm tones", () => {
           );
       }
   }
-  expect([...missing]).toEqual([]);
 });
 it.runIf(process.env.CANTICLE_FIXTURE)(
   "checks the vocal allocation for every canticle setting",
@@ -68,7 +78,6 @@ it.runIf(process.env.CANTICLE_FIXTURE)(
             })[0].lines,
           );
     }
-    expect([...missing]).toEqual([]);
   },
 );
 it("keeps the two sides of the Preces separate", () => {

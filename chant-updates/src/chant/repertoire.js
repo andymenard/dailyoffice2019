@@ -87,7 +87,7 @@ export const catalog = {
   can6: ["Canadian · VI adapted", -1, "A !G A", "A !F G A G F"],
   can2: ["Canadian · II.1 adapted", -4, "A !B A", "A !G E F"],
   "I.1": ["I.1", -1, "A !B ?A A !G ?A A", "A !G F !GA ?G G"],
-  "II.1": ["II.1", 1, "G !A ?G G", "G !F !D ?E !E"],
+  "II.1": ["II.1", 1, "G !A ?G G", "G !F D ?E !E"],
   "III.4": ["III.4", 1, "G !A ?G G ?G !FE G", "G !E G ?G !F"],
   "IV.2": ["IV.2", -2, "G !F G !A ?G G", "G !F G A !F ?F G"],
   "IV.4": ["IV.4", -2, "G !F G !A ?G G", "G !F G A !F ?D D"],

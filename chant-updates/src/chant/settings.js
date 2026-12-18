@@ -25,6 +25,7 @@ export const musicPrefs = reactive({
   mode: "auto",
   singalong: true,
   commonRecitation: true,
+  psalter: null,
 });
 try {
   const pref = JSON.parse(localStorage.getItem("office-music-v1") || "{}");
@@ -41,8 +42,29 @@ try {
   for (const [id, v] of Object.entries(pref.overrides || {}))
     if (choices(id).includes(v)) musicPrefs.overrides[id] = v;
 } catch {}
+const psalterKey = "office-bernard-pointing-v1";
+try {
+  const saved = JSON.parse(localStorage.getItem(psalterKey) || "null");
+  if (
+    Array.isArray(saved) &&
+    saved.every(
+      (page) =>
+        typeof page.text === "string" &&
+        page.text.length === page.styles?.length,
+    )
+  )
+    musicPrefs.psalter = saved;
+} catch {}
+export function setPsalter(pages) {
+  if (pages) localStorage.setItem(psalterKey, JSON.stringify(pages));
+  else localStorage.removeItem(psalterKey);
+  musicPrefs.psalter = pages;
+}
 watch(musicPrefs, (p) => {
   try {
-    localStorage.setItem("office-music-v1", JSON.stringify(p));
+    localStorage.setItem(
+      "office-music-v1",
+      JSON.stringify({ ...p, psalter: undefined }),
+    );
   } catch {}
 });

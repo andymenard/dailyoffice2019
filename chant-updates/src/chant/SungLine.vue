@@ -12,6 +12,8 @@
     <div :class="{ 'column right': dialogue }">
       <span :data-line-id="line.id"></span>
       <p
+        :title="line.pointingSource"
+        :data-pointing-source="line.pointingSource"
         :class="[
           line.indented || '',
           { 'extra-space-before': line.extra_space_before },

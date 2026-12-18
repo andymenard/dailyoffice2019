@@ -94,6 +94,28 @@ export function groupOf(id) {
   if (id.includes("easter")) return "dismiss";
   return id.split("-")[0];
 }
+// Hopkins, pp. 46–47. Preserve distinct upper-part endings for the
+// recognizable versicles. The modern petitions retain their 2019 words.
+function ferialSuffrage(row) {
+  const words = row.content.toLowerCase().replace(/[^a-z]/g, "");
+  const leader = row.line_type === "leader_dialogue";
+  if (leader && /^olordsave(thy|your)people$/.test(words))
+    return { notes: [-67, 64], pointing: ["ple"] };
+  if (leader && /ministerswithrighteousness$/.test(words))
+    return { notes: [-67, 64, 64], pointing: ["teous", "ness"] };
+  if (!leader && /bless(thine|your)inheritance$/.test(words))
+    return { notes: [-67, 64, 64], pointing: ["ri", "tance"] };
+  if (!leader && /holyspiritfromus$/.test(words))
+    return {
+      notes: [-67, 67, 67, 64, 66],
+      pointing: ["spi", "rit", "from", "us"],
+    };
+  if (!leader && /defendusby(thy|your)mightypower$/.test(words))
+    return { notes: [-67, 64, 66], pointing: ["pow", "er"] };
+  if (!leader && /justiceandtruth$/.test(words))
+    return { notes: [-67, 64, 66], pointing: ["and", "truth"] };
+  return { notes: leader ? [-67, 64, 66] : [-67, 64] };
+}
 export function setting(row, choices) {
   const id = row.score,
     group = groupOf(id);
@@ -120,18 +142,15 @@ export function setting(row, choices) {
   }
   // Hopkins pp. 46–47. Repeated G belongs to the recitation. The
   // answer drops to E on the last syllable, or on “ri” in inheritance.
-  const original =
-    group === "suffrages"
-      ? row.line_type === "leader_dialogue"
-        ? [-67, 64, 66]
-        : [-67, 64]
-      : ferial[id];
+  const suffrage = group === "suffrages" ? ferialSuffrage(row) : null;
+  const original = suffrage?.notes || ferial[id];
   if (!original) return;
   // The centred version recites every exchange on the C above middle C.
   const lift = choice === "centred" ? (id.startsWith("pre1") ? 12 : 5) : 0;
   const notes = original.map((n) => n + Math.sign(n) * lift);
   return {
     notes,
+    pointing: suffrage?.pointing,
     label: historic[choice],
     key: choice === "ferial" ? 1 : 0,
     ticks: notes.length === 1 || id === "amen" ? [0] : undefined,

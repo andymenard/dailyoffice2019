@@ -73,6 +73,37 @@
           </option>
         </select></label
       >
+      <div v-if="p.gregorian" class="psalter-source">
+        <label>
+          St. Bernard printed pointing
+          <input
+            type="file"
+            accept="application/pdf,.pdf"
+            :disabled="importing"
+            @change="loadPsalter"
+          />
+        </label>
+        <p v-if="p.psalter">Printed cues loaded on this device.</p>
+        <p v-if="status" role="status">{{ status }}</p>
+        <button
+          v-if="p.psalter"
+          type="button"
+          :disabled="importing"
+          @click="clearPsalter"
+        >
+          Clear printed pointing
+        </button>
+        <p>
+          Choose the
+          <a
+            href="https://sttims.squarespace.com/s/Bernard-PSALTER-2-3.pdf"
+            target="_blank"
+            rel="noopener"
+            >St. Bernard Psalter PDF</a
+          >. Automatic tone selection follows the imported print where a verse
+          matches. Other verses use automatic pointing.
+        </p>
+      </div>
       <details>
         <summary>Preces and responses</summary>
         <p>
@@ -156,8 +187,8 @@ import ChantParts from "./ChantParts.vue";
 import { responseGroups, defaults, officeLabels } from "./responses";
 import { instrument, changeInstrument } from "./player";
 defineProps({ embedded: { type: Boolean, default: false } });
-import { computed } from "vue";
-import { musicPrefs as p } from "./settings";
+import { computed, ref } from "vue";
+import { musicPrefs as p, setPsalter } from "./settings";
 import {
   songs,
   books,
@@ -166,6 +197,31 @@ import {
   psalmModes,
   choices,
 } from "./repertoire";
+const importing = ref(false);
+const status = ref("");
+async function loadPsalter(event) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  importing.value = true;
+  status.value = "Reading PDF…";
+  try {
+    const { importPsalter } = await import("./importPsalter");
+    const pages = await importPsalter(file, (page, total) => {
+      status.value = `Reading page ${page} of ${total}…`;
+    });
+    setPsalter(pages);
+    status.value = "";
+  } catch (error) {
+    status.value = error.message || "The PDF could not be read.";
+  } finally {
+    importing.value = false;
+    event.target.value = "";
+  }
+}
+function clearPsalter() {
+  setPsalter(null);
+  status.value = "";
+}
 const count = computed(() => Object.keys(p.overrides).length);
 function override(id, v) {
   if (v) p.overrides[id] = v;

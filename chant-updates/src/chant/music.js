@@ -1,3 +1,9 @@
+import {
+  printedPointing,
+  printedSource,
+  printedCadence,
+  psalterLetters,
+} from "./psalterPointing";
 import { collectTone } from "./collect";
 import { setting, groupOf } from "./responses";
 import { cues, responseScore } from "./staffLayout";
@@ -155,7 +161,7 @@ const songNames = new Map(
     [id, id],
   ]),
 );
-for (const w of `ac-claim ac-claims ac-cord-ance a-dor-a-ble ad-vo-cate an-a-ni-as a-pos-tles ap-peal ar-mor ar-my as-sured a-za-ri-as be-gan be-hold-est be-liev-ers be-tween bot-tom bring-ing cap-tains char-i-ots con-demn con-stant cor-ners cov-er-eth cre-a-tion day-spring de-clared draw-eth dwell-est end-less en-dur-eth en-shroud-eth e-ter-nal ev-er-liv-ing ev-ery-thing ev-ery-where fam-i-ly fath-om-less fel-low-ship fir-ma-ment first-fruits fore-fa-ther for-give-ness for-ty giv-er glad-some glo-ri-fied glo-ri-ous-ly got-ten guid-ed hand-maid-en hard-en heart-i-ly heav-en-ly hence-forth hold-est hol-pen hom-age im-ag-i-na-tion in-deed in-hab-i-tants je-sus king-ly leav-en let-test light-en light-nings like-wise liv-eth long-er low-li-ness mag-ni-fied mag-ni-fies mar-tyrs mi-sa-el moun-tain nei-ther num-bered o-pen-ly o-ver-came o-ver-come par-don pass-o-ver phar-aoh por-tals pre-pare prom-ised proph-et prov-o-ca-tion ra-di-ance reck-on re-gard-ed re-joic-ing re-mem-ber-ing re-mis-sion re-nown re-vealed rich-ly rid-er ris-en rul-er sa-ba-oth seat-ed ser-a-phim set-ting sharp-ness shin-ing show-er show-ers sin-cer-i-ty sit-test sit-teth sow-ing spir-its splen-dor suf-fer-ing sure-ly sur-pass-es sur-pass-eth sur-pass-ing tak-est temp-ta-tion tempt-ed there-fore thy-self to-day took-est tri-umphed trum-pets trust-ed un-bound-ed u-ni-verse un-leav-ened un-wor-thy up-lift-ed ves-per vir-gin vis-it-ed vouch-safe where-by will-eth work-er wor-ships your-selves bless-ed voic-es ho-ly sav-ior re-joic-es be-fore heav-en peo-ple on-ly al-so pow-er gen-tiles be-yond di-eth eat-ing go-eth a-bra-ham`.split(
+for (const w of `me-di-tate ac-claim ac-claims ac-cord-ance a-dor-a-ble ad-vo-cate an-a-ni-as a-pos-tles ap-peal ar-mor ar-my as-sured a-za-ri-as be-gan be-hold-est be-liev-ers be-tween bot-tom bring-ing cap-tains char-i-ots con-demn con-stant cor-ners cov-er-eth cre-a-tion day-spring de-clared draw-eth dwell-est end-less en-dur-eth en-shroud-eth e-ter-nal ev-er-liv-ing ev-ery-thing ev-ery-where fam-i-ly fath-om-less fel-low-ship fir-ma-ment first-fruits fore-fa-ther for-give-ness for-ty giv-er glad-some glo-ri-fied glo-ri-ous-ly got-ten guid-ed hand-maid-en hard-en heart-i-ly heav-en-ly hence-forth hold-est hol-pen hom-age im-ag-i-na-tion in-deed in-hab-i-tants je-sus king-ly leav-en let-test light-en light-nings like-wise liv-eth long-er low-li-ness mag-ni-fied mag-ni-fies mar-tyrs mi-sa-el moun-tain nei-ther num-bered o-pen-ly o-ver-came o-ver-come par-don pass-o-ver phar-aoh por-tals pre-pare prom-ised proph-et prov-o-ca-tion ra-di-ance reck-on re-gard-ed re-joic-ing re-mem-ber-ing re-mis-sion re-nown re-vealed rich-ly rid-er ris-en rul-er sa-ba-oth seat-ed ser-a-phim set-ting sharp-ness shin-ing show-er show-ers sin-cer-i-ty sit-test sit-teth sow-ing spir-its splen-dor suf-fer-ing sure-ly sur-pass-es sur-pass-eth sur-pass-ing tak-est temp-ta-tion tempt-ed there-fore thy-self to-day took-est tri-umphed trum-pets trust-ed un-bound-ed u-ni-verse un-leav-ened un-wor-thy up-lift-ed ves-per vir-gin vis-it-ed vouch-safe where-by will-eth work-er wor-ships your-selves bless-ed voic-es ho-ly sav-ior re-joic-es be-fore heav-en peo-ple on-ly al-so pow-er gen-tiles be-yond di-eth eat-ing go-eth a-bra-ham`.split(
   " ",
 ))
   syllables.set(w.replaceAll("-", ""), w.split("-"));
@@ -206,14 +212,36 @@ function fitHalf(groups, n) {
   if (n === 1) return [{ ...core[1], notes: core.flatMap((g) => g.notes) }];
   return core;
 }
-function pointHalf(rows, groups, sung) {
+function pointHalf(rows, groups, sung, source, psalm, mode) {
   const parts = units(rows);
   if (!parts.length) return groups;
   const model = fitHalf(groups, parts.length);
-  const use = model.filter((g) => !g.optional);
+  const printed = printedPointing(
+    source,
+    rows.map((row) => row.content).join(" "),
+    psalm,
+    mode,
+  );
+  const exact =
+    printed &&
+    printedCadence(model, parts, (part) => {
+      const rowIndex = rows.indexOf(part.row);
+      const start =
+        rows
+          .slice(0, rowIndex)
+          .reduce((n, row) => n + psalterLetters(row.content).length, 0) +
+        psalterLetters(part.row.content.slice(0, part.start)).length;
+      return printed.slice(
+        start,
+        start +
+          psalterLetters(part.row.content.slice(part.start, part.end)).length,
+      );
+    });
+  if (exact) for (const row of rows) row.pointingSource = "St. Bernard Psalter";
+  const use = exact || model.filter((g) => !g.optional);
   // Optional passing notes accommodate an unaccented intervening syllable.
   let spare = parts.length - use.length;
-  for (let i = model.length - 1; i > 0 && spare > 0; i--) {
+  for (let i = model.length - 1; !exact && i > 0 && spare > 0; i--) {
     if (!model[i].optional) continue;
     const k = use.indexOf(model[i + 1]);
     const u = parts[parts.length - use.length + k - 1];
@@ -265,7 +293,13 @@ function spanInRow(row, text) {
 function chantLine(rows, groups, manual) {
   const text = rows.map((l) => l.content).join(" "),
     rowSpans = spansForRows(rows);
-  const notes = groups.map((g) => g.notes.map((n) => n.midi));
+  const optionalNotes = new Map();
+  const notes = groups.map((g) => {
+    if (g.optional && optionalNotes.has(g)) return optionalNotes.get(g);
+    const pitches = g.notes.map((n) => n.midi);
+    if (g.optional) optionalNotes.set(g, pitches);
+    return pitches;
+  });
   const recite = -notes[0][0];
   // Carry exact text offsets through line wraps, independent of pronunciation.
   if (manual) {
@@ -580,8 +614,10 @@ function setChant(rows, id, score, role, options = {}) {
   }
 }
 function gregorian(lines, mode, options = {}) {
-  const score = pattern(mode, options);
-  let rows = [],
+  const source = options.psalter;
+  const automatic = !psalmModes.includes(options.mode);
+  let psalm = 0,
+    rows = [],
     show = true,
     last = "",
     track,
@@ -594,15 +630,38 @@ function gregorian(lines, mode, options = {}) {
   }
   function render() {
     if (!pair.length) return;
+    const printedModes = automatic
+      ? new Set(
+          pair
+            .map(
+              (half) =>
+                printedSource(
+                  source,
+                  half.map((row) => row.content).join(" "),
+                  psalm,
+                )?.mode,
+            )
+            .filter((tone) => psalmModes.includes(tone)),
+        )
+      : new Set();
+    const selected = printedModes.size === 1 ? [...printedModes][0] : mode;
+    const score = pattern(selected, options);
     const form = { ...score, halves: [...score.halves] };
     const sung = [];
     pair.forEach((half, j) => {
-      form.halves[j] = pointHalf(half, score.halves[j], sung);
+      form.halves[j] = pointHalf(
+        half,
+        score.halves[j],
+        sung,
+        source,
+        psalm,
+        selected,
+      );
     });
-    const shape = JSON.stringify(form.halves);
+    const shape = JSON.stringify([selected, form.halves]);
     if (show || shape !== last) {
       const first = pair[0][0];
-      first.score = mode;
+      first.score = selected;
       first.chantPassage = true;
       track = first.localLines = [];
       first.formula = form;
@@ -620,7 +679,11 @@ function gregorian(lines, mode, options = {}) {
     ) {
       finish();
       render();
-      if (l.line_type === "heading") show = true;
+      if (l.line_type === "heading") {
+        show = true;
+        const heading = /^Psalm\s+(\d+)/i.exec(l.content);
+        if (heading) psalm = Number(heading[1]);
+      }
     }
     if (!l.sung) continue;
     delete l.marks;
@@ -645,7 +708,8 @@ function complete(lines, options) {
         response: true,
       };
       if (ticks) row.responseTicks = ticks;
-      if (row.score === "merbecke" && melody.length === 2) {
+      if (selected.pointing) mark(row, selected.pointing);
+      else if (row.score === "merbecke" && melody.length === 2) {
         if (normalize(row.content).endsWith("inheritance"))
           mark(row, ["ri", "tance"]);
         else simple(row);
