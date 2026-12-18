@@ -84,7 +84,7 @@ export const catalog = {
   nunc: ["1916 · C54 Anonymous", -1, "F !A B c", "B !G F F E F"],
   champneys: ["1916 · C26 Champneys", 1, "B !G c A", "d !c A G F G"],
   phos: ["1917 · Sebaste · Stainer adapted", -3, "G !A B G", "c !B E G F F"],
-  can6: ["Canadian · VI adapted", -1, "A !G A", "A !F G A G F"],
+  can6: ["Canadian · VI adapted", -1, "A !G A", "A !F GA G F"],
   can2: ["Canadian · II.1 adapted", -4, "A !B A", "A !G E F"],
   "I.1": ["I.1", -1, "A !B ?A A !G ?A A", "A !G F !GA ?G G"],
   "II.1": ["II.1", 1, "G !A ?G G", "G !F D ?E !E"],

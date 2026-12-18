@@ -447,3 +447,12 @@ it("sings all six Bourgeois phrases in a single key with the 2019 prose", () => 
     [-65, 62, 64, 65, 62, 60, 0, -65, 67, 69, 70, 69, 67, 65],
   ]);
 });
+
+it("keeps the paired passing notes of the Canadian Magnificat together", () => {
+  const vi = written("can6");
+  expect(pitches(vi)).toEqual([-69, 67, 69, 0, -69, 65, 67, 69, 67, 65]);
+  expect(vi.halves[1][2].notes.map((note) => note.midi)).toEqual([67, 69]);
+  const ii = written("can2");
+  expect(ii.key).toBe(-4);
+  expect(pitches(ii)).toEqual([-68, 70, 68, 0, -68, 67, 63, 65]);
+});
