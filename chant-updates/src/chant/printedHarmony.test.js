@@ -193,3 +193,47 @@ it("uses the harmonized Hopkins suffrages in four-part mode unless another setti
     setting(row, effectiveResponses({ suffrages: "office" }, true)),
   ).toBeUndefined();
 });
+
+it("offers Hopkins · modern on one reciting G with the Embassy Singers harmony", async () => {
+  const { setting, responseGroups } = await import("./responses");
+  const { harmonyPitch } = await import("./printedHarmony");
+  for (const group of ["preces", "suffrages", "amen", "sal"])
+    expect(responseGroups.find(([key]) => key === group)[2].modern, group).toBe(
+      "Hopkins · modern",
+    );
+  const reciting = new Set();
+  for (const id of [
+    "pre1-leader",
+    "pre1-book",
+    "pre2-leader",
+    "pre2-book",
+    "pre3-leader",
+    "pre3-book",
+    "pre4-leader",
+    "pre4-book",
+    "amen",
+  ]) {
+    const group = id === "amen" ? "amen" : "preces";
+    const tune = setting({ score: id, content: "" }, { [group]: "modern" });
+    expect(tune.label).toBe("Hopkins · modern");
+    expect(tune.key).toBe(1);
+    // Each exchange opens on its reciting note (pre2's call rises to it).
+    const opening = tune.notes.find((n) => n < 0);
+    if (opening) reciting.add(-opening);
+    if (id.endsWith("leader")) continue;
+    const sung = tune.notes.filter(Boolean).map(Math.abs);
+    expect(tune.harmony, id).toHaveLength(sung.length);
+    tune.harmony.forEach((chord, i) => {
+      const [alto, tenor, bass] = chord;
+      expect(alto.midi, id).toBeLessThanOrEqual(sung[i]);
+      expect(tenor.midi, id).toBeLessThanOrEqual(alto.midi);
+      expect(bass.midi, id).toBeLessThanOrEqual(tenor.midi);
+    });
+  }
+  // Every exchange recites on G; the Amen is G G.
+  expect([...reciting]).toEqual([67]);
+  expect(
+    setting({ score: "amen", content: "" }, { amen: "modern" }).notes,
+  ).toEqual([67, 67]);
+  expect(harmonyPitch("C#4").midi).toBe(61);
+});

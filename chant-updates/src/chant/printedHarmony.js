@@ -271,6 +271,25 @@ export const hopkinsHarmony = {
   amen: ["D4 A3 D3", "D4 B3 G2"],
 };
 
+// “Hopkins · modern”: the ferial responses as engraved for the Embassy
+// Singers, Berlin (“Anonymous”, edition by Andrew Sims, 2020), moved down
+// from A♭ to G. Every exchange recites on one note. Its suffrage answers
+// match Hopkins pp. 46–47 exactly, so they share hopkinsSuffrages below.
+export const modernHarmony = {
+  "pre1-book": ["D4 B3 G3", "F#4 D4 D3", "F#4 D4 D3", "G4 B3 G3"],
+  "pre2-book": ["D4 B3 G3", "F#4 D4 D3", "D4 B3 G3", "D4 B3 G3"],
+  "pre3-book": [
+    "D4 B3 G3",
+    "D4 A3 D3",
+    "D4 B3 G2",
+    "D4 B3 G3",
+    "D4 A3 D3",
+    "D4 B3 G2",
+  ],
+  "pre4-book": ["D4 B3 G3", "C#4 A3 A3", "A3 F#3 D3"],
+  amen: ["E4 C4 C3", "D4 B3 G2"],
+};
+
 // The people's answers to the suffrages, Hopkins pp. 46–47, keyed by the
 // melody patterns in responses.js. The priest's versicles remain single-line.
 export const hopkinsSuffrages = {

@@ -1,6 +1,7 @@
 import {
   hopkinsHarmony,
   hopkinsSuffrages,
+  modernHarmony,
   elhbHarmony,
   harmonyPitch,
   harmonyAccidental,
@@ -23,6 +24,14 @@ const ferial = {
   "sal-book": [-67],
   "sal-pray": [-67],
   amen: [66, 67],
+};
+// Hopkins · modern keeps the first exchange on the common reciting G and
+// ends the Amen G G. The other melodies are the same as Hopkins.
+const modern = {
+  ...ferial,
+  "pre1-leader": [-67],
+  "pre1-book": [-67, 69, 69, 67],
+  amen: [67, 67],
 };
 const lord = [72, 72, 72, 72, 72, 69, 71];
 const christ = Array(7).fill(72);
@@ -61,10 +70,18 @@ export const officeLabels = {
 };
 
 const mer = "Merbecke · 1550";
-const historic = { ferial: hop, centred: "Hopkins · centred on C" };
+const historic = {
+  ferial: hop,
+  modern: "Hopkins · modern",
+  centred: "Hopkins · centred on C",
+};
 export const responseGroups = [
   ["preces", "Opening Preces", { ...historic, plain }],
-  ["sal", "Salutation and Let us pray", { merbecke: mer, ferial: hop, plain }],
+  [
+    "sal",
+    "Salutation and Let us pray",
+    { merbecke: mer, ferial: hop, modern: historic.modern, plain },
+  ],
   ["kyrie", "Kyrie", { elhb: "Lutheran · 1912 · G", merbecke: mer, plain }],
   ["suffrages", "Suffrages", { ...historic, plain }],
   ["hear", "O Lord, hear our prayer", { plain }],
@@ -182,15 +199,18 @@ export function setting(row, choices) {
   // Hopkins pp. 46–47. Repeated G belongs to the recitation. The
   // answer drops to E on the last syllable, or on “ri” in inheritance.
   const suffrage = group === "suffrages" ? ferialSuffrage(row) : null;
-  const original = suffrage?.notes || ferial[id];
+  const original =
+    suffrage?.notes || (choice === "modern" ? modern : ferial)[id];
   if (!original) return;
   // The centred version recites every exchange on the C above middle C.
   const lift = choice === "centred" ? (id.startsWith("pre1") ? 12 : 5) : 0;
   const notes = original.map((n) => n + Math.sign(n) * lift);
-  const key = choice === "ferial" ? 1 : 0;
+  const key = choice === "centred" ? 0 : 1;
   const steps = lift === 12 ? 7 : lift === 5 ? 3 : 0;
   const harmony = chords(
-    suffrage ? hopkinsSuffrages[suffrage.harmony] : hopkinsHarmony[id],
+    suffrage
+      ? hopkinsSuffrages[suffrage.harmony]
+      : (choice === "modern" ? modernHarmony : hopkinsHarmony)[id],
     steps,
     lift,
     key,
