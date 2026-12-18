@@ -29,7 +29,11 @@
         v-else
         d="M0 -19V5Q14 -1 9 -6Q6 -9 0 -3V0Q7 -7 6 -2Q6 1 1 4V-19Z"
         :transform="
-          'translate(' + (35 + i * 10) + ' ' + [0, 46, 31, 51, 36, 56, 41, 61][i] + ')'
+          'translate(' +
+          (35 + i * 10) +
+          ' ' +
+          [0, 46, 31, 51, 36, 56, 41, 61][i] +
+          ')'
         "
       />
     </g>
@@ -139,8 +143,18 @@
         stroke="currentColor"
         stroke-width="1"
       />
-      <path :d="clef" transform="translate(2 56) scale(.04 -.04)" />
-      <text x="14" y="88" font-size="11" text-anchor="middle">8</text>
+      <!-- Bass (F) clef: the curl starts on the F line, the fourth from the
+           bottom, with the two dots either side of it. -->
+      <path
+        d="M7 36C7 29 13 26 18 27.5C25 30 25.5 41 18 49C14 53.5 8.5 57.5 3 60.5"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.4"
+        stroke-linecap="round"
+      />
+      <circle cx="7.5" cy="36" r="3.2" />
+      <circle cx="28" cy="31" r="1.7" />
+      <circle cx="28" cy="41" r="1.7" />
       <g v-for="i in Math.abs(score.key)" :key="'lower-key' + i">
         <path
           v-if="score.key > 0"
@@ -149,7 +163,7 @@
             'translate(' +
             (36 + i * 9) +
             ' ' +
-            [0, 26, 41, 21, 36, 51, 31, 46][i] +
+            [0, 36, 51, 31, 46, 61, 41, 56][i] +
             ') scale(.034 -.034)'
           "
         />
@@ -157,7 +171,11 @@
           v-else
           d="M0 -19V5Q14 -1 9 -6Q6 -9 0 -3V0Q7 -7 6 -2Q6 1 0 4V-19Z"
           :transform="
-            'translate(' + (35 + i * 10) + ' ' + [0, 46, 31, 51, 36, 56, 41, 61][i] + ')'
+            'translate(' +
+            (35 + i * 10) +
+            ' ' +
+            [0, 56, 41, 61, 46, 66, 51, 71][i] +
+            ')'
           "
         />
       </g>
@@ -187,7 +205,7 @@
                 ? note.x
                 : harmonyX(note.x, note.harmony[1].step, part.step, g.recite)
             "
-            :step="part.step + 7"
+            :step="part.step + 12"
             :accidental="part.accidental"
             :recite="g.recite"
             :optional="g.optional"

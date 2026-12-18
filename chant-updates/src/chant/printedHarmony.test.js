@@ -79,7 +79,18 @@ it("displays harmony only when requested and keeps Gregorian chant monophonic", 
   expect(view.findAllComponents({ name: "HarmonyNote" })).toHaveLength(0);
   await view.setProps({ fourPart: true });
   expect(view.get("svg").attributes("aria-label")).toContain("SATB");
-  expect(view.findAll("text").some((node) => node.text() === "8")).toBe(true);
+  // Tenor and bass sit on a bass clef: its two dots straddle the F line, and
+  // a bass C3 is drawn in the second space from the top (staff step 5).
+  expect(view.findAll("text").some((node) => node.text() === "8")).toBe(false);
+  expect(view.findAll("circle").map((c) => c.attributes("cy"))).toEqual([
+    "36",
+    "31",
+    "41",
+  ]);
+  const steps = view
+    .findAllComponents({ name: "HarmonyNote" })
+    .map((note) => note.props("step"));
+  expect(steps).toContain(5);
   expect(
     written("I.1")
       .halves.flat()
