@@ -91,7 +91,7 @@ export const defaults = {
   amen: "modern",
   kyrie: "elhb",
   dismiss: "csb",
-  grace: "early",
+  grace: "historical",
   collect: "collect",
 };
 export const officeLabels = {
@@ -131,7 +131,15 @@ export const responseGroups = [
       plain,
     },
   ],
-  ["grace", "The Grace", { early: "Project setting · G", plain }],
+  [
+    "grace",
+    "Grace and closing sentences",
+    {
+      historical: "Archer & Reed 1901 · Gregory 1905",
+      early: "Project setting · G",
+      plain,
+    },
+  ],
   ["collect", "Collect tone", { collect: "Traditional · B♭", plain }],
   ["amen", "Amen", { merbecke: mer, ...historic, plain }],
 ];

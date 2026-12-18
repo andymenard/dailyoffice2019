@@ -19,6 +19,9 @@
           : formula?.name || titles[score]
       }}
       <span v-if="polyphonic"> · SATB</span>
+      <span v-if="formula?.repeatFirst">
+        · first phrase {{ formula.repeatFirst }} times</span
+      >
     </figcaption>
     <button
       class="audition"

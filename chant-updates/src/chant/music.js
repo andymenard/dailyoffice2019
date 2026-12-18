@@ -5,7 +5,7 @@ import {
   psalterLetters,
 } from "./psalterPointing";
 import { collectTone } from "./collect";
-import { setting, groupOf, effectiveResponses } from "./responses";
+import { setting, groupOf, effectiveResponses, defaults } from "./responses";
 import { cues, responseScore } from "./staffLayout";
 import { veniteTrack } from "./cantor";
 import words from "./syllables.txt?raw";
@@ -374,6 +374,115 @@ function chantLine(rows, groups, manual) {
     anchors,
     rowSpans,
   };
+}
+// Closing sentences use their published chant formulas. The modern
+// Ephesians translation has two verses; the KJV has the four verses printed
+// with Gregory. Phrase offsets retain the complete liturgical text.
+function pointClosing(row, chunks, endings, formula, id) {
+  if (chunks.length !== endings.length) return false;
+  let offset = 0;
+  const marks = [],
+    localLines = [];
+  for (const [i, text] of chunks.entries()) {
+    const part = { content: text, id: row.id, charOffset: offset };
+    mark(part, endings[i]);
+    if (!part.marks?.length) return false;
+    const first = units([part])[0];
+    if (first && first.start < part.marks[0].start)
+      part.marks.unshift({ start: first.start, end: first.end, recite: true });
+    marks.push(
+      ...part.marks.map((m) => ({
+        ...m,
+        start: m.start + offset,
+        end: m.end + offset,
+      })),
+    );
+    localLines.push(
+      chantLine([part], formula.halves[i % formula.halves.length], endings[i]),
+    );
+    offset += text.length;
+  }
+  Object.assign(row, {
+    sung: true,
+    score: id,
+    chantPart: "grace",
+    marks,
+    localLines,
+    formula,
+  });
+  return true;
+}
+function gregoryDoxology(row, options) {
+  const modern = normalize(row.content).startsWith("glorytogodwhosepower");
+  const chunks = modern
+    ? row.content.split(
+        /(?=\s+can do\b|\s+glory to him\b|\s+and in christ jesus\b)/i,
+      )
+    : row.content.split(
+        /(?=\s+to do exceeding\b|\s+according to the power\b|\s+that worketh\b|\s+unto him be glory\b|\s+in the church\b|\s+throughout all ages\b|\s+world without end\b)/i,
+      );
+  const endings = modern
+    ? [
+        ["work+ing", "in", "us"],
+        ["ask", "or", "i", "mag", "ine"],
+        ["in", "the", "church"],
+        ["for", "ev+er", "and", "ev", "er"],
+      ]
+    : [
+        ["that", "is", "a+ble"],
+        ["all", "that+we", "ask", "or", "think"],
+        ["to", "the", "pow+er"],
+        ["work", "eth", "*in", "us"],
+        ["him", "be", "glo+ry"],
+        ["church", "by", "*christ", "je+sus"],
+        ["*all", "a+ges"],
+        ["*with", "*out", "end"],
+      ];
+  return pointClosing(
+    row,
+    chunks,
+    endings,
+    pattern("gregory1905", options),
+    "gregory1905",
+  );
+}
+function reedGrace(row) {
+  const chunks = row.content.split(
+    /(?=\s+and the love of god\b|\s+and the (?:fellowship|communion) of the holy\b|\s+be with\b)/i,
+  );
+  const spirit = /holy spirit/i.test(row.content) ? "spi+rit" : "ghost";
+  const last = normalize(row.content).endsWith("evermore") ? "more" : "all";
+  const formula = responseScore(
+    "grace",
+    [-67, 66, 64, 67, 0, -67, 66, 64, 67, 0, -67, 66, 64, 67, 0, -67, 60],
+    "Grace · Archer & Reed 1901",
+    [1, 5, 9, 13],
+    1,
+  );
+  // The final C is printed as a minim; clause endings on G are semibreves.
+  formula.halves.at(-1).at(-1).long = false;
+  const pointed = pointClosing(
+    row,
+    chunks,
+    [
+      ["je", "sus", "christ"],
+      ["love", "of", "god"],
+      ["ho", "ly", spirit],
+      [last],
+    ],
+    formula,
+    "grace-leader",
+  );
+  if (pointed) {
+    // The first three printed phrases are identical. Keep the score readable
+    // on a phone and reuse that phrase for each of the three clauses.
+    row.formula = {
+      ...formula,
+      halves: [formula.halves[0], formula.halves.at(-1)],
+      repeatFirst: 3,
+    };
+  }
+  return pointed;
 }
 function responseLine(row, notes, id = row.score) {
   const rowSpans = row.rowSpans || spansForRows([row]);
@@ -1063,6 +1172,21 @@ export function prepare(modules, role, options = {}) {
         }
       }
       if (
+        /Dismissal|Conclusion/i.test(mod.name) &&
+        l.line_type === "leader" &&
+        role === "leader" &&
+        /^(glorytogodwhosepower|nowuntohimthatisable)/.test(key)
+      ) {
+        l.chantPart = "grace";
+        const tone = options.responses?.grace || defaults.grace;
+        if (tone === "historical") gregoryDoxology(l, options);
+        else if (tone === "plain") {
+          l.sung = true;
+          l.score = "unison";
+          entry(l);
+        }
+      }
+      if (
         /Dismissal|Conclusion|Collect|Prayers/i.test(mod.name) &&
         l.line_type === "leader" &&
         normalize(next?.content || "") === "amen" &&
@@ -1119,19 +1243,48 @@ export function prepare(modules, role, options = {}) {
         l.sung = true;
         mark(l, ["a", "men"]);
       }
-      if (key.startsWith("thegraceofourlordjesuschrist")) {
-        l.score = "grace";
+      if (/^thegraceof(?:our|the)lordjesuschrist/.test(key)) {
+        const historical =
+          (options.responses?.grace || defaults.grace) === "historical";
+        l.chantPart = "grace";
         l.sung = true;
-        mark(l, ["ev", "er", "more"]);
+        delete l.formula;
+        delete l.localLines;
+        if (role === "leader") {
+          if (!(historical && reedGrace(l))) {
+            l.score = "grace-leader";
+            mark(l, ["ev", "er", "more"]);
+          }
+        } else {
+          delete l.score;
+          delete l.marks;
+        }
         if (normalize(next?.content || "") === "amen") {
           next.sung = true;
           next.score = "amen";
-          if (role === "leader") l.score = "grace-leader";
-          else {
-            delete l.score;
-            delete l.marks;
-          }
           mark(next, ["a", "men"]);
+          if (historical && !options.responses?.amen) {
+            next.formula = {
+              ...responseScore(
+                "amen",
+                [67, 67],
+                "Amen · Archer & Reed 1901",
+                [0],
+                1,
+                undefined,
+                [0],
+              ),
+              response: true,
+            };
+            next.formula.halves[0][1].long = false;
+            next.localLines = [
+              {
+                text: next.content,
+                notes: [67, 67],
+                rowSpans: spansForRows([next]),
+              },
+            ];
+          }
         }
       }
     }

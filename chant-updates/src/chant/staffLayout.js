@@ -113,9 +113,7 @@ export function staffLayout({ halves, key }) {
         ...n,
         x: x + (j - (g.notes.length - 1) / 2) * 18,
         y: 76 - n.step * 5,
-        open:
-          Boolean(g.long) ||
-          (k === half.length - 1 && j === g.notes.length - 1),
+        open: g.long ?? (k === half.length - 1 && j === g.notes.length - 1),
       }));
       const a = notes[0],
         b = notes.at(-1);

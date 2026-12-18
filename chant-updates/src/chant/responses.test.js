@@ -566,3 +566,122 @@ it("lights each word with its note, not after its consonants", async () => {
   expect(word("God")).toBeCloseTo(noteAt(1), 5);
   expect(word("speed")).toBeCloseTo(noteAt(2), 5);
 });
+
+const closingWords = [
+  "Glory to God whose power, working in us, can do infinitely more than we can ask or imagine: Glory to him from generation to generation in the Church, and in Christ Jesus for ever and ever.",
+  "Now unto him that is able to do exceeding abundantly above all that we ask or think, according to the power that worketh in us; unto him be glory in the Church by Christ Jesus throughout all ages, world without end.",
+];
+const graceWords = [
+  "The grace of our Lord Jesus Christ, and the love of God, and the fellowship of the Holy Spirit, be with us all evermore.",
+  "The Grace of the Lord Jesus Christ, and the Love of God, and the Communion of the Holy Ghost, be with you all.",
+];
+const closingRows = (content, role = "leader", responses = {}, disabled = []) =>
+  prepare(
+    [
+      {
+        name: "Dismissal",
+        lines: [
+          { id: "closing", line_type: "leader", content },
+          { id: "amen", line_type: "congregation", content: "Amen." },
+        ],
+      },
+    ],
+    role,
+    { responses, disabled },
+  )[0].lines;
+it("points the 1905 Gregory closing doxology with all its printed chords", () => {
+  const expected = [
+    [67, 62, 59, 55],
+    [66, 62, 60, 57],
+    [67, 62, 59, 55],
+    [69, 66, 62, 50],
+    [69, 66, 62, 50],
+    [71, 67, 62, 55],
+    [69, 64, 60, 48],
+    [67, 62, 59, 50],
+    [66, 62, 57, 50],
+    [67, 62, 59, 55],
+  ];
+  closingWords.forEach((text, index) => {
+    const [row] = closingRows(text);
+    expect(row.formula.name).toBe("Gregory · 1905");
+    expect(row.formula.key).toBe(1);
+    expect(
+      row.formula.halves
+        .flat()
+        .map((g) => [
+          g.notes[0].midi,
+          ...g.notes[0].harmony.map((n) => n.midi),
+        ]),
+    ).toEqual(expected);
+    expect(row.localLines).toHaveLength(index ? 8 : 4);
+    expect(row.localLines.map((l) => l.text).join("")).toBe(text);
+    const maps = mapLocalLinesToLayout(
+      row.localLines,
+      staffLayout(row.formula),
+    );
+    expect(maps.every(Boolean)).toBe(true);
+    for (let i = 0; i < row.localLines.length; i++) {
+      const local = row.localLines[i];
+      const sung = underlay(local);
+      expect(sung.groups.length).toBeGreaterThan(0);
+      const actual = sung.groups
+        .flat()
+        .filter((n, j, notes) => j === 0 || n !== notes[j - 1]);
+      const printed = row.formula.halves[i % 2]
+        .map((g) => g.notes[0].midi)
+        .filter((n, j, notes) => j === 0 || n !== notes[j - 1]);
+      expect(actual).toEqual(printed);
+      expect(local.rowSpans[0].rowStart).toBe(text.indexOf(local.text));
+      expect(
+        phrase(local.text, local.notes, 12, { ...local, noteMap: maps[i] })
+          .length,
+      ).toBeGreaterThan(0);
+    }
+    expect(closingRows(text, "book")[0].score).toBeUndefined();
+    expect(closingRows(text, "leader", {}, ["grace"])[0].score).toBeUndefined();
+    expect(closingRows(text, "leader", { grace: "early" })[0].score).toBe(
+      "rise",
+    );
+  });
+});
+it("chants the 1901 Grace and Amen in G with the printed cadence and final minim", () => {
+  for (const text of graceWords) {
+    const [row, amen] = closingRows(text);
+    expect(row.formula.name).toBe("Grace · Archer & Reed 1901");
+    expect(pitches(row.formula)).toEqual([-67, 66, 64, 67, 0, -67, 60]);
+    expect(row.formula.repeatFirst).toBe(3);
+    expect(
+      row.localLines.map((line) => [...new Set(line.notes.flatMap((n) => n))]),
+    ).toEqual([
+      [-67, 66, 64, 67],
+      [-67, 66, 64, 67],
+      [-67, 66, 64, 67],
+      [-67, 60],
+    ]);
+    expect(row.localLines.map((l) => l.text).join("")).toBe(text);
+    const layout = staffLayout(row.formula);
+    const maps = mapLocalLinesToLayout(row.localLines, layout);
+    expect(maps.every(Boolean)).toBe(true);
+    expect(layout.groups.at(-1).notes[0].open).toBe(false);
+    expect(layout.groups[3].notes[0].open).toBe(true);
+    expect(underlay(row.localLines[3]).groups.at(-1)).toEqual([60]);
+    const sung = underlay(row.localLines[2]);
+    expect(sung.groups.slice(-3).flat()).toEqual(
+      text.includes("Spirit") ? [64, 67, 67] : [66, 64, 67],
+    );
+    expect(amen.formula.name).toBe("Amen · Archer & Reed 1901");
+    expect(pitches(amen.formula)).toEqual([67, 67]);
+    expect(
+      staffLayout(amen.formula).groups.map((g) => g.notes[0].open),
+    ).toEqual([true, false]);
+    expect(closingRows(text, "book")[0].score).toBeUndefined();
+    expect(closingRows(text, "leader", {}, ["grace"])[0].score).toBeUndefined();
+    expect(
+      closingRows(text, "leader", { grace: "early" })[0].localLines[0].notes,
+    ).toEqual([-67, 71, 69, 67]);
+    expect(
+      closingRows(text, "leader", { amen: "modern" })[1].formula.name,
+    ).toBe("Barnby · Canada 1938");
+  }
+});

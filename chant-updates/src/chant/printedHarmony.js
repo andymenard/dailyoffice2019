@@ -15,6 +15,19 @@ const goodson = [
   "E4 G3 C3",
 ];
 export const printedHarmony = {
+  // Gloria in Excelsis (1905), p. 604, Closing Chant 2 in G.
+  gregory1905: [
+    "D4 B3 G3",
+    "D4 C4 A3",
+    "D4 B3 G3",
+    "F#4 D4 D3",
+    "F#4 D4 D3",
+    "G4 D4 G3",
+    "E4 C4 C3",
+    "D4 B3 D3",
+    "D4 A3 D3",
+    "D4 B3 G3",
+  ],
   venite: goodson, // The Hymnal 1940, 609, p. 705 scan.
   goodson16: goodson, // The Hymnal 1916, C6 (same harmony).
   jones: [

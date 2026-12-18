@@ -95,6 +95,7 @@ export function selection(id, options = {}) {
   return sources[id]?.[options.book] || preferred[id] || choices(id)[0];
 }
 export const catalog = {
+  gregory1905: ["Gregory · 1905", 1, "G !F G A", "A !B A G F G"],
   venite: ["1940 · 609 Goodson", 0, "G !c B A", "A !d c c B c"],
   te: ["1940 · 613A Monk", -2, "B !D E F", "G !A B B A B"],
   ben: ["1940 · 640 Novello", -4, "A !c B A", "A !F d c B A"],

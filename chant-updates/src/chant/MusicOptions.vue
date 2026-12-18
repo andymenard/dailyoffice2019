@@ -165,9 +165,11 @@
             1918 Common Service Book reply. Easter extensions are editorial.
             Palmer’s 1899 plainsong remains available. The 1912 Kyrie and
             alternate dismissal reply come from the Evangelical Lutheran Hymn
-            Book. The 1912 call is editorial. Hopkins follows the ferial service
-            at Temple Church. The C version keeps a common reciting pitch.
-            Merbecke follows the 1550 Mattins. Both use adapted pointing.
+            Book. The 1912 call is editorial. The Grace follows Archer and
+            Reed’s 1901 setting, and the Ephesians doxology follows Gregory
+            (1905), with adapted pointing. Hopkins follows the ferial service at
+            Temple Church. The C version keeps a common reciting pitch. Merbecke
+            follows the 1550 Mattins. Both use adapted pointing.
           </p>
           <button
             v-if="Object.keys(p.responses).length"
