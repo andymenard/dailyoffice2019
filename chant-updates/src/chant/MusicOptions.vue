@@ -80,6 +80,9 @@
       <label v-if="p.anglican"
         >Anglican chant<select v-model="p.chant">
           <option value="auto">Automatic · a different chant each psalm</option>
+          <option value="cathedral">
+            The Cathedral Psalter (1890) · its chant for each psalm
+          </option>
           <option v-for="key in anglicanChants" :key="key" :value="key">
             {{ catalog[key][0] }}
           </option>
@@ -88,6 +91,12 @@
       <p v-if="p.anglican">
         Single chants with their printed four-part harmony. Turn on SATB to see
         and hear all four voices. The pointing of the psalms is editorial.
+      </p>
+      <p v-if="p.anglican && p.chant === 'cathedral'">
+        The single and double chants appointed in The Cathedral Psalter (New
+        York, 1890), transcribed so far for Psalms 1–29; later psalms use the
+        automatic choice. Where the book gives a chant by a composer who died
+        after 1901, another chant it prints for that psalm is used.
       </p>
       <label v-if="p.gregorian"
         >St. Bernard tone<select v-model="p.mode">

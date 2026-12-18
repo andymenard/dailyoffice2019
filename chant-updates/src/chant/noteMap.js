@@ -16,6 +16,7 @@ function layoutHalves(layout) {
         recite: Boolean(group.recite),
         open: Boolean(note.open),
         barAfter: Boolean(note.barAfter),
+        short: Boolean(note.short),
         ...(note.harmony ? { harmony: note.harmony } : {}),
       });
     }

@@ -386,8 +386,10 @@ it("sings every chant with its first recitation on C and keeps its shape", () =>
   for (const id of Object.keys(catalog)) {
     const before = pitches(written(id)).filter((n) => n),
       after = pitches(pattern(id, { commonRecitation: true })).filter((n) => n);
-    expect([RECITE, RECITE - 12], id).toContain(-after[0]);
-    if (-after[0] < RECITE) drop.push(id);
+    // A double chant's second part moves with its first.
+    if (!(id.endsWith("b") && catalog[id.slice(0, -1)]))
+      expect([RECITE, RECITE - 12], id).toContain(-after[0]);
+    if (-after[0] < RECITE && !/^cp/.test(id)) drop.push(id);
     expect(Math.max(...after.map(Math.abs)), id).toBeLessThanOrEqual(HIGHEST);
     const shift = Math.abs(after[0]) - Math.abs(before[0]);
     expect(
@@ -401,6 +403,7 @@ it("sings every chant with its first recitation on C and keeps its shape", () =>
     "bourgeois2",
     "goodson16",
     "goss660",
+    "goss660b",
     "nunc",
     "venite",
   ]);
@@ -464,6 +467,21 @@ it("prints the Canada 1938 chants as in The Book of Common Praise", () => {
   expect(selection("venite", { book: 1938 })).toBe("bcp1");
   expect(selection("nuncdimittis", { book: 1938 })).toBe("peregrinus");
   for (const id of ["bcp1", "bcp83", "bcp45"])
-    for (const note of written(id).halves.flat().flatMap((g) => g.notes))
+    for (const note of written(id)
+      .halves.flat()
+      .flatMap((g) => g.notes))
       expect(note.harmony, id).toHaveLength(3);
+});
+it("reads an accidental with the letter it stands before", () => {
+  // Turle in D minor: the closing slur is D, then C sharp.
+  const end = written("cp02235").halves[1].at(-1).notes;
+  expect(end.map((n) => n.midi)).toEqual([74, 73]);
+  expect(end.map((n) => n.sharp)).toEqual([false, true]);
+  // Tallis: two crotchets to one syllable.
+  const pair = written("cp02231").halves[1][2].notes;
+  expect(pair.every((n) => n.short)).toBe(true);
+  // Both parts of a double chant keep one key on the common reciting note.
+  expect(pattern("cp02220b", { commonRecitation: true }).key).toBe(
+    pattern("cp02220", { commonRecitation: true }).key,
+  );
 });

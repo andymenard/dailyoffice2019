@@ -180,6 +180,8 @@ import {
   psalmModes,
   anglicanChants,
   anglicanFor,
+  cathedralFor,
+  CATHEDRAL,
 } from "./repertoire";
 const songNames = new Map(
   songs.flatMap(([name, id]) => [
@@ -681,8 +683,9 @@ function setChant(rows, id, score, role, options = {}) {
 function gregorian(lines, mode, options = {}) {
   const source = options.psalter;
   const automatic = !psalmModes.includes(options.mode);
-  const chosen = () => (typeof mode === "function" ? mode(psalm) : mode);
+  const chosen = () => (typeof mode === "function" ? mode(psalm, verse) : mode);
   let psalm = 0,
+    verse = 0,
     rows = [],
     show = true,
     last = "",
@@ -748,9 +751,15 @@ function gregorian(lines, mode, options = {}) {
       if (l.line_type === "heading") {
         show = true;
         const heading = /^Psalm\s+(\d+)/i.exec(l.content);
-        if (heading) psalm = Number(heading[1]);
+        if (heading) {
+          psalm = Number(heading[1]);
+          verse = 0;
+        }
       }
     }
+    // The verse now beginning; the Gloria follows the last verse.
+    if (l.sung && typeof l.preface === "number") verse = l.preface;
+    else if (l.sung && /^glory be/i.test(l.content)) verse += 1;
     if (!l.sung) continue;
     delete l.marks;
     delete l.score;
@@ -1165,11 +1174,15 @@ export function prepare(modules, role, options = {}) {
       const fixed = anglicanChants.includes(options.chant)
         ? options.chant
         : null;
-      gregorian(lines, fixed || anglicanFor, {
-        ...options,
-        psalter: null,
-        mode: null,
-      });
+      gregorian(
+        lines,
+        fixed || (options.chant === CATHEDRAL ? cathedralFor : anglicanFor),
+        {
+          ...options,
+          psalter: null,
+          mode: null,
+        },
+      );
     } else if (ps && options.gregorian) {
       const number = Number(
         lines

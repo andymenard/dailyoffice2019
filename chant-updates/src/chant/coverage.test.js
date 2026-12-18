@@ -3,7 +3,16 @@ import { readFileSync } from "node:fs";
 import { prepare } from "./music";
 import { planWords } from "./sampled";
 import { phrase } from "./localSinger";
-import { psalmModes, choices, anglicanChants } from "./repertoire";
+import {
+  psalmModes,
+  choices,
+  anglicanChants,
+  anglicanFor,
+  cathedralFor,
+  catalog,
+  written,
+} from "./repertoire";
+import { cathedralPsalms } from "./cathedralPsalter";
 import { buildPlan } from "./player";
 const path = process.env.OFFICE_DIR;
 function check(lines) {
@@ -133,3 +142,89 @@ it.runIf(path)("sings every psalm to each Anglican chant in four parts", () => {
       }
   }
 });
+
+it.runIf(path)("sings Psalms 1–29 to the Cathedral Psalter's chants", () => {
+  // Psalm 18 changes chant at verses 7, 16, 25, 37 and 47; a double chant
+  // alternates its parts verse by verse.
+  expect(cathedralFor(18, 6)).toBe("cp02243");
+  expect(cathedralFor(18, 7)).toBe("cp02244");
+  expect(cathedralFor(18, 47)).toBe("cp12918");
+  expect(cathedralFor(1, 1)).toBe("cp02220");
+  expect(cathedralFor(1, 2)).toBe("cp02220b");
+  expect(cathedralFor(22, 23)).toBe("cp02260");
+  expect(cathedralFor(22, 24)).toBe("cp02260b");
+  expect(cathedralFor(30)).toBe(anglicanFor(30));
+  for (let n = 1; n <= 29; n++) {
+    const parts = cathedralPsalms[n];
+    expect(parts?.length, "psalm " + n).toBeGreaterThan(0);
+    for (const { chant } of parts) {
+      for (const id of [chant, chant + "b"].filter((id) => catalog[id])) {
+        const { halves } = written(id);
+        const sung = (half) => half.filter((g) => !g.optional).length;
+        expect(sung(halves[0]), id).toBe(4);
+        expect(sung(halves[1]), id).toBe(6);
+        expect(
+          halves
+            .flat()
+            .flatMap((g) => g.notes)
+            .every((n) => n.harmony?.length === 3),
+          id,
+        ).toBe(true);
+      }
+    }
+  }
+});
+// Psalm 18 as the office gives it: a heading, then each verse in two halves.
+it.runIf(process.env.PSALMS)(
+  "changes chant within Psalm 18 and alternates double chants",
+  () => {
+    const data = JSON.parse(readFileSync(process.env.PSALMS));
+    const module = (number) => {
+      const { verses } = data.find((p) => p.number === number);
+      return {
+        name: "Psalms",
+        lines: [
+          { line_type: "heading", content: "Psalm " + number },
+          ...verses.flatMap((v, i) => [
+            {
+              line_type: i % 2 ? "congregation" : "leader",
+              preface: v.number,
+              content: v.first_half.trim() + " *",
+              id: number + "-" + v.number + "a",
+            },
+            {
+              line_type: i % 2 ? "congregation" : "leader",
+              indented: "indent",
+              content: v.second_half.trim(),
+              id: number + "-" + v.number + "b",
+            },
+          ]),
+        ],
+      };
+    };
+    const sing = (number) =>
+      prepare([module(number)], "book", {
+        anglican: true,
+        chant: "cathedral",
+        fourPart: true,
+      }).flatMap((m) => m.lines);
+    const scores = (rows) => rows.filter((r) => r.formula).map((r) => r.score);
+    expect(scores(sing(18))).toEqual([
+      "cp02243",
+      "cp02244",
+      "cp02245",
+      "cp02246",
+      "cp02248",
+      "cp12918",
+    ]);
+    // Psalm 1 shows the double chant's two parts in turn.
+    const one = sing(1);
+    check(one);
+    expect(scores(one).slice(0, 2)).toEqual(["cp02220", "cp02220b"]);
+    expect(
+      one
+        .filter((r) => r.content && r.line_type !== "heading")
+        .every((r) => r.sung),
+    ).toBe(true);
+  },
+);

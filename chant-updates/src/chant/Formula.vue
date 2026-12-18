@@ -121,13 +121,20 @@
           }"
         >
           <path
-            v-if="g.sharp"
+            v-if="note.sharp ?? g.sharp"
             :d="sharp"
             transform="translate(-20 0) scale(.027 -.027)"
           />
           <path
-            v-if="g.natural"
+            v-if="note.natural ?? g.natural"
             d="M-17 -14v19l7 -3v-8l-7 3 M-10 2v11"
+            stroke="currentColor"
+            stroke-width="1.5"
+            fill="none"
+          />
+          <path
+            v-if="note.flat"
+            d="M-17 -19V5Q-3 -1 -10 -6Q-17 -9 -17 -3"
             stroke="currentColor"
             stroke-width="1.5"
             fill="none"

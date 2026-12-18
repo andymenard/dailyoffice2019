@@ -3,8 +3,16 @@ import {
   harmonyPitch,
   harmonyAccidental,
 } from "./printedHarmony";
+import {
+  cathedralChants,
+  cathedralHarmony,
+  cathedralPsalms,
+} from "./cathedralPsalter";
 // Each group is one syllable. The first pitch of a half is its recitation.
-// ! marks a departure or accent, ? an optional pitch, n a natural.
+// ! marks a departure or accent, ? an optional pitch, n a natural, # a
+// sharp, - a flat. _ marks the notes of a group as halves of one beat (two
+// crotchets sung to one syllable in place of a minim). Letters run from
+// C (middle C) to a (A an octave and a sixth above).
 export const songs = [
   ["Venite", "venite"],
   ["Jubilate", "jubilate"],
@@ -218,6 +226,20 @@ export const anglicanChants = [
   "goss",
 ];
 // Automatic: each psalm in turn takes the next chant in the list.
+// The 1890 Cathedral Psalter's chants join the catalog.
+Object.assign(catalog, cathedralChants);
+Object.assign(printedHarmony, cathedralHarmony);
+export const CATHEDRAL = "cathedral";
+// The chant the Cathedral Psalter appoints for a verse. A double chant's
+// second part takes the even verses counted from where the chant begins.
+// Psalms not yet transcribed fall back to the automatic choice.
+export function cathedralFor(psalm, verse = 1) {
+  const parts = cathedralPsalms[psalm];
+  if (!parts) return anglicanFor(psalm);
+  const part = parts.findLast((p) => p.from <= Math.max(1, verse)) || parts[0];
+  const second = (Math.max(1, verse) - part.from) % 2 === 1;
+  return second && catalog[part.chant + "b"] ? part.chant + "b" : part.chant;
+}
 export function anglicanFor(number) {
   return anglicanChants[(Math.max(1, number) - 1) % anglicanChants.length];
 }
@@ -276,14 +298,25 @@ export function written(id) {
       optional: t.includes("?"),
       natural: t.includes("n"),
       sharp: t.includes("#"),
-      notes: [...t.replace(/[!?n#]/g, "")].map((letter) => {
-        const step = "CDEFGABcd".indexOf(letter);
-        const midi = t.includes("#")
-          ? spelled(step, 0) + 1
-          : t.includes("n")
-            ? spelled(step, 0)
-            : spelled(step, key);
-        const note = { step, midi };
+      // An accidental belongs to the letter it stands before.
+      notes: [...t.matchAll(/([n#-]?)([A-Ga-g])/g)].map(([, mark, letter]) => {
+        const step = "CDEFGABcdefga".indexOf(letter);
+        const midi =
+          mark === "#"
+            ? spelled(step, 0) + 1
+            : mark === "-"
+              ? spelled(step, 0) - 1
+              : mark === "n"
+                ? spelled(step, 0)
+                : spelled(step, key);
+        const note = {
+          step,
+          midi,
+          sharp: mark === "#",
+          natural: mark === "n",
+          flat: mark === "-",
+          ...(t.includes("_") ? { short: true } : {}),
+        };
         const lower = harmony?.[chord++];
         if (lower)
           note.harmony = lower
@@ -316,11 +349,20 @@ export const HIGHEST = 77;
 export function pattern(id, options = {}) {
   const score = written(id);
   if (!options.commonRecitation) return score;
-  const first = score.halves[0][0].notes[0];
+  // Both parts of a double chant move together, by its first part.
+  const partner = id.endsWith("b") && catalog[id.slice(0, -1)];
+  const both = partner
+    ? [written(id.slice(0, -1)), score]
+    : catalog[id + "b"]
+      ? [score, written(id + "b")]
+      : [score];
+  const first = both[0].halves[0][0].notes[0];
   let shift = RECITE - first.midi,
     lift = 7 - first.step;
   const top = Math.max(
-    ...score.halves.flat().flatMap((g) => g.notes.map((n) => n.midi)),
+    ...both.flatMap((s) =>
+      s.halves.flat().flatMap((g) => g.notes.map((n) => n.midi)),
+    ),
   );
   if (top + shift > HIGHEST) {
     shift -= 12;
@@ -330,8 +372,8 @@ export function pattern(id, options = {}) {
   if (key > 1) key -= 12;
   // A printed natural can become a flat the staff cannot draw. Prefer a
   // neighbouring signature that spells every note, such as F for B flat.
-  const moved = score.halves
-    .flat()
+  const moved = both
+    .flatMap((s) => s.halves.flat())
     .flatMap((g) => g.notes)
     .map((n) => ({ step: n.step + lift, midi: n.midi + shift }));
   const fits = (k) => moved.every((n) => n.midi === spelled(n.step, k));
@@ -341,6 +383,7 @@ export function pattern(id, options = {}) {
       const notes = group.notes.map((n) => ({
         step: n.step + lift,
         midi: n.midi + shift,
+        ...(n.short ? { short: true } : {}),
         ...(n.harmony
           ? {
               harmony: n.harmony.map((voice) => {
@@ -370,6 +413,12 @@ export function pattern(id, options = {}) {
           : {}),
       }));
       const off = notes.map((n) => n.midi - spelled(n.step, key));
+      notes.forEach((n, i) => {
+        const natural = spelled(n.step, 0);
+        n.sharp = Boolean(off[i]) && n.midi === natural + 1;
+        n.natural = Boolean(off[i]) && n.midi === natural;
+        n.flat = Boolean(off[i]) && n.midi === natural - 1;
+      });
       return {
         ...group,
         natural: notes.some((n, i) => off[i] && n.midi === spelled(n.step, 0)),

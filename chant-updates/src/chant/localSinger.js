@@ -195,7 +195,16 @@ export function phrase(text, notes, offset = 0, pointing = {}) {
       const open =
         mapped?.open ??
         (source.entry === notes.length - 1 && j === group.length - 1);
-      return { midi: midi - 12 + offset, source, key, recite, optional, open };
+      const short = mapped?.short ?? false;
+      return {
+        midi: midi - 12 + offset,
+        source,
+        key,
+        recite,
+        optional,
+        open,
+        short,
+      };
     }),
   );
   const shares = new Map(),
@@ -255,7 +264,10 @@ export function phrase(text, notes, offset = 0, pointing = {}) {
                 (emphasis.has(k) ? 1 : chunk.vowel === "ə" ? 0.625 : 0.875),
               note.recite ? (chantPulse * CADENCE) / recited.get(note.key) : 0,
             )
-          : (chantPulse * (note.open ? HELD : CADENCE)) / shares.get(note.key);
+          : ((chantPulse * (note.open ? HELD : CADENCE)) /
+              shares.get(note.key)) *
+            // Two crotchets in the time of one minim.
+            (note.short ? 0.5 : 1);
       const total = Math.round(duration * sampleRate);
       const before = j === 0 ? chunk.prefix : [];
       const after = j === group.length - 1 ? chunk.suffix : [];

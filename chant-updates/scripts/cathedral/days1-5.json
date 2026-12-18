@@ -1,0 +1,372 @@
+[
+{
+"psalm": 1,
+"range": "all",
+"pn": "1- 1",
+"type": "D",
+"key": "F",
+"composer": "Wesley, Samuel",
+"midi": "../midi/midi02/02220.mid",
+"sub": null
+},
+{
+"psalm": 2,
+"range": "all",
+"pn": "1- 2",
+"type": "D",
+"key": "F",
+"composer": "Turle, James",
+"midi": "../midi/midi02/02221.mid",
+"sub": null
+},
+{
+"psalm": 3,
+"range": "all",
+"pn": "2- 1",
+"type": "D",
+"key": "C",
+"composer": "Hopkins, Edward John",
+"midi": "../midi/midi02/02222.mid",
+"sub": null
+},
+{
+"psalm": 4,
+"range": "all",
+"pn": "2- 2",
+"type": "S",
+"key": "a",
+"composer": "Monk, Edwin George",
+"midi": "../midi/midi02/02223.mid",
+"sub": null
+},
+{
+"psalm": 5,
+"range": "all",
+"pn": "2- 3",
+"type": "D",
+"key": "F",
+"composer": "Elvey, George Job",
+"midi": "../midi/midi02/02224.mid",
+"sub": null
+},
+{
+"psalm": 6,
+"range": "all",
+"pn": "3- 1",
+"type": "S",
+"key": "a",
+"composer": "Purcell, Henry",
+"midi": "../midi/midi02/02225.mid",
+"sub": null
+},
+{
+"psalm": 7,
+"range": "all",
+"pn": "3- 2",
+"type": "D",
+"key": "a",
+"composer": "Cooke, Benjamin",
+"midi": "../midi/midi02/02226.mid",
+"sub": null
+},
+{
+"psalm": 8,
+"range": "all",
+"pn": "4- 2",
+"type": "S",
+"key": "A",
+"composer": "Tucker, William",
+"midi": "../midi/midi02/02227.mid",
+"sub": null
+},
+{
+"psalm": 9,
+"range": "all",
+"pn": "5- 2",
+"type": "D",
+"key": "F",
+"composer": "Goss, John",
+"midi": "../midi/midi02/02229.mid",
+"sub": "Oakeley, Herbert Stanley"
+},
+{
+"psalm": 10,
+"range": "all",
+"pn": "6- 2",
+"type": "S",
+"key": "g",
+"composer": "Tallis, Thomas",
+"midi": "../midi/midi02/02231.mid",
+"sub": "Hervey, Frederick Alfred John"
+},
+{
+"psalm": 10,
+"range": "13-end",
+"pn": "6- 2",
+"type": "S",
+"key": "g",
+"composer": "Tallis, Thomas",
+"midi": "../midi/midi02/02231.mid",
+"sub": "Oakeley, Herbert Stanley"
+},
+{
+"psalm": 11,
+"range": "all",
+"pn": "6- 4",
+"type": "S",
+"key": "G",
+"composer": "Stainer, John",
+"midi": "../midi/midi02/02233.mid",
+"sub": null
+},
+{
+"psalm": 12,
+"range": "all",
+"pn": "7- 1",
+"type": "D",
+"key": "d",
+"composer": "Turle, James",
+"midi": "../midi/midi02/02235.mid",
+"sub": null
+},
+{
+"psalm": 13,
+"range": "all",
+"pn": "7- 1",
+"type": "D",
+"key": "d",
+"composer": "Turle, James",
+"midi": "../midi/midi02/02235.mid",
+"sub": null
+},
+{
+"psalm": 14,
+"range": "all",
+"pn": "8- 1",
+"type": "D",
+"key": "g",
+"composer": "Flintoft, Luke",
+"midi": "../midi/midi02/02237.mid",
+"sub": null
+},
+{
+"psalm": 15,
+"range": "all",
+"pn": "8- 3",
+"type": "S",
+"key": "D",
+"composer": "Kelway, Thomas",
+"midi": "../midi/midi02/02239.mid",
+"sub": null
+},
+{
+"psalm": 16,
+"range": "all",
+"pn": "8- 3",
+"type": "S",
+"key": "D",
+"composer": "Kelway, Thomas",
+"midi": "../midi/midi02/02239.mid",
+"sub": null
+},
+{
+"psalm": 17,
+"range": "all",
+"pn": "9- 1",
+"type": "S",
+"key": "G",
+"composer": "Tomlinson,",
+"midi": "../midi/midi02/02241.mid",
+"sub": null
+},
+{
+"psalm": 18,
+"range": "1-6",
+"pn": "10- 1",
+"type": "S",
+"key": "E\u266d",
+"composer": "Hopkins, Edward John",
+"midi": "../midi/midi02/02243.mid",
+"sub": null
+},
+{
+"psalm": 18,
+"range": "7-15",
+"pn": "10- 2",
+"type": "S",
+"key": "c",
+"composer": "Rimbault, Edward Francis",
+"midi": "../midi/midi02/02244.mid",
+"sub": null
+},
+{
+"psalm": 18,
+"range": "16-24",
+"pn": "10- 3",
+"type": "S",
+"key": "A\u266d",
+"composer": "Monk, Edwin George",
+"midi": "../midi/midi02/02245.mid",
+"sub": null
+},
+{
+"psalm": 18,
+"range": "25-36",
+"pn": "10- 4",
+"type": "S",
+"key": "E\u266d",
+"composer": "Battishill, Jonathan",
+"midi": "../midi/midi02/02246.mid",
+"sub": null
+},
+{
+"psalm": 18,
+"range": "37-46",
+"pn": "10- 7",
+"type": "S",
+"key": "B\u266d",
+"composer": "Crotch, William",
+"midi": "../midi/midi02/02248.mid",
+"sub": "Luard-Selby, Bertram"
+},
+{
+"psalm": 18,
+"range": "47-end",
+"pn": "10- 6",
+"type": "S",
+"key": "E\u266d",
+"composer": "Hopkins, Edward John",
+"midi": "../midi/midi12/12918.mid",
+"sub": null
+},
+{
+"psalm": 19,
+"range": "all",
+"pn": "12- 1",
+"type": "S",
+"key": "D",
+"composer": "Monk, Edwin George",
+"midi": "../midi/midi02/02250.mid",
+"sub": null
+},
+{
+"psalm": 20,
+"range": "all",
+"pn": "12- 2",
+"type": "S",
+"key": "A",
+"composer": "Aldrich, Henry",
+"midi": "../midi/midi02/02251.mid",
+"sub": null
+},
+{
+"psalm": 21,
+"range": "all",
+"pn": "13- 1",
+"type": "D",
+"key": "D",
+"composer": "Woodward, Richard",
+"midi": "../midi/midi02/02252.mid",
+"sub": null
+},
+{
+"psalm": 22,
+"range": "1-22",
+"pn": "14- 1",
+"type": "D",
+"key": "a",
+"composer": "Battishill, Jonathan",
+"midi": "../midi/midi02/02259.mid",
+"sub": null
+},
+{
+"psalm": 22,
+"range": "23-end",
+"pn": "14- 2",
+"type": "D",
+"key": "E",
+"composer": "Jones, John",
+"midi": "../midi/midi02/02260.mid",
+"sub": null
+},
+{
+"psalm": 23,
+"range": "all",
+"pn": "15- 1",
+"type": "D",
+"key": "C",
+"composer": "Hopkins, Edward John",
+"midi": "../midi/midi02/02263.mid",
+"sub": null
+},
+{
+"psalm": 24,
+"range": "all",
+"pn": "16- 1",
+"type": "D",
+"key": "E",
+"composer": "Barnby, Joseph",
+"midi": "../midi/midi02/02265.mid",
+"sub": null
+},
+{
+"psalm": 25,
+"range": "all",
+"pn": "16- 2",
+"type": "D",
+"key": "A",
+"composer": "Goss, John",
+"midi": "../midi/midi02/02266.mid",
+"sub": null
+},
+{
+"psalm": 26,
+"range": "all",
+"pn": "178- 2",
+"type": "D",
+"key": "E\u266d",
+"composer": "Robinson, John",
+"midi": "../midi/midi02/02818.mid",
+"sub": "Foster, John"
+},
+{
+"psalm": 27,
+"range": "all",
+"pn": "17- 2",
+"type": "S",
+"key": "c",
+"composer": "MacFarren, George Alexander",
+"midi": "../midi/midi02/02268.mid",
+"sub": null
+},
+{
+"psalm": 28,
+"range": "1-6",
+"pn": "18- 1",
+"type": "D",
+"key": "g",
+"composer": "Hopkins, Edward John",
+"midi": "../midi/midi02/02269.mid",
+"sub": null
+},
+{
+"psalm": 28,
+"range": "7-end",
+"pn": "18- 2",
+"type": "D",
+"key": "G",
+"composer": "Hopkins, Edward John",
+"midi": "../midi/midi02/02270.mid",
+"sub": null
+},
+{
+"psalm": 29,
+"range": "all",
+"pn": "18- 3",
+"type": "S",
+"key": "C",
+"composer": "MacFarren, George Alexander",
+"midi": "../midi/midi02/02271.mid",
+"sub": null
+}
+]

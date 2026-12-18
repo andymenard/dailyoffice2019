@@ -15,7 +15,13 @@ export function choose(value) {
   setChantMode(value !== "off");
 }
 import { reactive, watch } from "vue";
-import { books, choices, psalmModes, anglicanChants } from "./repertoire";
+import {
+  books,
+  choices,
+  psalmModes,
+  anglicanChants,
+  CATHEDRAL,
+} from "./repertoire";
 export const musicPrefs = reactive({
   book: "mixed",
   overrides: {},
@@ -42,7 +48,8 @@ try {
   musicPrefs.gregorian = pref.gregorian === true;
   if (psalmModes.includes(pref.mode)) musicPrefs.mode = pref.mode;
   musicPrefs.anglican = pref.anglican === true && !musicPrefs.gregorian;
-  if (anglicanChants.includes(pref.chant)) musicPrefs.chant = pref.chant;
+  if (anglicanChants.includes(pref.chant) || pref.chant === CATHEDRAL)
+    musicPrefs.chant = pref.chant;
   if (pref.singalong === false) musicPrefs.singalong = false;
   // The older preference object saved its common-C default automatically.
   // Start in the printed key once, then remember subsequent explicit choices.
