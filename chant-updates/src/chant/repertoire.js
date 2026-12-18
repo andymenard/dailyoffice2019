@@ -316,14 +316,6 @@ export function pattern(id, options = {}) {
                 return {
                   ...moved,
                   accidental: harmonyAccidental(moved, key, spelled),
-                  ...(voice.then
-                    ? {
-                        then: voice.then.map((p) => ({
-                          step: p.step + lift,
-                          midi: p.midi + shift,
-                        })),
-                      }
-                    : {}),
                 };
               }),
             }

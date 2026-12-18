@@ -169,15 +169,7 @@ function chords(list, steps = 0, lift = 0, key = 0) {
       .map(harmonyPitch)
       .map((pitch) => {
         const moved = { step: pitch.step + steps, midi: pitch.midi + lift };
-        const then = pitch.then?.map((p) => ({
-          step: p.step + steps,
-          midi: p.midi + lift,
-        }));
-        return {
-          ...moved,
-          accidental: harmonyAccidental(moved, key, spelled),
-          ...(then ? { then } : {}),
-        };
+        return { ...moved, accidental: harmonyAccidental(moved, key, spelled) };
       }),
   );
 }
