@@ -51,6 +51,8 @@ To check coverage, save https://api.dailyoffice2019.com/api/v1/canticles as cant
 
 ### Choosing what to sing
 
+**Print accompaniment** (on the Music panel) prints every staff of the office on the page, large, with each note's letter name written inside it (♯ and ♭ included): melody and alto on the treble staff, tenor and bass on the bass staff when the setting has printed harmony. Reciting notes are long boxes; optional notes are dashed and marked “if needed”; passing notes in the inner voices are small and joined by a dotted line. A chant too long for one line is printed one half per line. Each staff is followed by the words it carries. The sheet is separate from the app's own print and booklet layouts.
+
 In four-part chant the accent ticks are drawn under both staves. A setting’s name is shown once under each heading; following staves in the same setting are not captioned again.
 
 **Chant → Music** shows the everyday choices first: playback, four-part harmony, word highlighting and the psalm style. Everything else (what to chant, canticle book, common reciting note, Anglican and St. Bernard chant choices, preces and responses, and individual canticles) is under **Advanced settings**, which also has **Restore default settings**.

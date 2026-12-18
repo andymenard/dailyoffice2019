@@ -39,6 +39,10 @@
           Anglican</label
         >
       </div>
+      <button type="button" class="print-sheet" @click="printSheet">
+        Print accompaniment · large notes with letter names
+      </button>
+      <p v-if="printStatus" role="status">{{ printStatus }}</p>
       <p class="defaults-note">
         Canticles and responses follow the Book of Common Praise (Canada, 1938)
         wherever it has a setting.
@@ -233,6 +237,7 @@ import {
   effectiveResponses,
 } from "./responses";
 import { instrument, changeInstrument } from "./player";
+import { printAccompaniment } from "./accompaniment";
 defineProps({ embedded: { type: Boolean, default: false } });
 import { computed, ref } from "vue";
 import { musicPrefs as p, setPsalter } from "./settings";
@@ -245,6 +250,13 @@ import {
   choices,
   anglicanChants,
 } from "./repertoire";
+const printStatus = ref("");
+// Prints every staff of the office on screen, large, with each note's name.
+async function printSheet() {
+  printStatus.value = (await printAccompaniment())
+    ? ""
+    : "Open an office with chant on to print its accompaniment.";
+}
 // Back to the 1938 defaults; what to chant and playback stay as chosen.
 function resetAll() {
   Object.assign(p, {

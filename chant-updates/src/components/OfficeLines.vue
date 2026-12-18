@@ -1,4 +1,5 @@
 <template>
+  <AccompanimentSheet v-if="ownsSheet" :modules="prepared" />
   <div :data-section="module.name" v-for="module in grouped" :key="module.name">
     <template v-for="(group, gi) in module.groups" :key="gi">
       <div
@@ -56,12 +57,21 @@
 */
 import OfficeLine from "@/components/OfficeLine.vue";
 import Staff from "@/chant/Staff.vue";
-import { computed } from "vue";
+import AccompanimentSheet from "@/chant/AccompanimentSheet.vue";
+import { sheetOwner } from "@/chant/accompaniment";
+import { computed, onBeforeUnmount } from "vue";
 import { prepare } from "@/chant/music";
 import { role, musicPrefs } from "@/chant/settings";
 import { displayState } from "@/helpers/displayPreferences";
 const props = defineProps({
   modules: { type: Array, default: () => [] },
+});
+// The first office view on the page draws the printable accompaniment.
+const token = Symbol("office view");
+if (!sheetOwner.value) sheetOwner.value = token;
+const ownsSheet = computed(() => sheetOwner.value === token);
+onBeforeUnmount(() => {
+  if (sheetOwner.value === token) sheetOwner.value = null;
 });
 // A passage staff introduces the chant for the lines that follow, through
 // the next heading or staff. Grouping lets it stay pinned while a long
