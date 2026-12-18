@@ -30,6 +30,15 @@
         Bolds each word as its syllable is sung or played. Works with both the
         on-device voice and the organ.
       </p>
+      <label class="singalong-option">
+        <span>Common reciting note</span>
+        <input type="checkbox" v-model="p.commonRecitation" />
+      </label>
+      <p>
+        Moves every canticle and psalm tone so it starts reciting on C. A chant
+        that would climb too high recites on the C an octave lower. Turn off to
+        show each chant in its printed key.
+      </p>
       <label
         >Canticle book<select
           aria-label="Canticle book"

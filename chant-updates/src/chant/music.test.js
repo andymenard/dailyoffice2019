@@ -164,7 +164,11 @@ import { sides } from "./booklet";
 import { changePitch, transpose } from "./player";
 it("keeps the Goodson reattack and accounts for every cadential note", () => {
   // Hymnal 1940 no. 609 in its printed C major: G | C B | A ‖ A | D C | C B | C.
-  expect(tunes.venite).toEqual([-67, 72, 71, 69, 0, -69, 74, 72, 72, 71, 72]);
+  expect(pitches(written("venite"))).toEqual([
+    -67, 72, 71, 69, 0, -69, 74, 72, 72, 71, 72,
+  ]);
+  // Sung by default in F on middle C, the octave below the common recitation.
+  expect(tunes.venite).toEqual([-60, 65, 64, 62, 0, -62, 67, 65, 65, 64, 65]);
   for (const key of ["venite", "te", "ben", "mag", "nunc", "phos"]) {
     const notes = tunes[key],
       split = notes.indexOf(0);
@@ -259,9 +263,12 @@ import {
   books,
   selection,
   pattern,
+  written,
   pitches,
   bernard,
   catalog,
+  RECITE,
+  HIGHEST,
 } from "./repertoire";
 it("keeps the original pitches in the new notation", () => {
   for (const key of ["mag", "nunc", "phos", "te", "venite", "ben", "champneys"])
@@ -330,7 +337,7 @@ it("uses distinct sources for the evening canticles in the 1940 collection", () 
       (id) => selection(id, { book: "1940" }),
     ),
   ).toEqual(["monk651", "corfe", "goss660", "aldrich"]);
-  expect(pitches(pattern("goss660"))).toEqual([
+  expect(pitches(written("goss660"))).toEqual([
     -67, 71, 67, 64, 0, -66, 67, 69, 71, 73, 74,
   ]);
 });
@@ -342,8 +349,8 @@ it("uses the printed keys and upper lines for the 1940 alternatives", () => {
     ["aldrich", 1, [-71, 69, 71, 72, 0, -71, 69, 67, 67, 66, 67]],
     ["goss", 1, [-67, 71, 69, 72, 0, -71, 69, 67, 67, 66, 67]],
   ]) {
-    expect(pattern(id).key).toBe(key);
-    expect(pitches(pattern(id))).toEqual(notes);
+    expect(written(id).key).toBe(key);
+    expect(pitches(written(id))).toEqual(notes);
   }
 });
 
@@ -362,7 +369,7 @@ it("keeps the canticle prints at their own pitch independently of psalm models",
     ["VII.7", -1, 67, 67, 67],
   ]) {
     for (const id of ids.split(" ")) {
-      const score = pattern(id);
+      const score = written(id);
       expect(score.key, id).toBe(key);
       const notes = pitches(score);
       expect(
@@ -372,4 +379,36 @@ it("keeps the canticle prints at their own pitch independently of psalm models",
       expect(notes.at(-1), id).toBe(end);
     }
   }
+});
+
+it("sings every chant with its first recitation on C and keeps its shape", () => {
+  const drop = [];
+  for (const id of Object.keys(catalog)) {
+    const before = pitches(written(id)).filter((n) => n),
+      after = pitches(pattern(id)).filter((n) => n);
+    expect([RECITE, RECITE - 12], id).toContain(-after[0]);
+    if (-after[0] < RECITE) drop.push(id);
+    expect(Math.max(...after.map(Math.abs)), id).toBeLessThanOrEqual(HIGHEST);
+    const shift = Math.abs(after[0]) - Math.abs(before[0]);
+    expect(
+      after.map((n) => Math.abs(n) - shift),
+      id,
+    ).toEqual(before.map(Math.abs));
+  }
+  expect(drop.sort()).toEqual(["goodson16", "goss660", "nunc", "venite"]);
+  expect(pattern("V.3").key).toBe(-1);
+});
+it("shows each chant in its printed key when the common reciting note is off", () => {
+  for (const id of Object.keys(catalog))
+    expect(pattern(id, { commonRecitation: false }), id).toEqual(written(id));
+  const lines = ["My soul doth magnify the Lord, *", "and my spirit."].map(
+    (content) => ({ content, line_type: "congregation" }),
+  );
+  const formula = (commonRecitation) =>
+    prepare([{ name: "Magnificat", lines }], "book", {
+      overrides: { magnificat: "mag" },
+      commonRecitation,
+    })[0].lines[0].formula;
+  expect(formula(false).key).toBe(written("mag").key);
+  expect(pitches(formula(true))[0]).toBe(-RECITE);
 });

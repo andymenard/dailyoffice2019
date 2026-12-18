@@ -57,6 +57,7 @@ it.each(["venite", "goodson16"])(
     ].map((content) => ({ content, line_type: "congregation" }));
     const rows = prepare([{ name: "Venite", lines }], "book", {
       overrides: { venite: score },
+      commonRecitation: false,
     })[0].lines;
     const [call, response, thanks, , great] = rows.flatMap(
       (r) => r.localLines || [],

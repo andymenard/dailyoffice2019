@@ -24,6 +24,7 @@ export const musicPrefs = reactive({
   gregorian: false,
   mode: "auto",
   singalong: true,
+  commonRecitation: true,
 });
 try {
   const pref = JSON.parse(localStorage.getItem("office-music-v1") || "{}");
@@ -36,6 +37,7 @@ try {
   musicPrefs.gregorian = pref.gregorian === true;
   if (psalmModes.includes(pref.mode)) musicPrefs.mode = pref.mode;
   if (pref.singalong === false) musicPrefs.singalong = false;
+  if (pref.commonRecitation === false) musicPrefs.commonRecitation = false;
   for (const [id, v] of Object.entries(pref.overrides || {}))
     if (choices(id).includes(v)) musicPrefs.overrides[id] = v;
 } catch {}

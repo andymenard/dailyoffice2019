@@ -83,9 +83,13 @@ Open **Music → Preces and responses** to choose settings independently of the 
 
 These are melody reductions with fresh 2019 pointing. Octave placement is for a single voice. The monotone option is an editorial recitation on C. The short Midday and Compline versicle remains an independent adaptation.
 
+### Common reciting note
+
+**Music → Common reciting note** is on by default. Every canticle and psalm tone moves by whole scale steps so its first recitation falls on C, keeping its shape, and is shown in the key that puts that recitation on C. A chant that would then climb above the F at the top of the staff (the Goodson Venite in both collections, the anonymous Nunc dimittis and the first Goss 660 strain) recites on middle C instead. Where a printed natural would become a flat, the neighbouring signature is used, so tone V.3 appears with one flat. Turn the setting off to show and sing each chant at the printed pitches below. The preces, responses and collects follow their own settings.
+
 ### Canticle reciting pitches
 
-The simplified canticles follow the pitch of the verse recitation in each book. In the following cases a St. Bernard psalm in the same mode begins its recitation elsewhere. The psalter has its own settings. The first note of an intonation or antiphon can also differ from the recitation.
+With the common reciting note off, the simplified canticles follow the pitch of the verse recitation in each book. In the following cases a St. Bernard psalm in the same mode begins its recitation elsewhere. The psalter has its own settings. The first note of an intonation or antiphon can also differ from the recitation.
 
 | Print | Verse recitation | Signature |
 | --- | --- | --- |

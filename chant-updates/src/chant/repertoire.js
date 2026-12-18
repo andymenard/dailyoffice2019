@@ -200,8 +200,19 @@ export function bernard(number) {
     ]
   ];
 }
-// Each chant formula is shown and sounded in the key it is written in.
-export function pattern(id) {
+// Each chant formula as printed, in the key it is written in.
+const SCALE = [0, 2, 4, 5, 7, 9, 11];
+// The pitch a note's letter takes under a key signature.
+function spelled(step, key) {
+  const degree = ((step % 7) + 7) % 7,
+    letter = "CDEFGAB"[degree];
+  const delta =
+    key > 0
+      ? Number("FCGDAEB".slice(0, key).includes(letter))
+      : -Number("BEADGCF".slice(0, -key).includes(letter));
+  return 60 + 12 * Math.floor(step / 7) + SCALE[degree] + delta;
+}
+export function written(id) {
   const [name, key, a, b] = catalog[id];
   const half = (s) =>
     s.split(" ").map((t, i) => ({
@@ -211,22 +222,65 @@ export function pattern(id) {
       natural: t.includes("n"),
       sharp: t.includes("#"),
       notes: [...t.replace(/[!?n#]/g, "")].map((letter) => {
-        const step = "CDEFGABcd".indexOf(letter),
-          pitch = letter.toUpperCase();
-        const delta = t.includes("#")
-          ? 1
+        const step = "CDEFGABcd".indexOf(letter);
+        const midi = t.includes("#")
+          ? spelled(step, 0) + 1
           : t.includes("n")
-            ? 0
-            : key > 0
-              ? Number("FCG".slice(0, key).includes(pitch))
-              : -Number("BEAD".slice(0, -key).includes(pitch));
-        return {
-          step,
-          midi: [60, 62, 64, 65, 67, 69, 71, 72, 74][step] + delta,
-        };
+            ? spelled(step, 0)
+            : spelled(step, key);
+        return { step, midi };
       }),
     }));
   return { name, key, halves: [half(a), half(b)] };
+}
+// With the common reciting note on (the default), every chant is sung with
+// its first recitation on C. Each moves by whole scale steps, so it keeps its
+// shape and is spelled in the key that puts that recitation on C. A chant that
+// would then climb above F at the top of the staff recites on the C an octave
+// lower. Turned off, each chant keeps its printed key.
+export const RECITE = 72;
+export const HIGHEST = 77;
+export function pattern(id, options = {}) {
+  const score = written(id);
+  if (options.commonRecitation === false) return score;
+  const first = score.halves[0][0].notes[0];
+  let shift = RECITE - first.midi,
+    lift = 7 - first.step;
+  const top = Math.max(
+    ...score.halves.flat().flatMap((g) => g.notes.map((n) => n.midi)),
+  );
+  if (top + shift > HIGHEST) {
+    shift -= 12;
+    lift -= 7;
+  }
+  let key = (((score.key + 7 * shift) % 12) + 12) % 12;
+  if (key > 1) key -= 12;
+  // A printed natural can become a flat the staff cannot draw. Prefer a
+  // neighbouring signature that spells every note, such as F for B flat.
+  const moved = score.halves
+    .flat()
+    .flatMap((g) => g.notes)
+    .map((n) => ({ step: n.step + lift, midi: n.midi + shift }));
+  const fits = (k) => moved.every((n) => n.midi === spelled(n.step, k));
+  if (!fits(key)) key = [key - 1, key + 1].find(fits) ?? key;
+  const halves = score.halves.map((half) =>
+    half.map((group) => {
+      const notes = group.notes.map((n) => ({
+        step: n.step + lift,
+        midi: n.midi + shift,
+      }));
+      const off = notes.map((n) => n.midi - spelled(n.step, key));
+      return {
+        ...group,
+        natural: notes.some((n, i) => off[i] && n.midi === spelled(n.step, 0)),
+        sharp: notes.some(
+          (n, i) => off[i] && n.midi === spelled(n.step, 0) + 1,
+        ),
+        notes,
+      };
+    }),
+  );
+  return { name: score.name, key, halves };
 }
 export function pitches(score) {
   return score.halves.flatMap((h, i) => [
