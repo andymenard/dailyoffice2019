@@ -1,6 +1,39 @@
 <template>
   <Teleport to="body">
-    <section v-if="printingSheet" class="accompaniment-sheet">
+    <section
+      v-if="printingSheet || viewingSheet"
+      class="accompaniment-sheet"
+      :class="{ 'is-viewing': viewingSheet }"
+      :style="{ '--sheet-scale': printingSheet ? 1 : sheetScale }"
+      role="dialog"
+      aria-modal="true"
+      :aria-label="title"
+      tabindex="-1"
+      ref="sheet"
+      @keydown.esc="closeAccompaniment"
+    >
+      <nav v-if="viewingSheet" class="sheet-toolbar" aria-label="Accompaniment">
+        <button type="button" @click="closeAccompaniment">Done</button>
+        <span class="sheet-size">
+          <button
+            type="button"
+            aria-label="Smaller notes"
+            :disabled="sheetScale <= 0.75"
+            @click="setSheetScale(sheetScale - 0.25)"
+          >
+            A−
+          </button>
+          <button
+            type="button"
+            aria-label="Larger notes"
+            :disabled="sheetScale >= 2"
+            @click="setSheetScale(sheetScale + 0.25)"
+          >
+            A+
+          </button>
+        </span>
+        <button type="button" @click="printAccompaniment">Print</button>
+      </nav>
       <header>
         <h1>{{ title }}</h1>
         <p>
@@ -32,12 +65,26 @@
   </Teleport>
 </template>
 <script setup>
-import { computed } from "vue";
+import { computed, ref, watch, nextTick } from "vue";
 import BigStaff from "./BigStaff.vue";
-import { printingSheet } from "./accompaniment";
+import {
+  printingSheet,
+  viewingSheet,
+  sheetScale,
+  setSheetScale,
+  printAccompaniment,
+  closeAccompaniment,
+} from "./accompaniment";
 import { responseScore } from "./staffLayout";
 import { tunes } from "./player";
 const props = defineProps({ modules: Array });
+const sheet = ref(null);
+// Take focus when opened, so Escape and the keyboard work at once.
+watch(viewingSheet, async (open) => {
+  if (!open) return;
+  await nextTick();
+  sheet.value?.focus();
+});
 const title = computed(
   () =>
     "Accompaniment · " +
@@ -86,6 +133,83 @@ const parts = computed(() =>
 <style>
 .accompaniment-sheet {
   display: none;
+  color: #000;
+  background: #fff;
+  font-family: Georgia, "Times New Roman", serif;
+}
+.accompaniment-sheet h1 {
+  font-size: 1.4em;
+  margin: 0 0 0.3em;
+}
+.accompaniment-sheet header p {
+  font-size: 0.85em;
+  line-height: 1.4;
+  margin: 0 0 0.8em;
+}
+.accompaniment-sheet h2 {
+  font-size: 1.2em;
+  margin: 1.1em 0 0.3em;
+  border-bottom: 1px solid #000;
+  break-after: avoid;
+}
+.accompaniment-sheet .sheet-item {
+  margin: 0 0 1em;
+  break-inside: avoid;
+}
+.accompaniment-sheet figcaption {
+  font-style: italic;
+  font-size: 0.9em;
+}
+.accompaniment-sheet .sheet-words {
+  margin: 0.15em 0 0;
+}
+/* Full screen on a tablet: white page, scrolls with a finger. */
+.accompaniment-sheet.is-viewing {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  font-size: 19px;
+  padding: 0 max(1rem, env(safe-area-inset-right))
+    max(2rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+}
+html.accompaniment-open {
+  overflow: hidden;
+}
+.sheet-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 -1rem 0.75rem;
+  padding: max(0.5rem, env(safe-area-inset-top)) 1rem 0.5rem;
+  background: #fff;
+  border-bottom: 1px solid #000;
+}
+.sheet-toolbar button {
+  font: inherit;
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: 700;
+  min-width: 3rem;
+  min-height: 2.75rem;
+  padding: 0.3rem 0.9rem;
+  color: #000;
+  background: #fff;
+  border: 2px solid #000;
+  border-radius: 0.5rem;
+}
+.sheet-toolbar button:disabled {
+  opacity: 0.35;
+}
+.sheet-size {
+  display: flex;
+  gap: 0.5rem;
 }
 @media print {
   html.accompaniment-print body > *:not(.accompaniment-sheet) {
@@ -94,38 +218,17 @@ const parts = computed(() =>
   html.accompaniment-print,
   html.accompaniment-print body {
     background: #fff !important;
+    overflow: visible !important;
   }
   html.accompaniment-print .accompaniment-sheet {
     display: block;
-    color: #000;
-    background: #fff;
-    font-family: Georgia, "Times New Roman", serif;
+    position: static;
+    overflow: visible;
+    padding: 0;
     font-size: 13pt;
   }
-  .accompaniment-sheet h1 {
-    font-size: 18pt;
-    margin: 0 0 4pt;
-  }
-  .accompaniment-sheet header p {
-    font-size: 10.5pt;
-    margin: 0 0 10pt;
-  }
-  .accompaniment-sheet h2 {
-    font-size: 15pt;
-    margin: 14pt 0 4pt;
-    border-bottom: 1px solid #000;
-    break-after: avoid;
-  }
-  .accompaniment-sheet .sheet-item {
-    margin: 0 0 12pt;
-    break-inside: avoid;
-  }
-  .accompaniment-sheet figcaption {
-    font-style: italic;
-    font-size: 11pt;
-  }
-  .accompaniment-sheet .sheet-words {
-    margin: 2pt 0 0;
+  .sheet-toolbar {
+    display: none !important;
   }
 }
 </style>

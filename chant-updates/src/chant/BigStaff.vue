@@ -2,7 +2,7 @@
   <svg
     class="big-staff"
     :viewBox="`0 ${box.top} ${width} ${box.bottom - box.top}`"
-    :style="{ width: width * SIZE + 'px' }"
+    :style="{ '--staff-width': width * SIZE }"
     role="img"
     :aria-label="label"
   >
@@ -283,6 +283,8 @@ const box = computed(() => {
 <style scoped>
 .big-staff {
   display: block;
+  /* Scaled on screen by the sheet's note size; 1 in print. */
+  width: calc(var(--staff-width) * var(--sheet-scale, 1) * 1px);
   max-width: 100%;
   height: auto;
   color: #000;
