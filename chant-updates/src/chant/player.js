@@ -271,9 +271,8 @@ async function keyboard(pitches) {
   await loadPiano(context, pitches.filter(Boolean).map(Math.abs));
   return pianoStrike;
 }
-// `octave` moves organ and piano: -12 for an officiant's line, printed in
-// treble clef an octave above where it sounds. The on-device voice already
-// sings every line an octave below the treble staff.
+// `octave` moves every instrument, the on-device voice included: -12 for an
+// officiant's line, printed in treble clef an octave above where it sounds.
 export async function preview(
   id,
   owner,
@@ -294,12 +293,12 @@ export async function preview(
         await context.resume();
         if (token !== generation) return;
         const base = context.currentTime + 0.07;
-        const plan = buildPlan(localLines, offset + 12, 1600);
+        const plan = buildPlan(localLines, offset + 12 + octave, 1600);
         startCues(plan.cues, plan.end, token, base, plan.noteCues, owner);
         sing(
           context,
           localLines,
-          offset,
+          offset + octave,
           nodes,
           () => token === generation,
           () => {
