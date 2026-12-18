@@ -108,10 +108,23 @@ export const catalog = {
     "A !B ?A A !G A ?G G",
   ],
   bourgeois: [
-    "1940 · 176 Bourgeois · opening adapted",
+    "1940 · 176 Bourgeois · adapted",
     -1,
     "c !d c B A G",
     "B !A F G G F",
+  ],
+  // The remaining four lines of the six-line Bourgeois tune (F major).
+  bourgeois2: [
+    "1940 · 176 Bourgeois · II",
+    -1,
+    "F !c c d c B A",
+    "c !A B A G F",
+  ],
+  bourgeois3: [
+    "1940 · 176 Bourgeois · III",
+    -1,
+    "F !D E F D C",
+    "F !G A B A G F",
   ],
   brown: ["1940 · 643 Brown", -1, "A !G c B", "F !A G F E F"],
   turton: ["1940 · 623 Turton", 1, "B !A F G", "E !F G A A G"],

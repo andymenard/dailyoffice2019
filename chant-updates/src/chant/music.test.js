@@ -395,7 +395,13 @@ it("sings every chant with its first recitation on C and keeps its shape", () =>
       id,
     ).toEqual(before.map(Math.abs));
   }
-  expect(drop.sort()).toEqual(["goodson16", "goss660", "nunc", "venite"]);
+  expect(drop.sort()).toEqual([
+    "bourgeois2",
+    "goodson16",
+    "goss660",
+    "nunc",
+    "venite",
+  ]);
   expect(pattern("V.3").key).toBe(-1);
 });
 it("shows each chant in its printed key when the common reciting note is off", () => {
@@ -411,4 +417,33 @@ it("shows each chant in its printed key when the common reciting note is off", (
     })[0].lines[0].formula;
   expect(formula(false).key).toBe(written("mag").key);
   expect(pitches(formula(true))[0]).toBe(-RECITE);
+});
+
+it("sings all six Bourgeois phrases in a single key with the 2019 prose", () => {
+  const lines = [
+    "O gladsome light,",
+    "pure brightness of the everliving Father in heaven, *",
+    "O Jesus Christ, holy and blessed!",
+    "Now as we come to the setting of the sun,",
+    "and our eyes behold the vesper light, *",
+    "we sing your praises, O God: Father, Son, and Holy Spirit.",
+    "You are worthy at all times to be praised by happy voices, *",
+    "O Son of God, O Giver of Life,",
+    "and to be glorified through all the worlds.",
+  ].map((content) => ({ line_type: "congregation", content }));
+  const rows = prepare([{ name: "Phos Hilaron", lines }], "book", {
+    book: "1940",
+  })[0].lines;
+  const staffs = rows.filter((row) => row.formula);
+  expect(staffs.map((row) => row.score)).toEqual([
+    "bourgeois",
+    "bourgeois2",
+    "bourgeois3",
+  ]);
+  expect(staffs.map((row) => row.formula.key)).toEqual([-1, -1, -1]);
+  expect(staffs.map((row) => pitches(row.formula))).toEqual([
+    [-72, 74, 72, 70, 69, 67, 0, -70, 69, 65, 67, 67, 65],
+    [-65, 72, 72, 74, 72, 70, 69, 0, -72, 69, 70, 69, 67, 65],
+    [-65, 62, 64, 65, 62, 60, 0, -65, 67, 69, 70, 69, 67, 65],
+  ]);
 });

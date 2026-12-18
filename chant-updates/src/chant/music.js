@@ -576,11 +576,20 @@ function setChant(rows, id, score, role, options = {}) {
   for (let i = 0; i < halves.length; i += 2) {
     // Alternate the two strains of the double chant, ending the Gloria on II.
     const strain =
-      score === "goss660" && (i % 4 === 2 || i + 2 >= halves.length)
-        ? "goss660b"
-        : score;
+      score === "bourgeois"
+        ? ["bourgeois", "bourgeois2", "bourgeois3"][Math.floor(i / 2) % 3]
+        : score === "goss660" && (i % 4 === 2 || i + 2 >= halves.length)
+          ? "goss660b"
+          : score;
     const first = halves[i][0],
-      form = pattern(strain, options);
+      // The Bourgeois tune already begins on C. Keep its six phrases in
+      // the same key, including those whose own first pitch is not C.
+      form = pattern(
+        strain,
+        score === "bourgeois"
+          ? { ...options, commonRecitation: false }
+          : options,
+      );
     const sung = [];
     for (let j = 0; j < 2 && halves[i + j]; j++) {
       const part = halves[i + j];
