@@ -237,3 +237,28 @@ it("offers Barnby · Canada 1938 on one reciting G", async () => {
   ).toEqual([67, 67]);
   expect(harmonyPitch("C#4").midi).toBe(61);
 });
+
+it("carries Medley's tenor passing C through transposition and playback", async () => {
+  const { harmonyPitch } = await import("./printedHarmony");
+  expect(harmonyPitch("D4>C4")).toMatchObject({
+    midi: 62,
+    then: [{ midi: 60 }],
+  });
+  const tenor = (score) =>
+    score.halves.flat().flatMap((g) => g.notes)[8].harmony[1];
+  expect(tenor(pattern("bcp83")).then.map((p) => p.midi)).toEqual([60]);
+  const moved = pattern("bcp83", { commonRecitation: true });
+  const shift = moved.halves[0][0].notes[0].midi - 71;
+  expect(tenor(moved).midi).toBe(62 + shift);
+  expect(tenor(moved).then.map((p) => p.midi)).toEqual([60 + shift]);
+  const wrapper = mount(Formula, {
+    props: {
+      score: pattern("bcp83"),
+      layout: staffLayout(pattern("bcp83")),
+      fourPart: true,
+    },
+  });
+  // One small slurred passing note in the lower staff.
+  expect(wrapper.findAll("path[fill='none']").length).toBeGreaterThan(0);
+  expect(wrapper.html()).toContain("Q");
+});

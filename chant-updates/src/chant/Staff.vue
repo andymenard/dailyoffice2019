@@ -37,6 +37,7 @@
         :layout="layout"
         :active="activeNoteState"
         :four-part="polyphonic"
+        :octave-down="officiant && !polyphonic"
       />
       <span
         v-else
@@ -97,6 +98,8 @@ const props = defineProps({
   score: String,
   split: Boolean,
   speaker: String,
+  // An officiant's line: written in treble clef, sung an octave lower.
+  officiant: Boolean,
 });
 const hasVoice = computed(
   () => instrument.value === "local" && props.localLines?.length,
@@ -131,6 +134,7 @@ async function play() {
       owner,
       props.formula ? pitches(props.formula) : undefined,
       lines,
+      { octave: props.officiant && !polyphonic.value ? -12 : 0 },
     );
   } catch {
     error.value = true;

@@ -228,7 +228,7 @@ export const printedHarmony = {
   ],
   bcp83: [
     // John Medley (1804–92). Canada 1938, Jubilate no. 83; 1909 no. 54,
-    // p. 1021. The tenor's passing C before the last chord is left out.
+    // p. 1021. The tenor passes from D through C before the last chord.
     "D4 B3 G3",
     "D#4 B3 F#3",
     "D#4 B3 B2",
@@ -237,7 +237,7 @@ export const printedHarmony = {
     "E4 C4 C3",
     "A4 E4 A2",
     "G4 D4 D3",
-    "F#4 D4 D3",
+    "F#4 D4>C4 D3",
     "G4 B3 G2",
   ],
   bcp45: [
@@ -271,7 +271,15 @@ export const printedHarmony = {
 
 const letters = "CDEFGAB";
 const naturals = [0, 2, 4, 5, 7, 9, 11];
+// A voice may move within one melody note: “D4>C4” sings D, then passes
+// to C for the second half of the note. The staff draws the passing note
+// small and slurred.
 export function harmonyPitch(name) {
+  const [first, ...rest] = name.split(">");
+  const pitch = singlePitch(first);
+  return rest.length ? { ...pitch, then: rest.map(singlePitch) } : pitch;
+}
+function singlePitch(name) {
   const [, letter, accidental, octaveText] = /^([A-G])([#b]?)([2-5])$/.exec(
     name,
   );
@@ -340,6 +348,9 @@ export const modernHarmony = {
 export const hopkinsSuffrages = {
   // p. 46, “And grant us Thy salvation”: G recitation, then E.
   answer: ["E4 B3 E3", "B3 G3 E3"],
+  // Barnby as printed in 1938 (p. 884) and by the Embassy Singers: the
+  // second-last syllable repeats the reciting chord, then falls to E.
+  answer1938: ["E4 B3 E3", "E4 B3 E3", "B3 G3 E3"],
   // p. 46, “when we call upon Thee”: G, E, then F♯ over B major.
   call: ["E4 B3 E3", "B3 G3 E3", "D#4 B3 B2"],
   // p. 47, “And bless Thine inheritance”.

@@ -159,6 +159,7 @@ export function buildPlan(lines, offset, pad) {
               start: sounding.start,
               end: at,
               ...(sounding.harmony ? { harmony: sounding.harmony } : {}),
+              ...(sounding.passing ? { passing: sounding.passing } : {}),
             });
           const mapped =
             line.noteMap?.[event.source?.entry]?.[event.source?.note];
@@ -168,11 +169,18 @@ export function buildPlan(lines, offset, pad) {
                   (pitch) => pitch.midi + event.midi - mapped.midi,
                 )
               : undefined;
+          // Passing notes, by voice: the later pitches sung within the note.
+          const passing = harmony?.length
+            ? mapped.harmony.map((pitch) =>
+                pitch.then?.map((p) => p.midi + event.midi - mapped.midi),
+              )
+            : undefined;
           sounding = {
             key: event.noteKey,
             midi: event.midi,
             start: at,
             harmony,
+            ...(passing?.some(Boolean) ? { passing } : {}),
           };
         }
         const noteTarget = targetFor(event.source, line.noteMap);
@@ -193,6 +201,7 @@ export function buildPlan(lines, offset, pad) {
         start: sounding.start,
         end: lineEnd,
         ...(sounding.harmony ? { harmony: sounding.harmony } : {}),
+        ...(sounding.passing ? { passing: sounding.passing } : {}),
       });
     if (noteCues.length > noteStart)
       noteCues.push({ time: lineEnd, target: null });
@@ -262,7 +271,16 @@ async function keyboard(pitches) {
   await loadPiano(context, pitches.filter(Boolean).map(Math.abs));
   return pianoStrike;
 }
-export async function preview(id, owner, melody = tunes[id], localLines) {
+// `octave` moves organ and piano: -12 for an officiant's line, printed in
+// treble clef an octave above where it sounds. The on-device voice already
+// sings every line an octave below the treble staff.
+export async function preview(
+  id,
+  owner,
+  melody = tunes[id],
+  localLines,
+  { octave = 0 } = {},
+) {
   const wasPlaying = playing.value === owner;
   stop();
   if (wasPlaying) return;
@@ -295,7 +313,7 @@ export async function preview(id, owner, melody = tunes[id], localLines) {
         return;
       }
       // Organ or piano: follow the written note onsets and pointed syllables.
-      const plan = buildPlan(localLines, offset + 12, 1600);
+      const plan = buildPlan(localLines, offset + 12 + octave, 1600);
       if (plan.notes.length) {
         const strike = await keyboard(
           plan.notes.flatMap((note) => [note.midi, ...(note.harmony || [])]),
@@ -310,6 +328,27 @@ export async function preview(id, owner, melody = tunes[id], localLines) {
           const following = next ? [next.midi, ...(next.harmony || [])] : [];
           for (const [part, midi] of chord.entries()) {
             if (!midi) continue;
+            // A voice with passing notes divides the note evenly.
+            const moves = part && note.passing?.[part - 1];
+            if (moves?.length) {
+              const share = (note.end - note.start) / (moves.length + 1);
+              [midi, ...moves].forEach((pitch, n) =>
+                nodes.push(
+                  strike(
+                    context,
+                    context.destination,
+                    Math.abs(pitch),
+                    base + note.start + n * share,
+                    share,
+                    n === moves.length &&
+                      following[part] === pitch &&
+                      Math.abs(next.start - note.end) < 1e-6,
+                    0.6,
+                  ),
+                ),
+              );
+              continue;
+            }
             nodes.push(
               strike(
                 context,
@@ -338,7 +377,9 @@ export async function preview(id, owner, melody = tunes[id], localLines) {
       }
     }
     // Fallback for a melody without syllable data: play its notes in order.
-    const notes = melody.map((n) => Math.sign(n) * (Math.abs(n) + offset));
+    const notes = melody.map(
+      (n) => Math.sign(n) * (Math.abs(n) + offset + octave),
+    );
     const strike = await keyboard(notes.filter(Boolean).map(Math.abs));
     if (token !== generation) return;
     await context.resume();

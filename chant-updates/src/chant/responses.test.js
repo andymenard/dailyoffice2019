@@ -355,3 +355,40 @@ it("shows the Hopkins officiant in treble clef one octave above the printed bass
   expect(rows[3].localLines[0].notes).toEqual([-67, 69, 67, -67]);
   expect(rows[8].localLines[0].notes).toEqual([-67]);
 });
+
+it("sings Barnby's 1938 suffrage answers with two long final notes", () => {
+  const lines = [
+    { line_type: "heading", content: "The Suffrages" },
+    ...dialogue(
+      "O Lord, show your mercy upon us;",
+      "And grant us your salvation.",
+    ),
+    ...dialogue(
+      "O Lord, guide those who govern us;",
+      "And lead us in the way of justice and truth.",
+    ),
+    ...dialogue(
+      "Clothe your ministers with righteousness;",
+      "Let your people sing with joy.",
+    ),
+  ];
+  const rows = render({ suffrages: "modern" }, "leader", lines).slice(1);
+  const [salvation, truth, joy] = [rows[1], rows[3], rows[5]];
+  expect(pitches(salvation.formula)).toEqual([-67, 67, 64]);
+  const at = (row) => row.content.slice(row.marks[0].start, row.marks[0].end);
+  expect(at(salvation)).toBe("va");
+  expect(at(joy)).toBe("with");
+  expect(pitches(truth.formula)).toEqual([-67, 64, 66]);
+  for (const row of [salvation, truth, joy]) {
+    const groups = row.formula.halves.flat();
+    expect(groups.map((g) => Boolean(g.long))).toEqual([false, true, true]);
+    expect(groups[1].notes[0].harmony).toHaveLength(3);
+  }
+  // The recitation chord repeats on “va”, then falls to E minor.
+  expect(
+    salvation.formula.halves[0].map((g) => g.notes[0].harmony[0].midi),
+  ).toEqual([64, 64, 59]);
+  // Hopkins keeps the shorter answer.
+  const hop = render({ suffrages: "ferial" }, "leader", lines).slice(1);
+  expect(pitches(hop[1].formula)).toEqual([-67, 64]);
+});

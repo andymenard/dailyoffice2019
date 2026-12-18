@@ -13,6 +13,19 @@
       stroke-width="1"
     />
     <path :d="clef" transform="translate(2 56) scale(.04 -.04)" />
+    <!-- Treble clef with 8 below: sung an octave lower, as by the
+         officiant. -->
+    <text
+      v-if="octaveDown"
+      x="12.5"
+      y="93"
+      font-size="11"
+      font-style="italic"
+      text-anchor="middle"
+      class="octave-mark"
+    >
+      8
+    </text>
     <g v-for="i in Math.abs(score.key)" :key="'key' + i">
       <path
         v-if="score.key > 0"
@@ -82,6 +95,24 @@
           :open="note.open"
           :active="active && active.group === i && active.note === j"
         />
+        <template v-if="fourPart">
+          <template
+            v-for="(p, n) in note.harmony[0].then || []"
+            :key="'alto-pass' + n"
+          >
+            <HarmonyNote
+              :x="note.x + PASS * (n + 1)"
+              :step="p.step"
+              :accidental="p.accidental"
+              optional
+            />
+            <path
+              :d="passSlur(note.x + PASS * n, note.harmony[0].step, p.step)"
+              stroke="currentColor"
+              fill="none"
+            />
+          </template>
+        </template>
         <g
           :transform="'translate(' + note.x + ' ' + note.y + ')'"
           class="formula-note"
@@ -212,6 +243,25 @@
             :open="note.open"
             :active="active && active.group === i && active.note === j"
           />
+          <!-- Passing notes in the tenor or bass, small and slurred. -->
+          <template
+            v-for="(part, k) in note.harmony.slice(1)"
+            :key="'pass' + k"
+          >
+            <template v-for="(p, n) in part.then || []" :key="n">
+              <HarmonyNote
+                :x="note.x + PASS * (n + 1)"
+                :step="p.step + 12"
+                :accidental="p.accidental"
+                optional
+              />
+              <path
+                :d="passSlur(note.x + PASS * n, part.step + 12, p.step + 12)"
+                stroke="currentColor"
+                fill="none"
+              />
+            </template>
+          </template>
         </template>
       </g>
     </g>
@@ -225,7 +275,15 @@ defineProps({
   layout: Object,
   active: Object,
   fourPart: Boolean,
+  octaveDown: Boolean,
 });
+// A passing note sits this far right of the note it moves from.
+const PASS = 13;
+function passSlur(x, from, to) {
+  const y1 = 76 - from * 5 + 6,
+    y2 = 76 - to * 5 + 5;
+  return `M${x + 2} ${y1} Q${x + PASS / 2 + 1} ${Math.max(y1, y2) + 6} ${x + PASS} ${y2}`;
+}
 function harmonyX(x, first, second, recite) {
   return Math.abs(first - second) === 1 ? x + (recite ? 15 : 10) : x;
 }
@@ -248,6 +306,9 @@ svg {
   width: 100%;
   height: auto;
   overflow: visible;
+}
+.octave-mark {
+  font-family: Georgia, "Times New Roman", serif;
 }
 .formula-note__halo {
   fill: var(--chant-highlight-halo);

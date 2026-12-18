@@ -130,9 +130,10 @@ export function groupOf(id) {
 }
 // Hopkins, pp. 46–47. Preserve distinct upper-part endings for the
 // recognizable versicles. The modern petitions retain their 2019 words.
-function ferialSuffrage(row) {
+function ferialSuffrage(row, choice) {
   const words = row.content.toLowerCase().replace(/[^a-z]/g, "");
   const leader = row.line_type === "leader_dialogue";
+  const barnby = choice === "modern" && !leader;
   if (leader && /^olordsave(thy|your)people$/.test(words))
     return { notes: [-67, 64], pointing: ["ple"] };
   if (leader && /ministerswithrighteousness$/.test(words))
@@ -149,13 +150,31 @@ function ferialSuffrage(row) {
       pointing: ["spi", "rit", "from", "us"],
       harmony: "spirit",
     };
+  // The Book of Common Praise (1938), p. 884, prints Barnby's answers
+  // with the last two syllables as whole notes: “when we call up- | on |
+  // thee” (E, then F♯ over B), and “sal- | va | tion”, “joy | ful”, where
+  // the second-last syllable repeats the reciting chord before falling to E.
+  const long = barnby ? { long: [1, 2] } : {};
   if (!leader && /defendusby(thy|your)mightypower$/.test(words))
-    return { notes: [-67, 64, 66], pointing: ["pow", "er"], harmony: "call" };
+    return {
+      notes: [-67, 64, 66],
+      pointing: ["pow", "er"],
+      harmony: "call",
+      ...long,
+    };
   if (!leader && /justiceandtruth$/.test(words))
     return {
       notes: [-67, 64, 66],
       pointing: ["and", "truth"],
       harmony: "call",
+      ...long,
+    };
+  if (barnby)
+    return {
+      notes: [-67, 67, 64],
+      pointing: "last two",
+      harmony: "answer1938",
+      ...long,
     };
   return leader
     ? { notes: [-67, 64, 66] }
@@ -168,8 +187,16 @@ function chords(list, steps = 0, lift = 0, key = 0) {
       .split(" ")
       .map(harmonyPitch)
       .map((pitch) => {
-        const moved = { step: pitch.step + steps, midi: pitch.midi + lift };
-        return { ...moved, accidental: harmonyAccidental(moved, key, spelled) };
+        const move = (p) => {
+          const moved = { step: p.step + steps, midi: p.midi + lift };
+          return {
+            ...moved,
+            accidental: harmonyAccidental(moved, key, spelled),
+          };
+        };
+        return pitch.then
+          ? { ...move(pitch), then: pitch.then.map(move) }
+          : move(pitch);
       }),
   );
 }
@@ -200,7 +227,7 @@ export function setting(row, choices) {
   }
   // Hopkins pp. 46–47. Repeated G belongs to the recitation. The
   // answer drops to E on the last syllable, or on “ri” in inheritance.
-  const suffrage = group === "suffrages" ? ferialSuffrage(row) : null;
+  const suffrage = group === "suffrages" ? ferialSuffrage(row, choice) : null;
   const original =
     suffrage?.notes || (choice === "modern" ? modern : ferial)[id];
   if (!original) return;
@@ -224,5 +251,6 @@ export function setting(row, choices) {
     key,
     harmony,
     ticks: notes.length === 1 || id === "amen" ? [0] : undefined,
+    long: suffrage?.long,
   };
 }

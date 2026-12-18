@@ -265,6 +265,14 @@ export function written(id) {
             .map((pitch) => ({
               ...pitch,
               accidental: harmonyAccidental(pitch, key, spelled),
+              ...(pitch.then
+                ? {
+                    then: pitch.then.map((p) => ({
+                      ...p,
+                      accidental: harmonyAccidental(p, key, spelled),
+                    })),
+                  }
+                : {}),
             }));
         return note;
       }),
@@ -316,6 +324,19 @@ export function pattern(id, options = {}) {
                 return {
                   ...moved,
                   accidental: harmonyAccidental(moved, key, spelled),
+                  ...(voice.then
+                    ? {
+                        then: voice.then.map((p) => ({
+                          step: p.step + lift,
+                          midi: p.midi + shift,
+                          accidental: harmonyAccidental(
+                            { step: p.step + lift, midi: p.midi + shift },
+                            key,
+                            spelled,
+                          ),
+                        })),
+                      }
+                    : {}),
                 };
               }),
             }

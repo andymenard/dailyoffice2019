@@ -49,6 +49,24 @@ function mark(line, groups) {
     at += n;
   }
 }
+// The last `count` syllables of a line, as letters, for mark().
+const splits = new Map(
+  words
+    .trim()
+    .split(/\s+/)
+    .map((w) => [w.replaceAll("-", ""), w.split("-")]),
+);
+function lastSyllables(content, count) {
+  const found = [];
+  const list = content.toLowerCase().match(/[a-zᴏʀᴅ]+/gi) || [];
+  for (let i = list.length - 1; i >= 0 && found.length < count; i--) {
+    const word = normalize(list[i]);
+    const parts = splits.get(word) || [word];
+    for (let k = parts.length - 1; k >= 0 && found.length < count; k--)
+      found.unshift(parts[k]);
+  }
+  return found;
+}
 function entry(line) {
   const first = line.content.match(/[a-zᴏʀᴅ]+/i);
   if (!first) return;
@@ -723,11 +741,14 @@ function complete(lines, options) {
           ticks,
           selected.key,
           selected.harmony,
+          selected.long,
         ),
         response: true,
       };
       if (ticks) row.responseTicks = ticks;
-      if (selected.pointing) mark(row, selected.pointing);
+      if (selected.pointing === "last two")
+        mark(row, lastSyllables(row.content, 2));
+      else if (selected.pointing) mark(row, selected.pointing);
       else if (row.score === "merbecke" && melody.length === 2) {
         if (normalize(row.content).endsWith("inheritance"))
           mark(row, ["ri", "tance"]);

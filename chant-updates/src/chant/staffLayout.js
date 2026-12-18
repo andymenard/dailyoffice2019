@@ -57,6 +57,8 @@ export function responseScore(
   ticks = cues[id] || [0],
   key = RESPONSE_KEY,
   harmony,
+  // Indices of notes printed as whole notes (open heads, sung long).
+  long = [],
 ) {
   if (!notes) return;
   const halves = [[]];
@@ -71,6 +73,7 @@ export function responseScore(
     const group = {
       recite: pitch < 0,
       cue: ticks.includes(index),
+      ...(long.includes(index) ? { long: true } : {}),
       notes: [
         {
           step,
@@ -105,7 +108,9 @@ export function staffLayout({ halves, key }) {
         ...n,
         x: x + (j - (g.notes.length - 1) / 2) * 18,
         y: 76 - n.step * 5,
-        open: k === half.length - 1 && j === g.notes.length - 1,
+        open:
+          Boolean(g.long) ||
+          (k === half.length - 1 && j === g.notes.length - 1),
       }));
       const a = notes[0],
         b = notes.at(-1);

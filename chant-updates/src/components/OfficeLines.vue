@@ -16,6 +16,10 @@
             :split="
               role === 'leader' && group.staff.line_type.endsWith('_dialogue')
             "
+            :officiant="
+              group.staff.line_type === 'leader_dialogue' ||
+              (group.staff.line_type === 'leader' && !group.staff.chantPassage)
+            "
             :speaker="
               group.staff.line_type === 'leader_dialogue'
                 ? 'Officiant'
@@ -117,9 +121,7 @@ const grouped = computed(() =>
   prepared.value.map((module) => ({
     ...module,
     groups: groupLines(
-      module.lines.filter(
-        (l) => l.line_type !== "speaker" && !l.inKyrie,
-      ),
+      module.lines.filter((l) => l.line_type !== "speaker" && !l.inKyrie),
     ),
   })),
 );
@@ -140,7 +142,7 @@ const grouped = computed(() =>
 }
 @media screen {
   .chant-group__staff.is-sticky::after {
-    content: '';
+    content: "";
     position: absolute;
     inset: 100% 0 auto;
     height: 1.2em;
