@@ -21,7 +21,7 @@
   and src/offline/cacheAdapter.js.
 */
 
-const VERSION = "c77c1a0c9580";
+const VERSION = "570d4cddfd0c";
 const PRECACHE = [
   "/dailyoffice2019/",
   "/dailyoffice2019/android-chrome-192x192.png",
@@ -35,7 +35,7 @@ const PRECACHE = [
   "/dailyoffice2019/ACaslonPro-SemiboldItalic.woff2",
   "/dailyoffice2019/favicon-32x32.png",
   "/dailyoffice2019/favicon.ico",
-  "/dailyoffice2019/index-DMtkMgb4.js",
+  "/dailyoffice2019/index-C-cT77_o.js",
   "/dailyoffice2019/maskable-512x512.png",
   "/dailyoffice2019/print.html",
   "/dailyoffice2019/site.webmanifest",

@@ -24,7 +24,7 @@ it("starts the opening cadence on claim, and the next pair on God, speed and has
     "And our mouth shall proclaim your praise.",
   );
   expect([...underlay(answer).emphasis]).toEqual([5]);
-  expect(underlay(answer).groups.slice(-3)).toEqual([[74], [74], [72]]);
+  expect(underlay(answer).groups.slice(-3)).toEqual([[62], [62], [60]]);
   const [lead, people] = pair(
     "O God, make speed to save us;",
     "O Lord, make haste to help us.",

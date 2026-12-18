@@ -85,5 +85,5 @@ it("keeps the two sides of the Preces separate", () => {
   expect(pair.map((l) => l.localLines[0].text)).toEqual(
     lines.map((l) => l.content),
   );
-  expect(pair[1].localLines[0].notes).toEqual([-72, 74, 74, 72]);
+  expect(pair[1].localLines[0].notes).toEqual([-60, 62, 62, 60]);
 });

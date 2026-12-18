@@ -45,8 +45,8 @@ it("keeps Hopkins’s first exchange on C and moves the other exchanges as a uni
     amen: "merbecke",
   });
   expect(rows.filter((r) => r.score).map((r) => pitches(r.formula))).toEqual([
-    [-72],
-    [-72, 74, 74, 72],
+    [-60],
+    [-60, 62, 62, 60],
     [64, -67, 69, -67],
     [-67, 69, 67, -67],
     [-67],
