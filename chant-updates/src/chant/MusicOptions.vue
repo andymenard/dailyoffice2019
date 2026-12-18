@@ -8,7 +8,6 @@
       Music · {{ books[p.book] }}{{ count ? " + " + count + " custom" : "" }}
     </summary>
     <div class="options">
-      <ChantParts />
       <label
         >Playback<select
           :value="instrument"
@@ -46,6 +45,7 @@
       </p>
       <details class="advanced">
         <summary>Advanced settings</summary>
+        <ChantParts />
         <label
           >Canticle book<select
             aria-label="Canticle book"
