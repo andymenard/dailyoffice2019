@@ -713,14 +713,7 @@ function complete(lines, options) {
     if (selected) {
       const { ticks, label } = selected;
       row.formula = {
-        ...responseScore(
-          row.score,
-          melody,
-          label,
-          ticks,
-          selected.key,
-          selected.clef,
-        ),
+        ...responseScore(row.score, melody, label, ticks, selected.key),
         response: true,
       };
       if (ticks) row.responseTicks = ticks;

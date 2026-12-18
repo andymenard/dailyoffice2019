@@ -1,7 +1,7 @@
 // Negative MIDI numbers are recitations. Zero divides phrases.
 // Hopkins, Temple Church Choral Service Book, 2nd ed., pp. 43–47.
-// Reduce to the minister and upper voice. The first exchange is on middle
-// C in print, the minister an octave lower. The next three centre on G.
+// Reduce to the minister and upper voice, both in treble clef. Raise the
+// printed bass-clef minister line by one octave; the people stay as printed.
 const ferial = {
   "pre1-leader": [-60],
   "pre1-book": [-60, 62, 62, 60],
@@ -147,20 +147,12 @@ export function setting(row, choices) {
   if (!original) return;
   // The centred version recites every exchange on the C above middle C.
   const lift = choice === "centred" ? (id.startsWith("pre1") ? 12 : 5) : 0;
-  // The original priest line is in bass clef, one octave below the normalized
-  // upper melody. Congregational pitches stay in treble clef.
-  const bass =
-    row.line_type === "leader_dialogue" &&
-    ["preces", "sal", "suffrages"].includes(group);
-  const notes = original.map(
-    (n) => n + Math.sign(n) * (lift - (bass ? 12 : 0)),
-  );
+  const notes = original.map((n) => n + Math.sign(n) * lift);
   return {
     notes,
     pointing: suffrage?.pointing,
     label: historic[choice],
-    clef: bass ? "bass" : "treble",
-    key: choice === "centred" ? 0 : 1,
+    key: choice === "ferial" ? 1 : 0,
     ticks: notes.length === 1 || id === "amen" ? [0] : undefined,
   };
 }

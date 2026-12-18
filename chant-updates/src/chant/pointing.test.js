@@ -31,7 +31,7 @@ it("starts the opening cadence on claim, and the next pair on God, speed and has
   );
   expect([...underlay(lead).emphasis]).toEqual([1, 3]);
   expect([...underlay(people).emphasis]).toEqual([3]);
-  expect(underlay(lead).groups.flat()).toEqual([52, 55, 55, 57, 55, 55, 55]);
+  expect(underlay(lead).groups.flat()).toEqual([64, 67, 67, 69, 67, 67, 67]);
 });
 it.each([
   "And grant us your salvation.",

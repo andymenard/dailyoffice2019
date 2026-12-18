@@ -12,14 +12,7 @@
       stroke="currentColor"
       stroke-width="1"
     />
-    <g v-if="score.clef === 'bass'" aria-label="Bass clef">
-      <path
-        d="M7 37C7 27 24 23 29 34C35 48 19 59 5 65C18 56 24 47 24 37C24 30 16 27 12 31C17 30 19 35 17 39C15 43 7 43 7 37Z"
-      />
-      <circle cx="35" cy="31" r="2.5" />
-      <circle cx="35" cy="41" r="2.5" />
-    </g>
-    <path v-else :d="clef" transform="translate(2 56) scale(.04 -.04)" />
+    <path :d="clef" transform="translate(2 56) scale(.04 -.04)" />
     <g v-for="i in Math.abs(score.key)" :key="'key' + i">
       <path
         v-if="score.key > 0"
@@ -28,7 +21,7 @@
           'translate(' +
           (36 + i * 9) +
           ' ' +
-          ([0, 26, 41, 21][i] + (score.clef === 'bass' ? 10 : 0)) +
+          [0, 26, 41, 21][i] +
           ') scale(.034 -.034)'
         "
       />
@@ -36,11 +29,7 @@
         v-else
         d="M0 -19V5Q14 -1 9 -6Q6 -9 0 -3V0Q7 -7 6 -2Q6 1 1 4V-19Z"
         :transform="
-          'translate(' +
-          (35 + i * 10) +
-          ' ' +
-          ([0, 46, 31, 51, 36][i] + (score.clef === 'bass' ? 10 : 0)) +
-          ')'
+          'translate(' + (35 + i * 10) + ' ' + [0, 46, 31, 51, 36][i] + ')'
         "
       />
     </g>
