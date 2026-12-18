@@ -31,8 +31,16 @@
       @click="play"
       :title="hasVoice ? vocalLabel : 'Organ · gentle local Web Audio diapason'"
     >
+      <AbcScore
+        v-if="abc"
+        :abc="abc"
+        :active="measuredNote"
+        :width="abcUnits"
+        @width="(w) => (abcEm = w)"
+        :label="(drawing.name || 'Response') + ' in four parts'"
+      />
       <Formula
-        v-if="drawing"
+        v-else-if="drawing"
         :score="drawing"
         :layout="layout"
         :active="activeNoteState"
@@ -75,6 +83,7 @@ import { computed, ref, onBeforeUnmount, watch } from "vue";
 import {
   activeNote,
   instrument,
+  playMeasured,
   tunes,
   playing,
   preview,
@@ -87,6 +96,8 @@ import {
   engravingWidths,
 } from "./staffLayout";
 import Formula from "./Formula.vue";
+import AbcScore from "./AbcScore.vue";
+import { toAbc, events, slots } from "./abcScore";
 import { pitches } from "./repertoire";
 import { mapLocalLinesToLayout } from "./noteMap";
 import { musicPrefs } from "./settings";
@@ -121,6 +132,20 @@ const noteMaps = computed(() =>
 async function play() {
   error.value = false;
   try {
+    // Standard notation sounds as written. A psalm or canticle chant still
+    // walks through its verses with their words.
+    if (
+      abc.value &&
+      !hasVoice.value &&
+      (props.formula?.response || !props.localLines?.length)
+    ) {
+      await playMeasured(
+        owner,
+        events(drawing.value, props.score, { quarter: 0.36 }),
+        (i) => (measuredNote.value = i),
+      );
+      return;
+    }
     const lines = props.localLines?.map((line, i) =>
       noteMaps.value[i]
         ? { ...line, noteMap: noteMaps.value[i], fourPart: polyphonic.value }
@@ -188,10 +213,23 @@ const polyphonic = computed(
       group.notes.every((note) => note.harmony?.length === 3),
     ),
 );
+// Four-part mode draws standard notation, with each note's printed length.
+const abc = computed(() =>
+  polyphonic.value ? toAbc(drawing.value, props.score) : "",
+);
+const measuredNote = ref(-1);
+const abcUnits = computed(() =>
+  abc.value
+    ? Math.min(560, 110 + 44 * slots(drawing.value, props.score).length)
+    : 520,
+);
+const abcEm = ref(0);
 watch(() => musicPrefs.commonRecitation, cancel);
 watch(() => musicPrefs.fourPart, cancel);
 const width = computed(() =>
-  staffWidth(layout.value?.width ?? engravingWidths[props.score] ?? 540),
+  abc.value
+    ? (abcEm.value || 0.04 * abcUnits.value) + "em"
+    : staffWidth(layout.value?.width ?? engravingWidths[props.score] ?? 540),
 );
 </script>
 <style scoped>

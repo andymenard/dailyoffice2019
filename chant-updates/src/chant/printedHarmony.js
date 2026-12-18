@@ -228,7 +228,8 @@ export const printedHarmony = {
   ],
   bcp83: [
     // John Medley (1804–92). Canada 1938, Jubilate no. 83; 1909 no. 54,
-    // p. 1021. The tenor's passing C before the last chord is left out.
+    // p. 1021. The tenor holds D into the penultimate chord, then passes
+    // through C.
     "D4 B3 G3",
     "D#4 B3 F#3",
     "D#4 B3 B2",
@@ -237,7 +238,7 @@ export const printedHarmony = {
     "E4 C4 C3",
     "A4 E4 A2",
     "G4 D4 D3",
-    "F#4 D4 D3",
+    "F#4 D4>C4 D3",
     "G4 B3 G2",
   ],
   bcp45: [
@@ -271,7 +272,15 @@ export const printedHarmony = {
 
 const letters = "CDEFGAB";
 const naturals = [0, 2, 4, 5, 7, 9, 11];
+// A voice may move within one melody note: “D4>C4” sings D then C, each
+// for an equal share of the note. Formula draws the first pitch; standard
+// notation and playback keep the rest as `then`.
 export function harmonyPitch(name) {
+  const [first, ...rest] = name.split(">");
+  const pitch = singlePitch(first);
+  return rest.length ? { ...pitch, then: rest.map(singlePitch) } : pitch;
+}
+function singlePitch(name) {
   const [, letter, accidental, octaveText] = /^([A-G])([#b]?)([2-5])$/.exec(
     name,
   );

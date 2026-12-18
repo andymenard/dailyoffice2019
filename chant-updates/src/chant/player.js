@@ -385,3 +385,56 @@ export async function preview(id, owner, melody = tunes[id], localLines) {
     throw e;
   }
 }
+// Standard notation in SATB mode: play every voice with the written note
+// values. `score` is the result of events() in abcScore.js; `onNote` is told
+// the soprano note sounding (or -1 when done) for highlighting.
+export async function playMeasured(owner, score, onNote = () => {}) {
+  const wasPlaying = playing.value === owner;
+  stop();
+  if (wasPlaying) return;
+  const token = generation;
+  playing.value = owner;
+  try {
+    context ||= new (window.AudioContext || window.webkitAudioContext)();
+    const offset = transpose.value;
+    const strike = await keyboard(score.notes.map((n) => n.midi + offset));
+    if (token !== generation) return;
+    await context.resume();
+    if (token !== generation) return;
+    const base = context.currentTime + 0.08;
+    for (const note of score.notes)
+      nodes.push(
+        strike(
+          context,
+          context.destination,
+          note.midi + offset,
+          base + note.start,
+          note.duration,
+          false,
+          0.6,
+        ),
+      );
+    const finish = () => {
+      if (token !== generation) return;
+      playing.value = null;
+      nodes = [];
+      onNote(-1);
+    };
+    if (!nodes.length) return finish();
+    // The note that ends last, not the one struck last, closes playback.
+    const ends = score.notes.map((n) => n.start + n.duration);
+    nodes[ends.indexOf(Math.max(...ends))].onended = finish;
+    const tick = () => {
+      if (token !== generation) return onNote(-1);
+      const now = context.currentTime - base;
+      if (now > score.end) return onNote(-1);
+      onNote(score.melody.findLastIndex((n) => n.start <= now));
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  } catch (e) {
+    if (token !== generation) return;
+    stop();
+    throw e;
+  }
+}
