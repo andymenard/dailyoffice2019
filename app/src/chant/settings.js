@@ -25,6 +25,7 @@ export const musicPrefs = reactive({
   gregorian: false,
   mode: 'auto',
   singalong: true,
+  commonRecitation: true,
 });
 try {
   const pref = JSON.parse(
@@ -39,6 +40,7 @@ try {
   musicPrefs.gregorian = pref.gregorian === true;
   if (psalmModes.includes(pref.mode)) musicPrefs.mode = pref.mode;
   if (pref.singalong === false) musicPrefs.singalong = false;
+  if (pref.commonRecitation === false) musicPrefs.commonRecitation = false;
   for (const [id, v] of Object.entries(pref.overrides || {}))
     if (songs.some(([, key]) => key === id) && choices(id).includes(v))
       musicPrefs.overrides[id] = v;

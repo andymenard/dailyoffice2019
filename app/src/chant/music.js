@@ -378,7 +378,7 @@ function recitingLine(row) {
   const first = units([row])[0];
   if (first) row.marks = [{ start: first.start, end: first.end, recite: true }];
 }
-function setChant(rows, id, score, role) {
+function setChant(rows, id, score, role, options = {}) {
   let verses = [];
   for (let i = 0; i < rows.length; i++) {
     const l = rows[i],
@@ -402,7 +402,7 @@ function setChant(rows, id, score, role) {
             id: l.id,
             charOffset: split + 1,
           };
-        const form = pattern(score);
+        const form = pattern(score, options);
         l.localLines = [];
         form.halves = [
           pointHalf([a], form.halves[0], l.localLines),
@@ -448,7 +448,7 @@ function setChant(rows, id, score, role) {
   for (let i = 0; i < halves.length; i += 2) {
     const strain = score;
     const first = halves[i][0],
-      form = pattern(strain);
+      form = pattern(strain, options);
     const sung = [];
     for (let j = 0; j < 2 && halves[i + j]; j++) {
       const part = halves[i + j];
@@ -469,8 +469,8 @@ function setChant(rows, id, score, role) {
     track.push(...sung);
   }
 }
-function gregorian(lines, mode) {
-  const score = pattern(mode);
+function gregorian(lines, mode, options = {}) {
+  const score = pattern(mode, options);
   let rows = [],
     show = true,
     last = '',
@@ -602,7 +602,7 @@ export function prepare(modules, role, options = {}) {
     const id = songNames.get(head) || songNames.get(normalize(mod.name || ''));
     if (id) {
       if (off.has(id)) return { ...mod, lines };
-      setChant(lines, id, selection(id, options), role);
+      setChant(lines, id, selection(id, options), role, options);
       return { ...mod, lines: complete(lines, options) };
     }
     const ps = mod.name === 'Psalms' || /^thepsalms?appointed/.test(head);
@@ -922,7 +922,8 @@ export function prepare(modules, role, options = {}) {
       );
       gregorian(
         lines,
-        psalmModes.includes(options.mode) ? options.mode : cycleTone(number)
+        psalmModes.includes(options.mode) ? options.mode : cycleTone(number),
+        options
       );
     }
     for (const row of lines) {

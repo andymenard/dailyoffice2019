@@ -129,15 +129,27 @@ export function written(id) {
     }));
   return { name, key, halves: [half(a), half(b)] };
 }
-// Every chant is sung with its first recitation on C, the pitch of the short
-// responses. Each moves by whole scale steps, so it keeps its shape and is
-// spelled in the key that puts that recitation on C.
+// With the common reciting note on (the default), every chant is sung with
+// its first recitation on C, the pitch of the C response settings. Each moves by
+// whole scale steps, so it keeps its shape and is spelled in the key that puts
+// that recitation on C. A chant that would then climb above F at the top of
+// the staff recites on the C an octave lower. Turned off, each chant keeps its
+// printed key.
 export const RECITE = 72;
-export function pattern(id) {
-  const score = written(id),
-    first = score.halves[0][0].notes[0];
-  const shift = RECITE - first.midi,
+export const HIGHEST = 77;
+export function pattern(id, options = {}) {
+  const score = written(id);
+  if (options.commonRecitation === false) return score;
+  const first = score.halves[0][0].notes[0];
+  let shift = RECITE - first.midi,
     lift = 7 - first.step;
+  const top = Math.max(
+    ...score.halves.flat().flatMap((g) => g.notes.map((n) => n.midi))
+  );
+  if (top + shift > HIGHEST) {
+    shift -= 12;
+    lift -= 7;
+  }
   let key = (((score.key + 7 * shift) % 12) + 12) % 12;
   if (key > 1) key -= 12;
   const halves = score.halves.map((half) =>

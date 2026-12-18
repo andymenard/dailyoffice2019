@@ -167,11 +167,11 @@ import endings from './endings.json';
 import { changePitch, transpose } from './pitch';
 it('keeps the Goodson reattack and accounts for every cadential note', () => {
   // Hymnal 1940 no. 609 in its printed C major: G | C B | A ‖ A | D C | C B | C,
-  // sung a fourth higher so it recites on C.
+  // sung a fifth lower so it recites on middle C without climbing too high.
   expect(pitches(written('venite'))).toEqual([
     -67, 72, 71, 69, 0, -69, 74, 72, 72, 71, 72,
   ]);
-  expect(tunes.venite).toEqual([-72, 77, 76, 74, 0, -74, 79, 77, 77, 76, 77]);
+  expect(tunes.venite).toEqual([-60, 65, 64, 62, 0, -62, 67, 65, 65, 64, 65]);
   for (const key of ['venite', 'mag', 'nunc', 'phos']) {
     const notes = tunes[key],
       split = notes.indexOf(0);
@@ -263,6 +263,7 @@ import {
   cycleTone,
   catalog,
   RECITE,
+  HIGHEST,
 } from './repertoire';
 it('keeps the original pitches in the new notation', () => {
   for (const key of ['mag', 'nunc', 'phos', 'venite', 'champneys'])
@@ -301,7 +302,8 @@ it('sings every chant with its first recitation on C and keeps its shape', () =>
   for (const id of Object.keys(catalog)) {
     const sung = midis(pattern(id)),
       printed = midis(written(id));
-    expect(sung[0], id).toBe(RECITE);
+    expect([RECITE, RECITE - 12], id).toContain(sung[0]);
+    expect(Math.max(...sung), id).toBeLessThanOrEqual(HIGHEST);
     expect(
       sung.map((m, i) => m - printed[i]),
       id
@@ -313,10 +315,42 @@ it('sings every chant with its first recitation on C and keeps its shape', () =>
       id
     ).toBe(false);
   }
-  // The Te Deum (Monk, printed in B-flat) is sung in C with no signature.
+  // Only the chants that would climb above the staff drop the octave.
+  const low = Object.keys(catalog).filter(
+    (id) => midis(pattern(id))[0] === RECITE - 12
+  );
+  expect(low).toEqual(['venite', 'nunc']);
   expect(pattern('te').key).toBe(0);
   expect(pattern('ben').key).toBe(0);
   expect(pattern('turton').key).toBe(-4);
+});
+it('shows each chant in its printed key when the common reciting note is off', () => {
+  for (const id of Object.keys(catalog))
+    expect(pattern(id, { commonRecitation: false }), id).toEqual(written(id));
+  const lines = (commonRecitation) =>
+    prepare(
+      [
+        {
+          name: 'Magnificat',
+          lines: [
+            { line_type: 'heading', content: 'Magnificat' },
+            {
+              line_type: 'congregation',
+              content: 'My soul magnifies the Lord, *',
+            },
+            {
+              line_type: 'congregation',
+              content: 'and my spirit rejoices in God my Savior;',
+            },
+          ],
+        },
+      ],
+      'book',
+      { book: 'mixed', commonRecitation }
+    )[0].lines.find((l) => l.formula).formula;
+  expect(lines(false).key).toBe(-2);
+  expect(lines(true).key).toBe(0);
+  expect(lines(true).halves[0][0].notes[0].midi).toBe(RECITE);
 });
 it('defaults to the historical settings and keeps plainsong as the alternative', () => {
   const historical = {

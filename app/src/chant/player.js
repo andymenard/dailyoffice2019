@@ -5,7 +5,8 @@ import { mergeOrganNotes, strike } from './organ';
 // rhythm of sung speech.
 import { shallowRef } from 'vue';
 import { pattern, pitches } from './repertoire';
-const song = (id) => pitches(pattern(id));
+import { musicPrefs } from './settings';
+const song = (id) => pitches(pattern(id, musicPrefs));
 const pre = [
   [[-72], [-72, 74, 71, 72]],
   [
@@ -21,10 +22,6 @@ const pre = [
 const kyrie = [72, 74, 76, 74, 72, 71, 72];
 export const tunes = {
   merbecke: [-72, 69, 71],
-  mag: song('mag'),
-  nunc: song('nunc'),
-  phos: song('phos'),
-  champneys: song('champneys'),
   rise: [-65, 67],
   fall: [-65, 62],
   'easter-call': [-72, 0, -72, 69, 71],
@@ -32,7 +29,6 @@ export const tunes = {
   'call-easter': [-72, 69, 71, 0, -72],
   'reply-easter': [72, 74, 71, 72, 0, -72],
   simple: [-65, 67, 0, -65, 62],
-  venite: song('venite'),
 
   father: [-69],
   unison: [-72],
@@ -47,6 +43,9 @@ function pair(id, [call, answer]) {
   tunes[id + '-book'] = answer;
   tunes[id + '-leader'] = call;
 }
+// Canticle formulas follow the common reciting note setting.
+for (const id of ['mag', 'nunc', 'phos', 'champneys', 'venite'])
+  Object.defineProperty(tunes, id, { enumerable: true, get: () => song(id) });
 pre.forEach((notes, i) => pair('pre' + (i + 1), notes));
 
 pair('hear', [
