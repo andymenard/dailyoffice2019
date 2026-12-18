@@ -45,15 +45,25 @@ export async function loadPiano(context, pitches) {
     }),
   );
 }
-export function strike(context, output, midi, at, duration) {
+// Same arguments as the organ; a piano always restrikes, so the
+// rearticulation flag has no effect. Chords play each part more softly.
+export function strike(
+  context,
+  output,
+  midi,
+  at,
+  duration,
+  rearticulate = false,
+  level = 1,
+) {
   const { name, rate } = keyFor(midi);
   const voice = context.createBufferSource(),
     volume = context.createGain();
   voice.buffer = bank.get(context).get(name);
   voice.playbackRate.value = rate;
   const release = at + Math.max(0.05, duration - 0.035);
-  volume.gain.setValueAtTime(0.85, at);
-  volume.gain.setValueAtTime(0.85, release);
+  volume.gain.setValueAtTime(0.85 * level, at);
+  volume.gain.setValueAtTime(0.85 * level, release);
   volume.gain.exponentialRampToValueAtTime(0.0001, release + 0.18);
   voice.connect(volume).connect(output);
   voice.start(at);

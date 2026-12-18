@@ -180,8 +180,8 @@ it("merges repeated psalm pitches but keeps rests between them", () => {
   ]);
 });
 
-it("migrates saved piano instrument preferences to organ", () => {
-  expect(normaliseInstrument("piano")).toBe("organ");
+it("keeps piano, organ and voice choices and defaults to organ", () => {
+  expect(normaliseInstrument("piano")).toBe("piano");
   expect(normaliseInstrument("organ")).toBe("organ");
   expect(normaliseInstrument("local")).toBe("local");
   expect(normaliseInstrument(null)).toBe("organ");

@@ -127,3 +127,50 @@ it("remembers the optional common pitch and four-part setting", async () => {
     view.unmount();
   }
 });
+
+it("harmonizes the Hopkins suffrages, the 1912 Kyrie and the 1912 dismissal reply", async () => {
+  const { hopkinsSuffrages, elhbKyrie, elhbHarmony, harmonyPitch } =
+    await import("./printedHarmony");
+  const { setting, kyrieNotes } = await import("./responses");
+  const below = (soprano, chord) => {
+    const [alto, tenor, bass] = chord.split(" ").map(harmonyPitch);
+    expect(alto.midi).toBeLessThanOrEqual(soprano);
+    expect(tenor.midi).toBeLessThanOrEqual(alto.midi);
+    expect(bass.midi).toBeLessThan(tenor.midi);
+  };
+  const row = (content, line_type = "congregation") => ({
+    content,
+    line_type,
+    score: "merbecke",
+  });
+  for (const [text, kind] of [
+    ["And grant us your salvation.", "answer"],
+    ["And bless your inheritance.", "inheritance"],
+    ["And take not your Holy Spirit from us.", "spirit"],
+    ["For only in you can we live in safety.", "answer"],
+    ["Let truth and justice flourish.", "answer"],
+  ]) {
+    const hop = setting(row(text), { suffrages: "ferial" });
+    expect(hop.harmony, text).toHaveLength(hop.notes.length);
+    hop.notes.forEach((n, i) => below(Math.abs(n), hopkinsSuffrages[kind][i]));
+    // Merbecke's suffrages are printed in unison.
+    expect(setting(row(text), {})?.harmony).toBeUndefined();
+  }
+  // The priest's versicles stay single-line.
+  expect(
+    setting(row("O Lord, save your people.", "leader_dialogue"), {
+      suffrages: "ferial",
+    }).harmony,
+  ).toBeUndefined();
+  const kyrie = kyrieNotes("elhb").filter(Boolean);
+  elhbKyrie.flat().forEach((chord, i) => below(kyrie[i], chord));
+  const thanks = setting(
+    { score: "dismiss-book", content: "Thanks be to God." },
+    {},
+  );
+  expect(thanks.notes).toEqual([67, 64, 62, 60]);
+  expect(thanks.harmony).toHaveLength(4);
+  elhbHarmony["dismiss-book"].forEach((chord, i) =>
+    below(thanks.notes[i], chord),
+  );
+});

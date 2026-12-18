@@ -15,6 +15,7 @@
           @change="changeInstrument($event.target.value)"
         >
           <option value="organ">Organ</option>
+          <option value="piano">Piano</option>
           <option value="local">On-device voice</option>
         </select></label
       >

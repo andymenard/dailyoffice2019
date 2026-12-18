@@ -115,6 +115,12 @@ All app response staves use treble clef. The Hopkins officiant’s line is raise
 
 ### Four-part chant
 
-In Chant → Music, enable Four-part chant (SATB) to show the available harmonized settings on two staves: soprano and alto in treble clef, tenor and bass in bass clef. Organ and synthesized voice play each written chord with the same pointed syllables, slurs and note timing used in single-line mode. Common recitation, if selected, transposes all four parts together. Single-line sources are retained in unison.
+In Chant → Music, enable Four-part chant (SATB) to show the available harmonized settings on two staves: soprano and alto in treble clef, tenor and bass in bass clef. Organ, piano and synthesized voice play each written chord with the same pointed syllables, slurs and note timing used in single-line mode. Common recitation, if selected, transposes all four parts together. Single-line sources are retained in unison.
+
+Harmonized responses: the Hopkins suffrage answers ([1869, pp. 46–47](https://static1.squarespace.com/static/5b11858da2772cf01402ee6e/t/5bede0f94fa51a364a12b788/1542316307618/Hopkins-TempleChurch-1869-2ndEd.pdf#page=61)), the 1912 *Evangelical Lutheran Hymn-Book with Tunes* Kyrie ([p. 20](https://hymnary.org/page/fetch/ELHB1912/20/high)) and its “Thanks be to God” ([p. 21](https://hymnary.org/page/fetch/ELHB1912/21/high)), and the Hopkins preces and Amen. Merbecke’s suffrages, salutation and Amen are printed in unison and stay single-line; choose Hopkins under Preces and responses to hear the suffrages in four parts. The priest’s versicles remain single-line, as printed.
+
+### Playback
+
+Chant → Music → Playback offers Organ (default), Piano and On-device voice. The piano uses the Salamander samples credited above.
 
 The available harmony reductions follow the 1940 Anglican chants Goodson 609, Monk 613A and 651, Novello 640, Turton 623, Brown 643, Goss 660 and 680, Corfe 667, and Aldrich 675; the 1916 Goodson C6, Champneys C26, Elvey C30, Anonymous C54, Jones C58 and Humphreys C65; Stainer’s Sebaste opening formulas; and Hopkins’s opening responses and Amen. See the cited scans above. Where an inner voice moves between the soprano notes, the harmonized prose reduction retains the chord at the corresponding written onset. Other adaptations, including the plainsong repertoire and the Bourgeois prose hymn, remain single-line pending verified harmony.

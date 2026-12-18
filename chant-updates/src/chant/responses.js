@@ -1,5 +1,7 @@
 import {
   hopkinsHarmony,
+  hopkinsSuffrages,
+  elhbHarmony,
   harmonyPitch,
   harmonyAccidental,
 } from "./printedHarmony";
@@ -110,17 +112,40 @@ function ferialSuffrage(row) {
   if (leader && /ministerswithrighteousness$/.test(words))
     return { notes: [-67, 64, 64], pointing: ["teous", "ness"] };
   if (!leader && /bless(thine|your)inheritance$/.test(words))
-    return { notes: [-67, 64, 64], pointing: ["ri", "tance"] };
+    return {
+      notes: [-67, 64, 64],
+      pointing: ["ri", "tance"],
+      harmony: "inheritance",
+    };
   if (!leader && /holyspiritfromus$/.test(words))
     return {
       notes: [-67, 67, 67, 64, 66],
       pointing: ["spi", "rit", "from", "us"],
+      harmony: "spirit",
     };
   if (!leader && /defendusby(thy|your)mightypower$/.test(words))
-    return { notes: [-67, 64, 66], pointing: ["pow", "er"] };
+    return { notes: [-67, 64, 66], pointing: ["pow", "er"], harmony: "call" };
   if (!leader && /justiceandtruth$/.test(words))
-    return { notes: [-67, 64, 66], pointing: ["and", "truth"] };
-  return { notes: leader ? [-67, 64, 66] : [-67, 64] };
+    return {
+      notes: [-67, 64, 66],
+      pointing: ["and", "truth"],
+      harmony: "call",
+    };
+  return leader
+    ? { notes: [-67, 64, 66] }
+    : { notes: [-67, 64], harmony: "answer" };
+}
+// Printed chords as alto, tenor and bass pitches, moved with the melody.
+function chords(list, steps = 0, lift = 0, key = 0) {
+  return list?.map((chord) =>
+    chord
+      .split(" ")
+      .map(harmonyPitch)
+      .map((pitch) => {
+        const moved = { step: pitch.step + steps, midi: pitch.midi + lift };
+        return { ...moved, accidental: harmonyAccidental(moved, key, spelled) };
+      }),
+  );
 }
 export function setting(row, choices) {
   const id = row.score,
@@ -137,6 +162,7 @@ export function setting(row, choices) {
     return {
       notes: benedicamus[id],
       label: "Benedicamus · 1912 reply with editorial call",
+      harmony: chords(elhbHarmony[id]),
     };
   if (choice === "early")
     return { notes: [-67, 71, 69, 67], label: "Grace · G", key: 1 };
@@ -156,14 +182,11 @@ export function setting(row, choices) {
   const notes = original.map((n) => n + Math.sign(n) * lift);
   const key = choice === "ferial" ? 1 : 0;
   const steps = lift === 12 ? 7 : lift === 5 ? 3 : 0;
-  const harmony = hopkinsHarmony[id]?.map((chord) =>
-    chord
-      .split(" ")
-      .map(harmonyPitch)
-      .map((pitch) => {
-        const moved = { step: pitch.step + steps, midi: pitch.midi + lift };
-        return { ...moved, accidental: harmonyAccidental(moved, key, spelled) };
-      }),
+  const harmony = chords(
+    suffrage ? hopkinsSuffrages[suffrage.harmony] : hopkinsHarmony[id],
+    steps,
+    lift,
+    key,
   );
   return {
     notes,

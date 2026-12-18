@@ -270,3 +270,44 @@ export const hopkinsHarmony = {
   "pre4-book": ["B3 G3 G2", "C#4 G3 A2", "D4 F#3 D3"],
   amen: ["D4 A3 D3", "D4 B3 G2"],
 };
+
+// The people's answers to the suffrages, Hopkins pp. 46–47, keyed by the
+// melody patterns in responses.js. The priest's versicles remain single-line.
+export const hopkinsSuffrages = {
+  // p. 46, “And grant us Thy salvation”: G recitation, then E.
+  answer: ["E4 B3 E3", "B3 G3 E3"],
+  // p. 46, “when we call upon Thee”: G, E, then F♯ over B major.
+  call: ["E4 B3 E3", "B3 G3 E3", "D#4 B3 B2"],
+  // p. 47, “And bless Thine inheritance”.
+  inheritance: ["E4 B3 E3", "B3 G3 E3", "B3 G3 E3"],
+  // p. 47, “And take not Thy Holy Spirit from us”.
+  spirit: ["E4 B3 E3", "E4 B3 E3", "E4 B3 E3", "B3 G3 E3", "D#4 B3 B2"],
+};
+
+// Evangelical Lutheran Hymn-Book with Tunes, 1912, p. 20: the Kyrie in G,
+// one chord per syllable of each petition.
+const elhbLord = [
+  "G4 D4 G3",
+  "F#4 D4 D3",
+  "E4 B3 E3",
+  "E4 B3 E3",
+  "E4 C4 C3",
+  "D4 A3 D3",
+];
+export const elhbKyrie = [
+  [...elhbLord, "D4 B3 G2"],
+  [
+    "G4 D4 G3",
+    "G4 E4 C3",
+    "G4 D4 G3",
+    "F#4 D4 D3",
+    "G4 B3 E3",
+    "G4 D4 D3",
+    "G4 D4 G2",
+  ],
+  [...elhbLord, "D4 B3 G3"],
+];
+// The same book, p. 21: “Thanks be to God” in C, G E D C.
+export const elhbHarmony = {
+  "dismiss-book": ["C4 G3 E3", "C4 G3 C3", "B3 F3 G2", "C4 E3 C3"],
+};

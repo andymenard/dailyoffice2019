@@ -19,7 +19,7 @@
           v-for="(system, i) in systems"
           :key="i"
           :style="{ width: staffWidth(system.width) }"
-          :viewBox="'0 0 ' + system.width + ' 107'"
+          :viewBox="'0 0 ' + system.width + (fourPart ? ' 211' : ' 107')"
           aria-hidden="true"
           fill="currentColor"
         >
@@ -50,6 +50,15 @@
                 :cx="note.x"
                 :cy="note.y"
                 r="13"
+              />
+              <HarmonyNote
+                v-if="fourPart && note.harmony[0].step !== note.step"
+                :x="
+                  note.x +
+                  (Math.abs(note.harmony[0].step - note.step) === 1 ? 10 : 0)
+                "
+                :step="note.harmony[0].step"
+                :open="k === 6"
               />
               <path
                 :class="{ 'note-sung': isNoteSung(part, k) }"
@@ -90,6 +99,63 @@
             stroke="currentColor"
             stroke-width="1.4"
           />
+          <!-- Tenor and bass on a bass-clef staff, as printed in 1912. -->
+          <g v-if="fourPart" transform="translate(0 104)">
+            <path
+              v-for="n in 5"
+              :key="n"
+              :d="'M0 ' + (16 + n * 10) + 'H' + system.width"
+              stroke="currentColor"
+              stroke-width="1"
+            />
+            <path
+              d="M7 36C7 29 13 26 18 27.5C25 30 25.5 41 18 49C14 53.5 8.5 57.5 3 60.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+            />
+            <circle cx="7.5" cy="36" r="3.2" />
+            <circle cx="28" cy="31" r="1.7" />
+            <circle cx="28" cy="41" r="1.7" />
+            <path
+              v-if="inG"
+              :d="sharp"
+              transform="translate(45 36) scale(.034 -.034)"
+            />
+            <g v-for="(part, j) in system.parts" :key="j">
+              <path
+                v-if="j"
+                :d="'M' + part.start + ' 26v40'"
+                stroke="currentColor"
+                stroke-width="1.4"
+              />
+              <template v-for="(note, k) in part.notes" :key="k">
+                <HarmonyNote
+                  v-for="(voice, v) in note.harmony.slice(1)"
+                  :key="v"
+                  :x="
+                    v && Math.abs(voice.step - note.harmony[1].step) === 1
+                      ? note.x + 10
+                      : note.x
+                  "
+                  :step="voice.step + 12"
+                  :open="k === 6"
+                />
+              </template>
+            </g>
+            <path
+              :d="'M' + (system.width - 1) + ' 26v40'"
+              stroke="currentColor"
+              :stroke-width="i === systems.length - 1 ? 4 : 1.5"
+            />
+            <path
+              v-if="i === systems.length - 1"
+              :d="'M' + (system.width - 7) + ' 26v40'"
+              stroke="currentColor"
+              stroke-width="1.4"
+            />
+          </g>
         </svg>
       </span>
       <span class="control" aria-hidden="true">{{
@@ -103,6 +169,8 @@
 </template>
 <script setup>
 import { kyrieNotes } from "./responses";
+import { elhbKyrie, harmonyPitch } from "./printedHarmony";
+import HarmonyNote from "./HarmonyNote.vue";
 import { watch } from "vue";
 import { ref, onBeforeUnmount, onMounted, computed } from "vue";
 import { displayState } from "@/helpers/displayPreferences";
@@ -119,7 +187,11 @@ import { cNote, staffWidth, unitsPerEm } from "./staffLayout";
 import { clef, sharp, filled, openHead } from "./musicSymbols";
 import { musicPrefs } from "./settings";
 const sound = computed(() =>
-  instrument.value === "local" ? "On-device voice" : "Organ",
+  instrument.value === "local"
+    ? "On-device voice"
+    : instrument.value === "piano"
+      ? "Piano"
+      : "Organ",
 );
 const props = defineProps({ lines: Array });
 const owner = Symbol(),
@@ -129,6 +201,15 @@ const melody = computed(() =>
   kyrieNotes(musicPrefs.responses?.kyrie, tunes.kyrie),
 );
 const inG = computed(() => melody.value.includes(66));
+// The 1912 Kyrie is printed in four parts; the other settings are unison.
+const fourPart = computed(
+  () =>
+    musicPrefs.fourPart && melody.value.join() === kyrieNotes("elhb").join(),
+);
+const chord = (i, k) => elhbKyrie[i][k].split(" ").map(harmonyPitch);
+watch(fourPart, () => {
+  if (playing.value === owner) stop();
+});
 watch(melody, () => {
   if (playing.value === owner) stop();
 });
@@ -153,7 +234,15 @@ async function play() {
               rowEnd: l.content.length,
             },
           ],
-          noteMap: notes.map((_, k) => [{ group: i, note: k }]),
+          noteMap: notes.map((midi, k) => [
+            {
+              group: i,
+              note: k,
+              midi,
+              ...(fourPart.value ? { harmony: chord(i, k) } : {}),
+            },
+          ]),
+          fourPart: fourPart.value,
         };
       }),
     );
@@ -222,6 +311,8 @@ const systems = computed(() => {
         word,
         width: Math.max(17, ctx.measureText(word).width),
         y: 76 - 5 * cNote(pitch).step,
+        step: cNote(pitch).step,
+        ...(fourPart.value ? { harmony: chord(i, k) } : {}),
         ...spans[k],
       };
     });

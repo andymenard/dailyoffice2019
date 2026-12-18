@@ -1,4 +1,5 @@
-import { strike } from "./organ";
+import { strike as organStrike } from "./organ";
+import { loadPiano, strike as pianoStrike } from "./piano";
 // Sounding pitches. Canticle formulas sound in the key they are written in.
 // The short responses are written in C major (no key signature). Negative
 // values mark a recitation. The sample illustrates pitch, not the free
@@ -62,13 +63,12 @@ pair("dismiss", [
 import { chantPulse, phrase, sampleRate, sing } from "./localSinger";
 import { targetFor } from "./noteMap";
 export function normaliseInstrument(value) {
-  return value === "local" ? "local" : "organ";
+  return ["local", "piano"].includes(value) ? value : "organ";
 }
 export const instrument = shallowRef("organ");
 try {
   const saved = localStorage.getItem("chantInstrument");
   instrument.value = normaliseInstrument(saved);
-  if (saved === "piano") localStorage.setItem("chantInstrument", "organ");
 } catch {}
 export function changeInstrument(value) {
   if (!["local", "organ", "piano"].includes(value)) return;
@@ -256,6 +256,12 @@ function startCues(cues, end, token, base, noteCues = [], owner = null) {
   };
   cueFrame = requestAnimationFrame(tick);
 }
+// The selected keyboard sound, with any piano samples it needs loaded.
+async function keyboard(pitches) {
+  if (instrument.value !== "piano") return organStrike;
+  await loadPiano(context, pitches.filter(Boolean).map(Math.abs));
+  return pianoStrike;
+}
 export async function preview(id, owner, melody = tunes[id], localLines) {
   const wasPlaying = playing.value === owner;
   stop();
@@ -288,9 +294,13 @@ export async function preview(id, owner, melody = tunes[id], localLines) {
         );
         return;
       }
-      // Organ: follow the written note onsets and pointed syllables.
+      // Organ or piano: follow the written note onsets and pointed syllables.
       const plan = buildPlan(localLines, offset + 12, 1600);
       if (plan.notes.length) {
+        const strike = await keyboard(
+          plan.notes.flatMap((note) => [note.midi, ...(note.harmony || [])]),
+        );
+        if (token !== generation) return;
         await context.resume();
         if (token !== generation) return;
         const base = context.currentTime + 0.06;
@@ -329,6 +339,8 @@ export async function preview(id, owner, melody = tunes[id], localLines) {
     }
     // Fallback for a melody without syllable data: play its notes in order.
     const notes = melody.map((n) => Math.sign(n) * (Math.abs(n) + offset));
+    const strike = await keyboard(notes.filter(Boolean).map(Math.abs));
+    if (token !== generation) return;
     await context.resume();
     if (token !== generation) return;
     const base = context.currentTime + 0.08;
