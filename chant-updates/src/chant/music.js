@@ -1204,13 +1204,28 @@ export function prepare(modules, role, options = {}) {
     }
     return {
       ...mod,
-      lines: complete(
-        lines.map((row, i) => {
-          const part = row.chantPart || (row.score && groupOf(row.score));
-          return off.has(part) ? original[i] : row;
-        }),
-        options,
+      lines: creditOnce(
+        complete(
+          lines.map((row, i) => {
+            const part = row.chantPart || (row.score && groupOf(row.score));
+            return off.has(part) ? original[i] : row;
+          }),
+          options,
+        ),
       ),
     };
   });
+}
+// Name a setting once under each heading: a staff whose setting has the
+// same name as the one before it in the section shows no caption.
+function creditOnce(lines) {
+  let last = null;
+  for (const row of lines) {
+    if (/heading/.test(row.line_type)) last = null;
+    const name = row.formula?.name;
+    if (!name) continue;
+    if (name === last) row.formula = { ...row.formula, sameName: true };
+    last = name;
+  }
+  return lines;
 }

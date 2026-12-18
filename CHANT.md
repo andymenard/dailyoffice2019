@@ -51,6 +51,8 @@ To check coverage, save https://api.dailyoffice2019.com/api/v1/canticles as cant
 
 ### Choosing what to sing
 
+In four-part chant the accent ticks are drawn under both staves. A setting’s name is shown once under each heading; following staves in the same setting are not captioned again.
+
 **Chant → Music** shows the everyday choices first: playback, four-part harmony, word highlighting and the psalm style. Everything else (what to chant, canticle book, common reciting note, Anglican and St. Bernard chant choices, preces and responses, and individual canticles) is under **Advanced settings**, which also has **Restore default settings**.
 
 By default the app follows *The Book of Common Praise* (Canada, 1938) wherever it has a setting: its Venite, Jubilate, Magnificat and Nunc dimittis chants, and Barnby’s preces, salutation, suffrages and Amen. Canticles the 1938 book does not set fall back to the other books as before. Choices saved under the earlier defaults (canticle book and responses) are reset once to these defaults; other saved choices are kept.

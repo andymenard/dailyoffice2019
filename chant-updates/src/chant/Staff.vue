@@ -8,7 +8,10 @@
     }"
   >
     <figcaption
-      v-if="(formula && !formula.response) || titles[score] || polyphonic"
+      v-if="
+        !formula?.sameName &&
+        ((formula && !formula.response) || titles[score] || polyphonic)
+      "
     >
       {{
         formula?.response

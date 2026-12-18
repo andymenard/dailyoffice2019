@@ -181,6 +181,15 @@
         stroke="currentColor"
         stroke-width="1"
       />
+      <!-- The accent ticks again under the bass staff. -->
+      <path
+        v-for="(g, i) in layout.groups.filter((g) => g.cue || g.optional)"
+        :key="'lower-tick' + i"
+        :d="'M' + g.x + ' 89v11'"
+        stroke="currentColor"
+        stroke-width="2"
+        :stroke-dasharray="g.optional ? '3 2' : undefined"
+      />
       <!-- Bass (F) clef: the curl starts on the F line, the fourth from the
            bottom, with the two dots either side of it. -->
       <path
