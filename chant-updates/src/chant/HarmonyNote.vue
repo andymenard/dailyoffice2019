@@ -6,7 +6,7 @@
     <path
       v-for="ledger in ledgers"
       :key="ledger"
-      :d="`M-11 ${ledger}h22`"
+      :d="recite ? `M-19 ${ledger}h38` : `M-11 ${ledger}h22`"
       stroke="currentColor"
       stroke-width="1"
     />

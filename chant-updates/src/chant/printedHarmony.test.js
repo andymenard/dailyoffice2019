@@ -266,3 +266,17 @@ it("carries Medley's tenor passing C through transposition and playback", async 
   expect(wrapper.findAll("path[fill='none']").length).toBeGreaterThan(0);
   expect(wrapper.html()).toContain("Q");
 });
+
+it("draws a ledger line wider than a reciting note on it", () => {
+  // Brown 643: the tenor recites on middle C, one ledger line above the
+  // bass staff. A ledger no wider than the box would be hidden under it.
+  const score = written("brown");
+  const view = mount(Formula, {
+    props: { score, layout: staffLayout(score), fourPart: true },
+  });
+  const ledgers = view
+    .findAll("path")
+    .map((p) => p.attributes("d") || "")
+    .filter((d) => /h38$/.test(d));
+  expect(ledgers.length).toBeGreaterThan(0);
+});

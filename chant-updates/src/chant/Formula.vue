@@ -74,7 +74,11 @@
         <path
           v-for="(ledger, k) in ledgers(note.step)"
           :key="'l' + k"
-          :d="'M' + (note.x - 11) + ' ' + ledger + 'h22'"
+          :d="
+            g.recite
+              ? 'M' + (note.x - 19) + ' ' + ledger + 'h38'
+              : 'M' + (note.x - 11) + ' ' + ledger + 'h22'
+          "
           stroke="currentColor"
           stroke-width="1"
         />
