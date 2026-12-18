@@ -22,8 +22,11 @@ import {
   anglicanChants,
   CATHEDRAL,
 } from "./repertoire";
+// Bumped when the defaults change, so saved choices made under the old
+// defaults give way to the new ones once.
+const DEFAULTS = 1938;
 export const musicPrefs = reactive({
-  book: "mixed",
+  book: "1938",
   overrides: {},
   responses: {},
   disabled: [],
@@ -43,8 +46,9 @@ try {
     musicPrefs.disabled = pref.disabled.filter(
       (key) => typeof key === "string",
     );
-  musicPrefs.responses = readResponses(pref.responses);
-  if (Object.hasOwn(books, pref.book)) musicPrefs.book = pref.book;
+  const current = pref.defaults === DEFAULTS;
+  if (current) musicPrefs.responses = readResponses(pref.responses);
+  if (current && Object.hasOwn(books, pref.book)) musicPrefs.book = pref.book;
   musicPrefs.gregorian = pref.gregorian === true;
   if (psalmModes.includes(pref.mode)) musicPrefs.mode = pref.mode;
   musicPrefs.anglican = pref.anglican === true && !musicPrefs.gregorian;
@@ -81,7 +85,12 @@ watch(musicPrefs, (p) => {
   try {
     localStorage.setItem(
       "office-music-v1",
-      JSON.stringify({ ...p, psalter: undefined, publishedKeyDefault: true }),
+      JSON.stringify({
+        ...p,
+        psalter: undefined,
+        publishedKeyDefault: true,
+        defaults: DEFAULTS,
+      }),
     );
   } catch {}
 });

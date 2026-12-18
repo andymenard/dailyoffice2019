@@ -115,7 +115,7 @@ it("remembers the optional common pitch and four-part setting", async () => {
         .find((label) => label.text().includes(name))
         .get("input");
     await toggle("Common reciting note").setValue(true);
-    await toggle("Four-part chant").setValue(true);
+    await toggle("Four-part harmony").setValue(true);
     expect(JSON.parse(localStorage.getItem("office-music-v1"))).toMatchObject({
       publishedKeyDefault: true,
       commonRecitation: true,
@@ -154,7 +154,9 @@ it("harmonizes the Hopkins suffrages, the 1912 Kyrie and the 1912 dismissal repl
     expect(hop.harmony, text).toHaveLength(hop.notes.length);
     hop.notes.forEach((n, i) => below(Math.abs(n), hopkinsSuffrages[kind][i]));
     // Merbecke's suffrages are printed in unison.
-    expect(setting(row(text), {})?.harmony).toBeUndefined();
+    expect(
+      setting(row(text), { suffrages: "office" })?.harmony,
+    ).toBeUndefined();
   }
   // The priest's versicles stay single-line.
   expect(
@@ -175,7 +177,7 @@ it("harmonizes the Hopkins suffrages, the 1912 Kyrie and the 1912 dismissal repl
   );
 });
 
-it("uses the harmonized Hopkins suffrages in four-part mode unless another setting is chosen", async () => {
+it("sings harmonized suffrages in four-part mode unless another setting is chosen", async () => {
   const { effectiveResponses, setting } = await import("./responses");
   const row = {
     content: "And grant us your salvation.",
@@ -183,8 +185,10 @@ it("uses the harmonized Hopkins suffrages in four-part mode unless another setti
     score: "merbecke",
   };
   expect(effectiveResponses({}, false)).toEqual({});
-  expect(effectiveResponses({}, true).suffrages).toBe("ferial");
-  expect(setting(row, effectiveResponses({}, true)).harmony).toHaveLength(2);
+  // The default, Barnby's 1938 suffrages, is printed in harmony.
+  expect(effectiveResponses({}, true)).toEqual({});
+  expect(setting(row, {}).label).toMatch(/Barnby/);
+  expect(setting(row, {}).harmony?.length).toBeGreaterThan(0);
   for (const chosen of ["office", "plain", "centred"])
     expect(effectiveResponses({ suffrages: chosen }, true).suffrages).toBe(
       chosen,

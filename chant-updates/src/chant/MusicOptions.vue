@@ -19,51 +19,14 @@
           <option value="local">On-device voice</option>
         </select></label
       >
-      <p v-if="instrument === 'local'">
-        The voice follows the printed cues. Italics carry several notes on one
-        syllable. Pitch changes keep the same tempo.
-      </p>
       <label class="singalong-option">
-        <span>Singalong highlighting</span>
-        <input type="checkbox" v-model="p.singalong" />
-      </label>
-      <p>
-        Bolds each word as its syllable is sung or played. Works with both the
-        on-device voice and the organ.
-      </p>
-      <label class="singalong-option">
-        <span>Common reciting note</span>
-        <input type="checkbox" v-model="p.commonRecitation" />
-      </label>
-      <p>
-        Moves every canticle and psalm tone so it starts reciting on C. A chant
-        that would climb too high recites on the C an octave lower. The default
-        uses each chant’s printed key.
-      </p>
-      <label class="singalong-option">
-        <span>Four-part chant (SATB)</span>
+        <span>Four-part harmony (SATB)</span>
         <input type="checkbox" v-model="p.fourPart" />
       </label>
-      <p>
-        Shows and plays the four voices of available printed harmonies.
-        Single-line settings remain in unison.
-      </p>
-      <label
-        >Canticle book<select
-          aria-label="Canticle book"
-          v-model="p.book"
-          @change="p.overrides = {}"
-        >
-          <option v-for="(title, k) in books" :value="k" :key="k">
-            {{ title }}
-          </option>
-        </select></label
-      >
-      <p>
-        Choose a preferred book. Where a setting is unavailable, the source
-        shown is for the same canticle in another collection. Changing books
-        resets individual canticle choices.
-      </p>
+      <label class="singalong-option">
+        <span>Highlight words as they are sung</span>
+        <input type="checkbox" v-model="p.singalong" />
+      </label>
       <div class="radios">
         <strong>Psalms</strong
         ><label
@@ -77,145 +40,183 @@
           Anglican</label
         >
       </div>
-      <label v-if="p.anglican"
-        >Anglican chant<select v-model="p.chant">
-          <option value="auto">Automatic · a different chant each psalm</option>
-          <option value="cathedral">
-            The Cathedral Psalter (1890) · its chant for each psalm
-          </option>
-          <option v-for="key in anglicanChants" :key="key" :value="key">
-            {{ catalog[key][0] }}
-          </option>
-        </select></label
-      >
-      <p v-if="p.anglican">
-        Single chants with their printed four-part harmony. Turn on SATB to see
-        and hear all four voices. The pointing of the psalms is editorial.
+      <p class="defaults-note">
+        Canticles and responses follow the Book of Common Praise (Canada, 1938)
+        wherever it has a setting.
       </p>
-      <p v-if="p.anglican && p.chant === 'cathedral'">
-        The single and double chants appointed in The Cathedral Psalter (New
-        York, 1890), transcribed so far for Psalms 1–29; later psalms use the
-        automatic choice. Where the book gives a chant by a composer who died
-        after 1901, another chant it prints for that psalm is used.
-      </p>
-      <label v-if="p.gregorian"
-        >St. Bernard tone<select v-model="p.mode">
-          <option value="auto">Automatic · first appointed psalm</option>
-          <option v-for="mode in psalmModes" :key="mode" :value="mode">
-            {{ catalog[mode][0] }}
-          </option>
-        </select></label
-      >
-      <div v-if="p.gregorian" class="psalter-source">
-        <label>
-          St. Bernard printed pointing
-          <input
-            type="file"
-            accept="application/pdf,.pdf"
-            :disabled="importing"
-            @change="loadPsalter"
-          />
-        </label>
-        <p v-if="p.psalter">Printed cues loaded on this device.</p>
-        <p v-if="status" role="status">{{ status }}</p>
-        <button
-          v-if="p.psalter"
-          type="button"
-          :disabled="importing"
-          @click="clearPsalter"
-        >
-          Clear printed pointing
-        </button>
-        <p>
-          Choose the
-          <a
-            href="https://sttims.squarespace.com/s/Bernard-PSALTER-2-3.pdf"
-            target="_blank"
-            rel="noopener"
-            >St. Bernard Psalter PDF</a
-          >. Automatic tone selection follows the imported print where a verse
-          matches. Other verses use automatic pointing.
-        </p>
-      </div>
-      <details>
-        <summary>Preces and responses</summary>
-        <p>
-          Choose each part independently. The 2019 words stay the same when you
-          change music or canticle books.
-        </p>
-        <label v-for="[key, title, choices] in responseGroups" :key="key">
-          {{ title }}
-          <select
-            :aria-label="title + ' setting'"
-            :value="
-              effectiveResponses(p.responses, p.fourPart)[key] ||
-              defaults[key] ||
-              'office'
-            "
-            @change="setResponse(key, $event.target.value)"
+      <details class="advanced">
+        <summary>Advanced settings</summary>
+        <label
+          >Canticle book<select
+            aria-label="Canticle book"
+            v-model="p.book"
+            @change="p.overrides = {}"
           >
-            <option v-if="!duplicate(key)" value="office">
-              {{ officeLabels[key] || "Office setting" }}
+            <option v-for="(title, k) in books" :value="k" :key="k">
+              {{ title }}
             </option>
-            <option v-for="(label, id) in choices" :key="id" :value="id">
-              {{ label }}
-            </option>
-          </select>
+          </select></label
+        >
+        <p>
+          Choose a preferred book. Where a setting is unavailable, the source
+          shown is for the same canticle in another collection. Changing books
+          resets individual canticle choices.
+        </p>
+        <label class="singalong-option">
+          <span>Common reciting note</span>
+          <input type="checkbox" v-model="p.commonRecitation" />
         </label>
         <p>
-          The collect tone follows the 2019 Altar Book. Its cadences follow
-          punctuation and may need adjustment when spoken phrasing differs. The
-          1912 Kyrie and dismissal response come from the Evangelical Lutheran
-          Hymn Book. The dismissal call and Easter extensions are editorial.
-          Hopkins follows the ferial service at Temple Church. The C version
-          keeps a common reciting pitch. Merbecke follows the 1550 Mattins. Both
-          use adapted pointing.
+          Moves every canticle and psalm tone so it starts reciting on C. A
+          chant that would climb too high recites on the C an octave lower. The
+          default uses each chant’s printed key.
         </p>
-        <button
-          v-if="Object.keys(p.responses).length"
-          type="button"
-          @click="p.responses = {}"
-        >
-          Reset responses
-        </button>
-      </details>
-      <details>
-        <summary>Mix and match canticles</summary>
-        <label v-for="[title, id] in songs" :key="id"
-          >{{ title }}
-          <select
-            :disabled="choices(id).length === 1"
-            :aria-label="title + ' melody'"
-            :value="p.overrides[id] || ''"
-            @change="override(id, $event.target.value)"
-          >
-            <option value="">
-              Default · {{ catalog[selection(id, { book: p.book })][0] }}
+        <label v-if="p.anglican"
+          >Anglican chant<select v-model="p.chant">
+            <option value="auto">
+              Automatic · a different chant each psalm
             </option>
-            <option
-              v-for="key in choices(id).filter(
-                (k) =>
-                  k !== selection(id, { book: p.book }) ||
-                  p.overrides[id] === k,
-              )"
-              :value="key"
-              :key="key"
-            >
+            <option value="cathedral">
+              The Cathedral Psalter (1890) · its chant for each psalm
+            </option>
+            <option v-for="key in anglicanChants" :key="key" :value="key">
               {{ catalog[key][0] }}
             </option>
           </select></label
         >
-        <button v-if="count" type="button" @click="p.overrides = {}">
-          Reset individual choices
+        <p v-if="p.anglican">
+          Single chants with their printed four-part harmony. Turn on SATB to
+          see and hear all four voices. The pointing of the psalms is editorial.
+        </p>
+        <p v-if="p.anglican && p.chant === 'cathedral'">
+          The single and double chants appointed in The Cathedral Psalter (New
+          York, 1890), transcribed so far for Psalms 1–29; later psalms use the
+          automatic choice. Where the book gives a chant by a composer who died
+          after 1901, another chant it prints for that psalm is used.
+        </p>
+        <label v-if="p.gregorian"
+          >St. Bernard tone<select v-model="p.mode">
+            <option value="auto">Automatic · first appointed psalm</option>
+            <option v-for="mode in psalmModes" :key="mode" :value="mode">
+              {{ catalog[mode][0] }}
+            </option>
+          </select></label
+        >
+        <div v-if="p.gregorian" class="psalter-source">
+          <label>
+            St. Bernard printed pointing
+            <input
+              type="file"
+              accept="application/pdf,.pdf"
+              :disabled="importing"
+              @change="loadPsalter"
+            />
+          </label>
+          <p v-if="p.psalter">Printed cues loaded on this device.</p>
+          <p v-if="status" role="status">{{ status }}</p>
+          <button
+            v-if="p.psalter"
+            type="button"
+            :disabled="importing"
+            @click="clearPsalter"
+          >
+            Clear printed pointing
+          </button>
+          <p>
+            Choose the
+            <a
+              href="https://sttims.squarespace.com/s/Bernard-PSALTER-2-3.pdf"
+              target="_blank"
+              rel="noopener"
+              >St. Bernard Psalter PDF</a
+            >. Automatic tone selection follows the imported print where a verse
+            matches. Other verses use automatic pointing.
+          </p>
+        </div>
+        <details>
+          <summary>Preces and responses</summary>
+          <p>
+            Choose each part independently. The 2019 words stay the same when
+            you change music or canticle books.
+          </p>
+          <label v-for="[key, title, choices] in responseGroups" :key="key">
+            {{ title }}
+            <select
+              :aria-label="title + ' setting'"
+              :value="
+                effectiveResponses(p.responses, p.fourPart)[key] ||
+                defaults[key] ||
+                'office'
+              "
+              @change="setResponse(key, $event.target.value)"
+            >
+              <option v-if="!duplicate(key)" value="office">
+                {{ officeLabels[key] || "Office setting" }}
+              </option>
+              <option v-for="(label, id) in choices" :key="id" :value="id">
+                {{ label }}
+              </option>
+            </select>
+          </label>
+          <p>
+            The collect tone follows the 2019 Altar Book. Its cadences follow
+            punctuation and may need adjustment when spoken phrasing differs.
+            The 1912 Kyrie and dismissal response come from the Evangelical
+            Lutheran Hymn Book. The dismissal call and Easter extensions are
+            editorial. Hopkins follows the ferial service at Temple Church. The
+            C version keeps a common reciting pitch. Merbecke follows the 1550
+            Mattins. Both use adapted pointing.
+          </p>
+          <button
+            v-if="Object.keys(p.responses).length"
+            type="button"
+            @click="p.responses = {}"
+          >
+            Reset responses
+          </button>
+        </details>
+        <details>
+          <summary>Mix and match canticles</summary>
+          <label v-for="[title, id] in songs" :key="id"
+            >{{ title }}
+            <select
+              :disabled="choices(id).length === 1"
+              :aria-label="title + ' melody'"
+              :value="p.overrides[id] || ''"
+              @change="override(id, $event.target.value)"
+            >
+              <option value="">
+                Default · {{ catalog[selection(id, { book: p.book })][0] }}
+              </option>
+              <option
+                v-for="key in choices(id).filter(
+                  (k) =>
+                    k !== selection(id, { book: p.book }) ||
+                    p.overrides[id] === k,
+                )"
+                :value="key"
+                :key="key"
+              >
+                {{ catalog[key][0] }}
+              </option>
+            </select></label
+          >
+          <button v-if="count" type="button" @click="p.overrides = {}">
+            Reset individual choices
+          </button>
+        </details>
+        <p>
+          An overline marks a line on the reciting pitch. Bold matches a tick
+          below the staff. Italics join two or more notes on one syllable.
+          Follow a dashed slur only when the syllable is italic. A solid
+          underline joins syllables on one pitch. A dotted underline matches a
+          parenthesized note with a dashed tick. The organ follows the same
+          syllables as the voice.
+        </p>
+        <button type="button" @click="resetAll">
+          Restore default settings
         </button>
       </details>
-      <p>
-        An overline marks a line on the reciting pitch. Bold matches a tick
-        below the staff. Italics join two or more notes on one syllable. Follow
-        a dashed slur only when the syllable is italic. A solid underline joins
-        syllables on one pitch. A dotted underline matches a parenthesized note
-        with a dashed tick. The organ follows the same syllables as the voice.
-      </p>
     </div>
   </component>
 </template>
@@ -240,6 +241,21 @@ import {
   choices,
   anglicanChants,
 } from "./repertoire";
+// Back to the 1938 defaults; what to chant and playback stay as chosen.
+function resetAll() {
+  Object.assign(p, {
+    book: "1938",
+    overrides: {},
+    responses: {},
+    gregorian: false,
+    anglican: false,
+    mode: "auto",
+    chant: "auto",
+    commonRecitation: false,
+    fourPart: false,
+    singalong: true,
+  });
+}
 const psalmStyle = computed({
   get: () => (p.anglican ? "anglican" : p.gregorian ? "gregorian" : "simple"),
   set: (value) => {
@@ -340,6 +356,15 @@ summary {
 }
 .options details summary {
   padding-left: 0;
+}
+.advanced {
+  margin-top: 0.6rem;
+}
+.advanced > summary {
+  font-weight: 600;
+}
+.advanced details {
+  margin-inline-start: 0.6rem;
 }
 select,
 button {

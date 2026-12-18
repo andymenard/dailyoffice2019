@@ -14,6 +14,8 @@ function pair(a, b, name = "Preces") {
       },
     ],
     "leader",
+    // The office setting in C, not the 1938 default.
+    { responses: { preces: "ferial", suffrages: "office" } },
   )[0]
     .lines.slice(1)
     .map((l) => l.localLines[0]);

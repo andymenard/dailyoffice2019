@@ -56,10 +56,14 @@ const benedicamus = {
   "easter-reply": [-67, 0, 67, 64, 62, 60],
   "reply-easter": [67, 64, 62, 60, 0, -60],
 };
+// The defaults follow the Book of Common Praise (Canada, 1938) wherever it
+// has a setting: Barnby's preces, salutation, suffrages and Amen.
 export const defaults = {
-  preces: "ferial",
+  preces: "modern",
+  sal: "modern",
+  suffrages: "modern",
+  amen: "modern",
   kyrie: "elhb",
-  sal: "merbecke",
   dismiss: "elhb",
   grace: "early",
   collect: "collect",
@@ -103,7 +107,7 @@ export const responseGroups = [
 // Merbecke's suffrages are printed in unison. In four-part mode, unless a
 // setting was chosen, use Hopkins, whose answers are printed in harmony.
 export function effectiveResponses(responses = {}, fourPart = false) {
-  return fourPart && !responses.suffrages
+  return fourPart && !responses.suffrages && !defaults.suffrages
     ? { ...responses, suffrages: "ferial" }
     : responses;
 }

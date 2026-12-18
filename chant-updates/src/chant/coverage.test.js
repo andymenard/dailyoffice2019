@@ -97,7 +97,10 @@ it("keeps the two sides of the Preces separate", () => {
       content: "And our mouth shall proclaim your praise.",
     },
   ];
-  const get = (role) => prepare([{ name: "Preces", lines }], role)[0].lines;
+  const get = (role) =>
+    prepare([{ name: "Preces", lines }], role, {
+      responses: { preces: "ferial" },
+    })[0].lines;
   expect(get("book")[0].localLines).toBeUndefined();
   const pair = get("leader");
   expect(pair.map((l) => l.localLines[0].text)).toEqual(

@@ -51,9 +51,13 @@ To check coverage, save https://api.dailyoffice2019.com/api/v1/canticles as cant
 
 ### Choosing what to sing
 
+**Chant → Music** shows the everyday choices first: what to chant, playback, four-part harmony, word highlighting and the psalm style. Everything else (canticle book, common reciting note, Anglican and St. Bernard chant choices, preces and responses, and individual canticles) is under **Advanced settings**, which also has **Restore default settings**.
+
+By default the app follows *The Book of Common Praise* (Canada, 1938) wherever it has a setting: its Venite, Jubilate, Magnificat and Nunc dimittis chants, and Barnby’s preces, salutation, suffrages and Amen. Canticles the 1938 book does not set fall back to the other books as before. Choices saved under the earlier defaults (canticle book and responses) are reset once to these defaults; other saved choices are kept.
+
 Open **Chant → Music → What to chant**. Choose **All off** and check the parts you want. Expand **Canticles** to select individual songs. The app keeps the text and your saved melodies. The Officiant view includes music for the leader. People can follow the leader’s words and sing their own responses. Standalone Amens have their own switch.
 
-**Preces and responses** selects melodies separately. The Hopkins option follows the printed changes of pitch. The centred version is a transposition. Set playback to **As written** to hear the displayed key. The synthesized voice follows the displayed concert pitch. The plainsong adaptations use practical reciting pitches.
+**Advanced settings → Preces and responses** selects melodies separately. The Hopkins option follows the printed changes of pitch. The centred version is a transposition. Set playback to **As written** to hear the displayed key. The synthesized voice follows the displayed concert pitch. The plainsong adaptations use practical reciting pitches.
 
 ### Source checks for the short prayers
 
