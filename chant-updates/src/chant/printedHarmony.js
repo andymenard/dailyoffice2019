@@ -1,0 +1,272 @@
+// Alto, tenor and bass from the printed four-part settings. One triple for
+// each notated soprano pitch, including the recitation at each half-verse.
+// The prose adaptation retains the chords at the melody's printed onsets.
+// Source page numbers correspond to the scans referenced in CHANT.md.
+const goodson = [
+  "E4 C4 C3",
+  "G4 C4 E3",
+  "G4 C4 E3",
+  "F4 C4 F3",
+  "F4 D4 D3",
+  "F4 G3 B2",
+  "E4 G3 C3",
+  "D4 G3 G3",
+  "D4 G3 G3",
+  "E4 G3 C3",
+];
+export const printedHarmony = {
+  venite: goodson, // The Hymnal 1940, 609, p. 705 scan.
+  goodson16: goodson, // The Hymnal 1916, C6 (same harmony).
+  jones: [
+    // The Hymnal 1916, C58, p. 758 (sustained chord reduction).
+    "D4 A3 F#3",
+    "C#4 A3 E3",
+    "D4 A3 D3",
+    "C#4 A3 A3",
+    "D4 B3 G3",
+    "G4 G3 E3",
+    "F#4 A3 D3",
+    "D4 A3 D3",
+    "C#4 G3 A2",
+    "D4 F#3 D3",
+  ],
+  humphreys: [
+    // The Hymnal 1916, C65, p. 762 (sustained chord reduction).
+    "E4 G3 C3",
+    "E4 G3 E3",
+    "E4 G3 C3",
+    "D4 G3 G3",
+    "D4 G3 G3",
+    "F4 C4 A3",
+    "E4 G3 E3",
+    "D4 G3 G3",
+    "D4 G3 G3",
+    "E4 G3 C3",
+  ],
+  te: [
+    // The Hymnal 1940, 613A, p. 708 scan.
+    "D4 Bb3 Bb2",
+    "Bb3 Bb3 G3",
+    "Bb3 Bb3 G3",
+    "Bb3 Bb3 D3",
+    "Eb4 Bb3 Eb3",
+    "Eb4 C4 C3",
+    "D4 Bb3 G3",
+    "C4 G3 Eb3",
+    "C4 F3 F3",
+    "D4 F3 Bb2",
+  ],
+  ben: [
+    // The Hymnal 1940, 640, p. 717 scan.
+    "Eb4 C4 Ab3",
+    "Eb4 Ab3 Ab3",
+    "E4 Bb3 G3",
+    "F4 C4 F3",
+    "Eb4 Ab3 C3",
+    "Db4 Ab3 Db3",
+    "F4 Ab3 Bb2",
+    "Eb4 Ab3 Eb3",
+    "Db4 G3 Eb3",
+    "C4 Ab3 Ab2",
+  ],
+  mag: [
+    // The Hymnal 1916, C30, p. 744.
+    "D4 Bb3 Bb2",
+    "F4 Bb3 Bb3",
+    "F4 A3 F3",
+    "D4 Bb3 G3",
+    "Eb4 Bb3 Eb3",
+    "Eb4 C4 C3",
+    "D4 F3 Bb2",
+    "C4 F3 F3",
+    "C4 F3 F3",
+    "D4 F3 Bb2",
+  ],
+  nunc: [
+    // The Hymnal 1916, C54, p. 755.
+    "F4 A3 F3",
+    "F4 C4 F3",
+    "F4 D4 F3",
+    "F4 Eb4 F3",
+    "F4 D4 Bb2",
+    "E4 Bb3 C3",
+    "D4 A3 D3",
+    "D4 G3 Bb2",
+    "C4 G3 C3",
+    "C4 A3 F2",
+  ],
+  champneys: [
+    // The Hymnal 1916, C26, p. 742.
+    "D4 G3 G3",
+    "E4 B3 E3",
+    "A4 E4 C3",
+    "F#4 D4 D3",
+    "G4 D4 B2",
+    "G4 G3 E3",
+    "E4 C4 C3",
+    "D4 B3 D3",
+    "D4 A3 D3",
+    "D4 B3 G2",
+  ],
+  phos: [
+    // Sebaste, 1917, 241. The opening phrases used in the app.
+    "Eb4 Bb3 Eb3",
+    "F4 C4 Eb3",
+    "F4 Bb3 D3",
+    "Eb4 Bb3 Eb3",
+    "Eb4 Ab3 Ab3",
+    "Eb4 Bb3 G3",
+    "Eb4 Bb3 G3",
+    "Eb4 Bb3 C3",
+    "Eb4 A3 F3",
+    "D4 Bb3 Bb2",
+  ],
+  brown: [
+    // The Hymnal 1940, 643, p. 721 scan.
+    "F4 C4 F3",
+    "G4 C4 E3",
+    "E4 G3 C3",
+    "F4 A3 F3",
+    "F4 A3 D3",
+    "E4 C4 A2",
+    "D4 Bb3 Bb2",
+    "C4 G3 C3",
+    "C4 Bb3 C3",
+    "C4 A3 F2",
+  ],
+  turton: [
+    // The Hymnal 1940, 623, p. 712 scan.
+    "D4 B3 G3",
+    "E4 C4 C3",
+    "D4 A3 D3",
+    "B3 G3 E3",
+    "C4 G3 C3",
+    "C4 A3 A2",
+    "D4 G3 B2",
+    "E4 G3 C3",
+    "D4 F#3 D3",
+    "B3 G3 G2",
+  ],
+  monk651: [
+    // The Hymnal 1940, 651, p. 722 scan.
+    "E4 C4 C3",
+    "C4 C4 A3",
+    "C4 C4 A3",
+    "C4 C4 E3",
+    "F4 C4 F3",
+    "F4 D4 D3",
+    "E4 C4 A3",
+    "D4 A3 F3",
+    "D4 G3 G3",
+    "E4 G3 C3",
+  ],
+  corfe: [
+    // The Hymnal 1940, 667, p. 729 scan.
+    "F4 C4 F3",
+    "E4 C4 C3",
+    "D4 A3 D3",
+    "E4 C4 C3",
+    "F4 C4 F3",
+    "G4 C4 E3",
+    "F4 C4 F3",
+    "F4 D4 Bb2",
+    "E4 C4 C3",
+    "F4 A3 F3",
+  ],
+  aldrich: [
+    // The Hymnal 1940, 675, p. 731 scan.
+    "G4 D4 G3",
+    "E4 C4 A3",
+    "E4 G#3 E3",
+    "E4 A3 A2",
+    "D#4 F#3 B2",
+    "E4 E3 C3",
+    "B3 G3 E3",
+    "D4 A3 D3",
+    "D4 A3 D3",
+    "D4 B3 G2",
+  ],
+  goss: [
+    // The Hymnal 1940, 680, p. 733 scan.
+    "D4 B3 G3",
+    "D4 G3 G3",
+    "D4 A3 F#3",
+    "C4 G3 E3",
+    "D4 F#3 D3",
+    "E4 E3 C3",
+    "D4 G3 B2",
+    "C4 A3 A2",
+    "C4 A3 A2",
+    "B3 D3 G2",
+  ],
+  goss660: [
+    // The Hymnal 1940, 660, first strain, p. 727 scan.
+    "D4 B3 G3",
+    "D4 D4 G3",
+    "D4 B3 B2",
+    "C4 G3 C3",
+    "C4 A3 A2",
+    "D4 G3 B2",
+    "D4 F#3 D3",
+    "D4 G3 G3",
+    "G4 G3 E3",
+    "F#4 A3 D3",
+  ],
+  goss660b: [
+    // The second strain on the same page.
+    "D4 F#3 D3",
+    "D4 F#3 B2",
+    "D4 F#3 D3",
+    "B3 G3 E3",
+    "E4 A3 A2",
+    "G4 D4 B2",
+    "E4 C4 C3",
+    "D4 B3 D3",
+    "D4 A3 D3",
+    "D4 B3 G2",
+  ],
+};
+
+const letters = "CDEFGAB";
+const naturals = [0, 2, 4, 5, 7, 9, 11];
+export function harmonyPitch(name) {
+  const [, letter, accidental, octaveText] = /^([A-G])([#b]?)([2-5])$/.exec(
+    name,
+  );
+  const degree = letters.indexOf(letter);
+  const octave = Number(octaveText);
+  return {
+    step: (octave - 4) * 7 + degree,
+    midi:
+      12 * (octave + 1) +
+      naturals[degree] +
+      (accidental === "#" ? 1 : accidental === "b" ? -1 : 0),
+  };
+}
+export function harmonyAccidental(note, key, spelled) {
+  const expected = spelled(note.step, key);
+  if (note.midi === expected) return undefined;
+  const natural = spelled(note.step, 0);
+  return note.midi === natural
+    ? "natural"
+    : note.midi > natural
+      ? "sharp"
+      : "flat";
+}
+
+// Upper-voice answers from Hopkins, Temple Church Choral Service Book,
+// second edition, pp. 43–44 and 47. The priest's calls remain single-line.
+export const hopkinsHarmony = {
+  "pre1-book": ["G3 E3 C3", "B3 G3 G2", "B3 F3 G2", "C4 E3 C3"],
+  "pre2-book": ["D4 B3 G3", "D4 F#3 D3", "D4 G3 D3", "C4 G3 G2"],
+  "pre3-book": [
+    "D4 B3 G3",
+    "D4 A3 D3",
+    "D4 B3 G3",
+    "D4 B3 G3",
+    "D4 A3 D3",
+    "D4 B3 G2",
+  ],
+  "pre4-book": ["B3 G3 G2", "C#4 G3 A2", "D4 F#3 D3"],
+  amen: ["D4 A3 D3", "D4 B3 G2"],
+};

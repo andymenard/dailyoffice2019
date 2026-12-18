@@ -368,6 +368,41 @@ export function render(events) {
   return out;
 }
 
+// Mix independently pitched voices on the very same underlay and rhythm.
+// A missing printed harmony is handled by the normal single-line singer.
+export function renderHarmony(events, line) {
+  const parts = [events];
+  if (
+    line.fourPart &&
+    events.every(
+      (event) =>
+        line.noteMap?.[event.source?.entry]?.[event.source?.note]?.harmony
+          ?.length === 3,
+    )
+  ) {
+    for (let i = 0; i < 3; i++) {
+      parts.push(
+        events.map((event) => {
+          const note = line.noteMap[event.source.entry][event.source.note];
+          return {
+            ...event,
+            midi: note.harmony[i].midi + event.midi - note.midi,
+          };
+        }),
+      );
+    }
+  }
+  if (parts.length === 1) return render(events);
+  const mix = new Float32Array(
+    events.reduce((sum, event) => sum + event.size, 0) + 1600,
+  );
+  for (const part of parts) {
+    const samples = render(part);
+    for (let i = 0; i < mix.length; i++) mix[i] += samples[i] / parts.length;
+  }
+  return mix;
+}
+
 // Keep just two half-verses of PCM in memory, including for long psalms.
 export function sing(context, lines, offset, nodes, active, done, startAt) {
   // The public player sounds concert pitch, including written bass-clef notes.
@@ -379,7 +414,7 @@ export function sing(context, lines, offset, nodes, active, done, startAt) {
   function schedule() {
     if (!active() || index >= queue.length) return;
     const i = index++;
-    const samples = render(queue[i]);
+    const samples = renderHarmony(queue[i], lines[i]);
     const buffer = context.createBuffer(1, samples.length, sampleRate);
     buffer.copyToChannel(samples, 0);
     const src = context.createBufferSource();

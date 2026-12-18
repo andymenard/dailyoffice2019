@@ -1,9 +1,9 @@
 <template>
   <svg
-    :viewBox="'0 0 ' + layout.width + ' 110'"
+    :viewBox="`0 0 ${layout.width} ${fourPart ? 216 : 110}`"
     fill="currentColor"
     role="img"
-    :aria-label="score.name"
+    :aria-label="score.name + (fourPart ? ' · SATB' : '')"
   >
     <path
       v-for="i in 5"
@@ -21,7 +21,7 @@
           'translate(' +
           (36 + i * 9) +
           ' ' +
-          [0, 26, 41, 21][i] +
+          [0, 26, 41, 21, 36, 51, 31, 46][i] +
           ') scale(.034 -.034)'
         "
       />
@@ -29,7 +29,7 @@
         v-else
         d="M0 -19V5Q14 -1 9 -6Q6 -9 0 -3V0Q7 -7 6 -2Q6 1 1 4V-19Z"
         :transform="
-          'translate(' + (35 + i * 10) + ' ' + [0, 46, 31, 51, 36][i] + ')'
+          'translate(' + (35 + i * 10) + ' ' + [0, 46, 31, 51, 36, 56, 41, 61][i] + ')'
         "
       />
     </g>
@@ -67,6 +67,16 @@
           :cx="note.x"
           :cy="note.y"
           :r="g.recite ? 20 : 13"
+        />
+        <HarmonyNote
+          v-if="fourPart && note.harmony[0].step !== note.step"
+          :x="harmonyX(note.x, note.step, note.harmony[0].step, g.recite)"
+          :step="note.harmony[0].step"
+          :accidental="note.harmony[0].accidental"
+          :recite="g.recite"
+          :optional="g.optional"
+          :open="note.open"
+          :active="active && active.group === i && active.note === j"
         />
         <g
           :transform="'translate(' + note.x + ' ' + note.y + ')'"
@@ -121,11 +131,86 @@
         stroke-width="1.65"
       />
     </g>
+    <g v-if="fourPart" transform="translate(0 104)">
+      <path
+        v-for="i in 5"
+        :key="i"
+        :d="'M0 ' + (16 + i * 10) + 'H' + (layout.width - 1)"
+        stroke="currentColor"
+        stroke-width="1"
+      />
+      <path :d="clef" transform="translate(2 56) scale(.04 -.04)" />
+      <text x="14" y="88" font-size="11" text-anchor="middle">8</text>
+      <g v-for="i in Math.abs(score.key)" :key="'lower-key' + i">
+        <path
+          v-if="score.key > 0"
+          :d="sharp"
+          :transform="
+            'translate(' +
+            (36 + i * 9) +
+            ' ' +
+            [0, 26, 41, 21, 36, 51, 31, 46][i] +
+            ') scale(.034 -.034)'
+          "
+        />
+        <path
+          v-else
+          d="M0 -19V5Q14 -1 9 -6Q6 -9 0 -3V0Q7 -7 6 -2Q6 1 0 4V-19Z"
+          :transform="
+            'translate(' + (35 + i * 10) + ' ' + [0, 46, 31, 51, 36, 56, 41, 61][i] + ')'
+          "
+        />
+      </g>
+      <path
+        v-for="bar in [...layout.bars, layout.width - 9]"
+        :key="bar"
+        :d="'M' + bar + ' 26v40'"
+        stroke="currentColor"
+        stroke-width="1.5"
+      />
+      <path
+        :d="'M' + (layout.width - 3) + ' 26v40'"
+        stroke="currentColor"
+        stroke-width="4"
+      />
+      <g v-for="(g, i) in layout.groups" :key="i">
+        <template v-for="(note, j) in g.notes" :key="j">
+          <HarmonyNote
+            v-for="(part, k) in note.harmony
+              .slice(1)
+              .filter(
+                (pitch, k, voices) => k === 0 || pitch.step !== voices[0].step,
+              )"
+            :key="k"
+            :x="
+              k === 0
+                ? note.x
+                : harmonyX(note.x, note.harmony[1].step, part.step, g.recite)
+            "
+            :step="part.step + 7"
+            :accidental="part.accidental"
+            :recite="g.recite"
+            :optional="g.optional"
+            :open="note.open"
+            :active="active && active.group === i && active.note === j"
+          />
+        </template>
+      </g>
+    </g>
   </svg>
 </template>
 <script setup>
 import { clef, sharp, filled, openHead } from "./musicSymbols";
-defineProps({ score: Object, layout: Object, active: Object });
+import HarmonyNote from "./HarmonyNote.vue";
+defineProps({
+  score: Object,
+  layout: Object,
+  active: Object,
+  fourPart: Boolean,
+});
+function harmonyX(x, first, second, recite) {
+  return Math.abs(first - second) === 1 ? x + (recite ? 15 : 10) : x;
+}
 function verseArc(g, next) {
   const a = g.notes[0],
     b = next.notes[0];

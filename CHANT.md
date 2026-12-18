@@ -85,7 +85,7 @@ These are melody reductions with fresh 2019 pointing. Octave placement is for a 
 
 ### Common reciting note
 
-**Music → Common reciting note** is on by default. Every canticle and psalm tone moves by whole scale steps so its first recitation falls on C, keeping its shape, and is shown in the key that puts that recitation on C. A chant that would then climb above the F at the top of the staff (the Goodson Venite in both collections, the anonymous Nunc dimittis and the first Goss 660 strain) recites on middle C instead. Where a printed natural would become a flat, the neighbouring signature is used, so tone V.3 appears with one flat. Turn the setting off to show and sing each chant at the printed pitches below. The preces, responses and collects follow their own settings.
+**Music → Common reciting note** is off by default. Every canticle and psalm tone moves by whole scale steps so its first recitation falls on C, keeping its shape, and is shown in the key that puts that recitation on C. A chant that would then climb above the F at the top of the staff (the Goodson Venite in both collections, the anonymous Nunc dimittis and the first Goss 660 strain) recites on middle C instead. Where a printed natural would become a flat, the neighbouring signature is used, so tone V.3 appears with one flat. Enable the setting to share the reciting note; leave it off for the printed pitches below. The preces, responses and collects follow their own settings.
 
 ### Canticle reciting pitches
 
@@ -112,3 +112,9 @@ The current organ and synthesized voice are tested together across all four offi
 ### Reading pitch and rhythm
 
 All app response staves use treble clef. The Hopkins officiant’s line is raised one octave from the historical bass clef, so the written opening is C4 and the officiant may sing C3. The people’s upper line follows the printed octave. Both playback voices sound the displayed concert pitch with As written selected. Filled heads use a consistent pulse, hollow final heads receive two pulses, and the reciting block follows the syllables. A printed repeated note receives a new organ attack even if its pitch is identical. A shared written note holds across its assigned syllables. Voice consonants fit within each note's duration. The separate psalm player uses its printed/server pulse values and sustains the recitation only.
+
+### Four-part chant
+
+In Chant → Music, enable Four-part chant (SATB) to show the available harmonized settings on two treble-clef staves. The lower staff has an octave-below indication for tenor and bass. Organ and synthesized voice play each written chord with the same pointed syllables, slurs and note timing used in single-line mode. Common recitation, if selected, transposes all four parts together. Single-line sources are retained in unison.
+
+The available harmony reductions follow the 1940 Anglican chants Goodson 609, Monk 613A and 651, Novello 640, Turton 623, Brown 643, Goss 660 and 680, Corfe 667, and Aldrich 675; the 1916 Goodson C6, Champneys C26, Elvey C30, Anonymous C54, Jones C58 and Humphreys C65; Stainer’s Sebaste opening formulas; and Hopkins’s opening responses and Amen. See the cited scans above. Where an inner voice moves between the soprano notes, the harmonized prose reduction retains the chord at the corresponding written onset. Other adaptations, including the plainsong repertoire and the Bourgeois prose hymn, remain single-line pending verified harmony.

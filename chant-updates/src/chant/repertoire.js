@@ -1,3 +1,8 @@
+import {
+  printedHarmony,
+  harmonyPitch,
+  harmonyAccidental,
+} from "./printedHarmony";
 // Each group is one syllable. The first pitch of a half is its recitation.
 // ! marks a departure or accent, ? an optional pitch, n a natural.
 export const songs = [
@@ -216,7 +221,7 @@ export function bernard(number) {
 // Each chant formula as printed, in the key it is written in.
 const SCALE = [0, 2, 4, 5, 7, 9, 11];
 // The pitch a note's letter takes under a key signature.
-function spelled(step, key) {
+export function spelled(step, key) {
   const degree = ((step % 7) + 7) % 7,
     letter = "CDEFGAB"[degree];
   const delta =
@@ -227,6 +232,8 @@ function spelled(step, key) {
 }
 export function written(id) {
   const [name, key, a, b] = catalog[id];
+  let chord = 0;
+  const harmony = printedHarmony[id];
   const half = (s) =>
     s.split(" ").map((t, i) => ({
       recite: i === 0,
@@ -241,12 +248,22 @@ export function written(id) {
           : t.includes("n")
             ? spelled(step, 0)
             : spelled(step, key);
-        return { step, midi };
+        const note = { step, midi };
+        const lower = harmony?.[chord++];
+        if (lower)
+          note.harmony = lower
+            .split(" ")
+            .map(harmonyPitch)
+            .map((pitch) => ({
+              ...pitch,
+              accidental: harmonyAccidental(pitch, key, spelled),
+            }));
+        return note;
       }),
     }));
   return { name, key, halves: [half(a), half(b)] };
 }
-// With the common reciting note on (the default), every chant is sung with
+// With the optional common reciting note on, every chant is sung with
 // its first recitation on C. Each moves by whole scale steps, so it keeps its
 // shape and is spelled in the key that puts that recitation on C. A chant that
 // would then climb above F at the top of the staff recites on the C an octave
@@ -255,7 +272,7 @@ export const RECITE = 72;
 export const HIGHEST = 77;
 export function pattern(id, options = {}) {
   const score = written(id);
-  if (options.commonRecitation === false) return score;
+  if (!options.commonRecitation) return score;
   const first = score.halves[0][0].notes[0];
   let shift = RECITE - first.midi,
     lift = 7 - first.step;
@@ -281,6 +298,20 @@ export function pattern(id, options = {}) {
       const notes = group.notes.map((n) => ({
         step: n.step + lift,
         midi: n.midi + shift,
+        ...(n.harmony
+          ? {
+              harmony: n.harmony.map((voice) => {
+                const moved = {
+                  step: voice.step + lift,
+                  midi: voice.midi + shift,
+                };
+                return {
+                  ...moved,
+                  accidental: harmonyAccidental(moved, key, spelled),
+                };
+              }),
+            }
+          : {}),
       }));
       const off = notes.map((n) => n.midi - spelled(n.step, key));
       return {

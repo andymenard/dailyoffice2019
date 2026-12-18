@@ -1,0 +1,118 @@
+// @vitest-environment jsdom
+import { expect, it } from "vitest";
+import { mount } from "@vue/test-utils";
+import { pattern, pitches, written } from "./repertoire";
+import { printedHarmony } from "./printedHarmony";
+import { prepare } from "./music";
+import { staffLayout } from "./staffLayout";
+import { mapLocalLinesToLayout } from "./noteMap";
+import { buildPlan } from "./player";
+import { phrase, render, renderHarmony } from "./localSinger";
+import Formula from "./Formula.vue";
+import MusicOptions from "./MusicOptions.vue";
+import { musicPrefs } from "./settings";
+
+it("defaults to the published key and transposes all four pitches together only on request", () => {
+  for (const [id, chords] of Object.entries(printedHarmony)) {
+    const score = pattern(id);
+    expect(score, id).toEqual(written(id));
+    const notes = score.halves.flat().flatMap((group) => group.notes);
+    expect(notes, id).toHaveLength(chords.length);
+    for (const note of notes) expect(note.harmony, id).toHaveLength(3);
+    const common = pattern(id, { commonRecitation: true });
+    const transposed = common.halves.flat().flatMap((group) => group.notes);
+    const shift = transposed[0].midi - notes[0].midi;
+    expect(
+      transposed.map((note) => [note.midi, ...note.harmony.map((p) => p.midi)]),
+      id,
+    ).toEqual(
+      notes.map((note) =>
+        [note.midi, ...note.harmony.map((p) => p.midi)].map(
+          (midi) => midi + shift,
+        ),
+      ),
+    );
+  }
+  expect(pattern("venite").key).toBe(0);
+  expect(pitches(pattern("venite"))[0]).toBe(-67);
+  expect(pattern("I.1").key).toBe(-1);
+});
+
+it("schedules and synthesizes the verified Goodson harmony on the same syllables as the melody", () => {
+  const text = [
+    "O come, let us sing unto the Lord; *",
+    "let us heartily rejoice in the strength of our salvation.",
+  ];
+  const [first] = prepare(
+    [
+      {
+        name: "Venite",
+        lines: text.map((content) => ({ content, line_type: "congregation" })),
+      },
+    ],
+    "book",
+  )[0].lines;
+  const layout = staffLayout(first.formula);
+  const [noteMap] = mapLocalLinesToLayout(first.localLines, layout);
+  const line = { ...first.localLines[0], noteMap, fourPart: true };
+  const plan = buildPlan([line], 12, 0);
+  expect([plan.notes[0].midi, ...plan.notes[0].harmony]).toEqual([
+    67, 64, 60, 48,
+  ]);
+  const melody = buildPlan([{ ...line, fourPart: false }], 12, 0);
+  expect(plan.notes.map(({ harmony, ...note }) => note)).toEqual(melody.notes);
+  const events = phrase(line.text, line.notes, 12, line);
+  const solo = render(events);
+  const choir = renderHarmony(events, line);
+  expect(choir.length).toBe(solo.length);
+  expect(choir.some((sample, i) => Math.abs(sample - solo[i]) > 0.03)).toBe(
+    true,
+  );
+  expect(renderHarmony(events, { ...line, fourPart: false })).toEqual(solo);
+});
+
+it("displays harmony only when requested and keeps Gregorian chant monophonic", async () => {
+  const score = written("venite");
+  const view = mount(Formula, {
+    props: { score, layout: staffLayout(score), fourPart: false },
+  });
+  expect(view.findAllComponents({ name: "HarmonyNote" })).toHaveLength(0);
+  await view.setProps({ fourPart: true });
+  expect(view.get("svg").attributes("aria-label")).toContain("SATB");
+  expect(view.findAll("text").some((node) => node.text() === "8")).toBe(true);
+  expect(
+    written("I.1")
+      .halves.flat()
+      .flatMap((group) => group.notes)
+      .every((note) => !note.harmony),
+  ).toBe(true);
+  view.unmount();
+});
+
+it("remembers the optional common pitch and four-part setting", async () => {
+  const view = mount(MusicOptions);
+  const initial = {
+    commonRecitation: musicPrefs.commonRecitation,
+    fourPart: musicPrefs.fourPart,
+  };
+  try {
+    expect(initial.commonRecitation).toBe(false);
+    expect(initial.fourPart).toBe(false);
+    const toggle = (name) =>
+      view
+        .findAll("label")
+        .find((label) => label.text().includes(name))
+        .get("input");
+    await toggle("Common reciting note").setValue(true);
+    await toggle("Four-part chant").setValue(true);
+    expect(JSON.parse(localStorage.getItem("office-music-v1"))).toMatchObject({
+      publishedKeyDefault: true,
+      commonRecitation: true,
+      fourPart: true,
+    });
+    expect(musicPrefs.fourPart).toBe(true);
+  } finally {
+    Object.assign(musicPrefs, initial);
+    view.unmount();
+  }
+});

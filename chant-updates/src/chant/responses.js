@@ -1,3 +1,9 @@
+import {
+  hopkinsHarmony,
+  harmonyPitch,
+  harmonyAccidental,
+} from "./printedHarmony";
+import { spelled } from "./repertoire";
 // Negative MIDI numbers are recitations. Zero divides phrases.
 // Hopkins, Temple Church Choral Service Book, 2nd ed., pp. 43–47.
 // Reduce to the minister and upper voice, both in treble clef. Raise the
@@ -148,11 +154,23 @@ export function setting(row, choices) {
   // The centred version recites every exchange on the C above middle C.
   const lift = choice === "centred" ? (id.startsWith("pre1") ? 12 : 5) : 0;
   const notes = original.map((n) => n + Math.sign(n) * lift);
+  const key = choice === "ferial" ? 1 : 0;
+  const steps = lift === 12 ? 7 : lift === 5 ? 3 : 0;
+  const harmony = hopkinsHarmony[id]?.map((chord) =>
+    chord
+      .split(" ")
+      .map(harmonyPitch)
+      .map((pitch) => {
+        const moved = { step: pitch.step + steps, midi: pitch.midi + lift };
+        return { ...moved, accidental: harmonyAccidental(moved, key, spelled) };
+      }),
+  );
   return {
     notes,
     pointing: suffrage?.pointing,
     label: historic[choice],
-    key: choice === "ferial" ? 1 : 0,
+    key,
+    harmony,
     ticks: notes.length === 1 || id === "amen" ? [0] : undefined,
   };
 }

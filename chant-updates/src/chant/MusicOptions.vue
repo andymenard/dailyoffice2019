@@ -36,8 +36,16 @@
       </label>
       <p>
         Moves every canticle and psalm tone so it starts reciting on C. A chant
-        that would climb too high recites on the C an octave lower. Turn off to
-        show each chant in its printed key.
+        that would climb too high recites on the C an octave lower. The default
+        uses each chant’s printed key.
+      </p>
+      <label class="singalong-option">
+        <span>Four-part chant (SATB)</span>
+        <input type="checkbox" v-model="p.fourPart" />
+      </label>
+      <p>
+        Shows and plays the four voices of available printed harmonies.
+        Single-line settings remain in unison.
       </p>
       <label
         >Canticle book<select

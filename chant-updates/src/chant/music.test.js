@@ -168,7 +168,7 @@ it("keeps the Goodson reattack and accounts for every cadential note", () => {
     -67, 72, 71, 69, 0, -69, 74, 72, 72, 71, 72,
   ]);
   // Sung by default in F on middle C, the octave below the common recitation.
-  expect(tunes.venite).toEqual([-60, 65, 64, 62, 0, -62, 67, 65, 65, 64, 65]);
+  expect(tunes.venite).toEqual([-67, 72, 71, 69, 0, -69, 74, 72, 72, 71, 72]);
   for (const key of ["venite", "te", "ben", "mag", "nunc", "phos"]) {
     const notes = tunes[key],
       split = notes.indexOf(0);
@@ -385,7 +385,7 @@ it("sings every chant with its first recitation on C and keeps its shape", () =>
   const drop = [];
   for (const id of Object.keys(catalog)) {
     const before = pitches(written(id)).filter((n) => n),
-      after = pitches(pattern(id)).filter((n) => n);
+      after = pitches(pattern(id, { commonRecitation: true })).filter((n) => n);
     expect([RECITE, RECITE - 12], id).toContain(-after[0]);
     if (-after[0] < RECITE) drop.push(id);
     expect(Math.max(...after.map(Math.abs)), id).toBeLessThanOrEqual(HIGHEST);
@@ -402,7 +402,7 @@ it("sings every chant with its first recitation on C and keeps its shape", () =>
     "nunc",
     "venite",
   ]);
-  expect(pattern("V.3").key).toBe(-1);
+  expect(pattern("V.3", { commonRecitation: true }).key).toBe(-1);
 });
 it("shows each chant in its printed key when the common reciting note is off", () => {
   for (const id of Object.keys(catalog))

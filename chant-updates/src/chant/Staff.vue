@@ -7,8 +7,15 @@
       split,
     }"
   >
-    <figcaption v-if="(formula && !formula.response) || titles[score]">
-      {{ formula?.response ? titles[score] : formula?.name || titles[score] }}
+    <figcaption
+      v-if="(formula && !formula.response) || titles[score] || polyphonic"
+    >
+      {{
+        formula?.response
+          ? titles[score] || (polyphonic ? formula.name : "")
+          : formula?.name || titles[score]
+      }}
+      <span v-if="polyphonic"> · SATB</span>
     </figcaption>
     <button
       class="audition"
@@ -29,6 +36,7 @@
         :score="drawing"
         :layout="layout"
         :active="activeNoteState"
+        :four-part="polyphonic"
       />
       <span
         v-else
@@ -114,7 +122,9 @@ async function play() {
   error.value = false;
   try {
     const lines = props.localLines?.map((line, i) =>
-      noteMaps.value[i] ? { ...line, noteMap: noteMaps.value[i] } : line,
+      noteMaps.value[i]
+        ? { ...line, noteMap: noteMaps.value[i], fourPart: polyphonic.value }
+        : line,
     );
     await preview(
       props.score,
@@ -170,6 +180,16 @@ const drawing = computed(
     ),
 );
 const layout = computed(() => drawing.value && staffLayout(drawing.value));
+const polyphonic = computed(
+  () =>
+    musicPrefs.fourPart &&
+    Boolean(layout.value?.groups.length) &&
+    layout.value.groups.every((group) =>
+      group.notes.every((note) => note.harmony?.length === 3),
+    ),
+);
+watch(() => musicPrefs.commonRecitation, cancel);
+watch(() => musicPrefs.fourPart, cancel);
 const width = computed(() =>
   staffWidth(layout.value?.width ?? engravingWidths[props.score] ?? 540),
 );

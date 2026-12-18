@@ -45,6 +45,7 @@ export function strike(
   at,
   duration,
   rearticulate = false,
+  volume = 1,
 ) {
   const frequency = 440 * 2 ** ((midi - 69) / 12);
   const release = rearticulate ? 0.025 : RELEASE;
@@ -53,8 +54,8 @@ export function strike(
   const attackEnd = Math.min(at + ATTACK, noteEnd);
   const gain = context.createGain();
   gain.gain.setValueAtTime(0, at);
-  gain.gain.linearRampToValueAtTime(PEAK, attackEnd);
-  gain.gain.setValueAtTime(PEAK, Math.max(attackEnd, noteEnd));
+  gain.gain.linearRampToValueAtTime(PEAK * volume, attackEnd);
+  gain.gain.setValueAtTime(PEAK * volume, Math.max(attackEnd, noteEnd));
   gain.gain.exponentialRampToValueAtTime(0.0001, noteEnd + release);
   gain.connect(output);
 

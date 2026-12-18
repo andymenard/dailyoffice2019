@@ -24,7 +24,8 @@ export const musicPrefs = reactive({
   gregorian: false,
   mode: "auto",
   singalong: true,
-  commonRecitation: true,
+  commonRecitation: false,
+  fourPart: false,
   psalter: null,
 });
 try {
@@ -38,7 +39,11 @@ try {
   musicPrefs.gregorian = pref.gregorian === true;
   if (psalmModes.includes(pref.mode)) musicPrefs.mode = pref.mode;
   if (pref.singalong === false) musicPrefs.singalong = false;
-  if (pref.commonRecitation === false) musicPrefs.commonRecitation = false;
+  // The older preference object saved its common-C default automatically.
+  // Start in the printed key once, then remember subsequent explicit choices.
+  if (pref.publishedKeyDefault === true && pref.commonRecitation === true)
+    musicPrefs.commonRecitation = true;
+  musicPrefs.fourPart = pref.fourPart === true;
   for (const [id, v] of Object.entries(pref.overrides || {}))
     if (choices(id).includes(v)) musicPrefs.overrides[id] = v;
 } catch {}
@@ -64,7 +69,7 @@ watch(musicPrefs, (p) => {
   try {
     localStorage.setItem(
       "office-music-v1",
-      JSON.stringify({ ...p, psalter: undefined }),
+      JSON.stringify({ ...p, psalter: undefined, publishedKeyDefault: true }),
     );
   } catch {}
 });

@@ -154,8 +154,26 @@ export function buildPlan(lines, offset, pad) {
           sounding.midi !== event.midi
         ) {
           if (sounding)
-            raw.push({ midi: sounding.midi, start: sounding.start, end: at });
-          sounding = { key: event.noteKey, midi: event.midi, start: at };
+            raw.push({
+              midi: sounding.midi,
+              start: sounding.start,
+              end: at,
+              ...(sounding.harmony ? { harmony: sounding.harmony } : {}),
+            });
+          const mapped =
+            line.noteMap?.[event.source?.entry]?.[event.source?.note];
+          const harmony =
+            line.fourPart && mapped?.harmony?.length === 3
+              ? mapped.harmony.map(
+                  (pitch) => pitch.midi + event.midi - mapped.midi,
+                )
+              : undefined;
+          sounding = {
+            key: event.noteKey,
+            midi: event.midi,
+            start: at,
+            harmony,
+          };
         }
         const noteTarget = targetFor(event.source, line.noteMap);
         if (noteTarget) noteCues.push({ time: at, target: noteTarget });
@@ -170,7 +188,12 @@ export function buildPlan(lines, offset, pad) {
     }
     const lineEnd = time + total / sampleRate;
     if (sounding)
-      raw.push({ midi: sounding.midi, start: sounding.start, end: lineEnd });
+      raw.push({
+        midi: sounding.midi,
+        start: sounding.start,
+        end: lineEnd,
+        ...(sounding.harmony ? { harmony: sounding.harmony } : {}),
+      });
     if (noteCues.length > noteStart)
       noteCues.push({ time: lineEnd, target: null });
     time =
@@ -272,18 +295,24 @@ export async function preview(id, owner, melody = tunes[id], localLines) {
         if (token !== generation) return;
         const base = context.currentTime + 0.06;
         for (const [i, note] of plan.notes.entries()) {
-          if (!note.midi) continue;
-          nodes.push(
-            strike(
-              context,
-              context.destination,
-              Math.abs(note.midi),
-              base + note.start,
-              note.end - note.start,
-              plan.notes[i + 1]?.midi === note.midi &&
-                Math.abs(plan.notes[i + 1].start - note.end) < 1e-6,
-            ),
-          );
+          const chord = [note.midi, ...(note.harmony || [])];
+          const next = plan.notes[i + 1];
+          const following = next ? [next.midi, ...(next.harmony || [])] : [];
+          for (const [part, midi] of chord.entries()) {
+            if (!midi) continue;
+            nodes.push(
+              strike(
+                context,
+                context.destination,
+                Math.abs(midi),
+                base + note.start,
+                note.end - note.start,
+                following[part] === midi &&
+                  Math.abs(next.start - note.end) < 1e-6,
+                chord.length === 4 ? 0.6 : 1,
+              ),
+            );
+          }
         }
         if (nodes.length) {
           nodes.at(-1).onended = () => {

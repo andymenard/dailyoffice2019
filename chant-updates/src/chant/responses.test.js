@@ -347,7 +347,10 @@ it("retains Hopkins's distinct suffrage endings and the final Spirit cadence", (
 it("shows the Hopkins officiant in treble clef one octave above the printed bass line", () => {
   const rows = render({ preces: "ferial", sal: "ferial" });
   expect(rows[0].formula.halves[0][0].notes[0]).toEqual({ step: 0, midi: 60 });
-  expect(rows[1].formula.halves[0][0].notes[0]).toEqual({ step: 0, midi: 60 });
+  expect(rows[1].formula.halves[0][0].notes[0]).toMatchObject({
+    step: 0,
+    midi: 60,
+  });
   expect(rows[2].localLines[0].notes).toEqual([64, -67, 69, -67]);
   expect(rows[3].localLines[0].notes).toEqual([-67, 69, 67, -67]);
   expect(rows[8].localLines[0].notes).toEqual([-67]);
