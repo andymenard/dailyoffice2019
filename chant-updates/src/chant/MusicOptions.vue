@@ -67,13 +67,28 @@
       <div class="radios">
         <strong>Psalms</strong
         ><label
-          ><input type="radio" v-model="p.gregorian" :value="false" />
+          ><input type="radio" v-model="psalmStyle" value="simple" />
           Simple</label
         ><label
-          ><input type="radio" v-model="p.gregorian" :value="true" />
+          ><input type="radio" v-model="psalmStyle" value="gregorian" />
           Gregorian</label
+        ><label
+          ><input type="radio" v-model="psalmStyle" value="anglican" />
+          Anglican</label
         >
       </div>
+      <label v-if="p.anglican"
+        >Anglican chant<select v-model="p.chant">
+          <option value="auto">Automatic · a different chant each psalm</option>
+          <option v-for="key in anglicanChants" :key="key" :value="key">
+            {{ catalog[key][0] }}
+          </option>
+        </select></label
+      >
+      <p v-if="p.anglican">
+        Single chants with their printed four-part harmony. Turn on SATB to see
+        and hear all four voices. The pointing of the psalms is editorial.
+      </p>
       <label v-if="p.gregorian"
         >St. Bernard tone<select v-model="p.mode">
           <option value="auto">Automatic · first appointed psalm</option>
@@ -214,7 +229,15 @@ import {
   selection,
   psalmModes,
   choices,
+  anglicanChants,
 } from "./repertoire";
+const psalmStyle = computed({
+  get: () => (p.anglican ? "anglican" : p.gregorian ? "gregorian" : "simple"),
+  set: (value) => {
+    p.gregorian = value === "gregorian";
+    p.anglican = value === "anglican";
+  },
+});
 const importing = ref(false);
 const status = ref("");
 async function loadPsalter(event) {

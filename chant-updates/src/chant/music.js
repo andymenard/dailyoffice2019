@@ -172,7 +172,15 @@ for (const w of "free-dom al-le-lu-ia a-dam cov-ers be-hold-ing a-bound-ing fath
   " ",
 ))
   syllables.set(w.replaceAll("-", ""), w.split("-"));
-import { songs, pattern, selection, bernard, psalmModes } from "./repertoire";
+import {
+  songs,
+  pattern,
+  selection,
+  bernard,
+  psalmModes,
+  anglicanChants,
+  anglicanFor,
+} from "./repertoire";
 const songNames = new Map(
   songs.flatMap(([name, id]) => [
     [normalize(name), id],
@@ -668,9 +676,12 @@ function setChant(rows, id, score, role, options = {}) {
     track.push(...sung);
   }
 }
+// `mode` is a Gregorian tone, an Anglican chant, or a function giving
+// either for the psalm number.
 function gregorian(lines, mode, options = {}) {
   const source = options.psalter;
   const automatic = !psalmModes.includes(options.mode);
+  const chosen = () => (typeof mode === "function" ? mode(psalm) : mode);
   let psalm = 0,
     rows = [],
     show = true,
@@ -699,7 +710,7 @@ function gregorian(lines, mode, options = {}) {
             .filter((tone) => psalmModes.includes(tone)),
         )
       : new Set();
-    const selected = printedModes.size === 1 ? [...printedModes][0] : mode;
+    const selected = printedModes.size === 1 ? [...printedModes][0] : chosen();
     const score = pattern(selected, options);
     const form = { ...score, halves: [...score.halves] };
     const sung = [];
@@ -1115,7 +1126,7 @@ export function prepare(modules, role, options = {}) {
         }
       }
     }
-    if (ps && !options.gregorian) {
+    if (ps && !options.gregorian && !options.anglican) {
       let track,
         half = [];
       const finish = (end = 62) => {
@@ -1148,7 +1159,18 @@ export function prepare(modules, role, options = {}) {
       }
       finish();
     }
-    if (ps && options.gregorian) {
+    if (ps && options.anglican) {
+      // Anglican chant: a harmonized single chant to each psalm, pointed
+      // like the canticles. Printed Gregorian cues do not apply.
+      const fixed = anglicanChants.includes(options.chant)
+        ? options.chant
+        : null;
+      gregorian(lines, fixed || anglicanFor, {
+        ...options,
+        psalter: null,
+        mode: null,
+      });
+    } else if (ps && options.gregorian) {
       const number = Number(
         lines
           .find((l) => /^Psalm\s+\d/i.test(l.content))

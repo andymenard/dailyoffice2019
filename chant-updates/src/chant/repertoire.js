@@ -194,6 +194,33 @@ const models = {
   s242: ["peregrinus"],
   s267: ["I.1"],
 };
+// Single Anglican chants for the psalms: the canticle chants whose four-part
+// harmony is taken from the printed books (see printedHarmony.js). Any of
+// them may be sung to any psalm; the pointing of the 2019 psalter to them is
+// editorial.
+export const anglicanChants = [
+  "goodson16",
+  "mag",
+  "nunc",
+  "champneys",
+  "jones",
+  "humphreys",
+  "bcp1",
+  "bcp83",
+  "bcp45",
+  "te",
+  "ben",
+  "brown",
+  "turton",
+  "monk651",
+  "corfe",
+  "aldrich",
+  "goss",
+];
+// Automatic: each psalm in turn takes the next chant in the list.
+export function anglicanFor(number) {
+  return anglicanChants[(Math.max(1, number) - 1) % anglicanChants.length];
+}
 export const psalmModes = Object.keys(catalog).filter(
   (k) => /^[IV]+(\.\d+)?$/.test(k) || k === "peregrinus",
 );

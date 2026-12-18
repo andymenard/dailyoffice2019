@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { prepare } from "./music";
 import { planWords } from "./sampled";
 import { phrase } from "./localSinger";
-import { psalmModes, choices } from "./repertoire";
+import { psalmModes, choices, anglicanChants } from "./repertoire";
 import { buildPlan } from "./player";
 const path = process.env.OFFICE_DIR;
 function check(lines) {
@@ -95,4 +95,41 @@ it("keeps the two sides of the Preces separate", () => {
     lines.map((l) => l.content),
   );
   expect(pair[1].localLines[0].notes).toEqual([-60, 62, 62, 60]);
+});
+it.runIf(path)("sings every psalm to each Anglican chant in four parts", () => {
+  for (const name of ["morning_prayer", "evening_prayer"]) {
+    const { modules } = JSON.parse(readFileSync(path + "/" + name));
+    const psalms = modules.filter((m) => m.name === "Psalms");
+    expect(psalms.length, name).toBeGreaterThan(0);
+    for (const role of ["leader", "book"])
+      for (const chant of ["auto", ...anglicanChants]) {
+        const rows = prepare(psalms, role, {
+          anglican: true,
+          chant,
+          fourPart: true,
+        }).flatMap((m) => m.lines);
+        check(rows);
+        const staves = rows.filter((r) => r.formula);
+        expect(staves.length, name + " " + chant).toBeGreaterThan(0);
+        for (const r of staves) {
+          if (chant !== "auto") expect(r.score).toBe(chant);
+          else expect(anglicanChants).toContain(r.score);
+          expect(
+            r.formula.halves
+              .flat()
+              .flatMap((g) => g.notes)
+              .every((n) => n.harmony?.length === 3),
+            r.score,
+          ).toBe(true);
+        }
+        // Every verse of every psalm is sung.
+        const verses = rows.filter(
+          (r) => ["leader", "congregation"].includes(r.line_type) && r.content,
+        );
+        expect(
+          verses.every((r) => r.sung),
+          name + " " + chant,
+        ).toBe(true);
+      }
+  }
 });
