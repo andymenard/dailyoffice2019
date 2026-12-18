@@ -70,23 +70,25 @@ export function responseScore(
       halves.push([]);
       continue;
     }
-    const midi = Math.abs(pitch);
-    const { step, accidental } = cNote(midi);
     const group = {
       recite: pitch < 0,
       cue: ticks.includes(index),
       ...(long.includes(index) ? { long: true } : {}),
       ...(barsAfter.includes(index) ? { barAfter: true } : {}),
-      notes: [
-        {
+      notes: [pitch].flat().map((value) => {
+        const midi = Math.abs(value);
+        const { step, accidental } = cNote(midi);
+        return {
           step,
           midi,
           ...(harmony?.[index] ? { harmony: harmony[index] } : {}),
-        },
-      ],
+          ...(accidental && !(key === 1 && midi % 12 === 6)
+            ? { [accidental]: true }
+            : {}),
+        };
+      }),
     };
     index++;
-    if (accidental && !(key === 1 && midi % 12 === 6)) group[accidental] = true;
     halves.at(-1).push(group);
   }
   return { key, halves, name };

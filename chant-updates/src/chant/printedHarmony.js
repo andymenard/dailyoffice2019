@@ -388,3 +388,12 @@ export const elhbKyrie = [
 export const elhbHarmony = {
   "dismiss-book": ["C4 G3 E3", "C4 G3 C3", "B3 F3 G2", "C4 E3 C3"],
 };
+
+// Common Service Book of the Lutheran Church (1918), p. 46.
+// Four Gs above the printed D E F E alto, B C D C tenor and G G G C bass.
+export const csbDismissalHarmony = [
+  "D4 B3 G3",
+  "E4 C4 G3",
+  "F4 D4 G3",
+  "E4 C4 C3",
+];

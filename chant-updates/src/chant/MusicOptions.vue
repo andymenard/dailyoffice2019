@@ -161,12 +161,13 @@
           <p>
             The collect tone follows the 2019 Altar Book. Its cadences follow
             punctuation and may need adjustment when spoken phrasing differs.
-            The default dismissal follows Palmer’s 1899 Order of Compline. The
-            Easter extensions are editorial. The 1912 Kyrie and alternate
-            dismissal response come from the Evangelical Lutheran Hymn Book. The
-            alternate dismissal call is editorial. Hopkins follows the ferial
-            service at Temple Church. The C version keeps a common reciting
-            pitch. Merbecke follows the 1550 Mattins. Both use adapted pointing.
+            The default dismissal uses the 1901 Archer and Reed call and the
+            1918 Common Service Book reply. Easter extensions are editorial.
+            Palmer’s 1899 plainsong remains available. The 1912 Kyrie and
+            alternate dismissal reply come from the Evangelical Lutheran Hymn
+            Book. The 1912 call is editorial. Hopkins follows the ferial service
+            at Temple Church. The C version keeps a common reciting pitch.
+            Merbecke follows the 1550 Mattins. Both use adapted pointing.
           </p>
           <button
             v-if="Object.keys(p.responses).length"

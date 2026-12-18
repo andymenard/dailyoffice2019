@@ -205,7 +205,7 @@ it("sings Palmer’s printed dismissal syllable by syllable, including at Easter
           ? line + " Alleluia, alleluia."
           : line,
     );
-    const rows = render({}, "leader", dialogue(...text));
+    const rows = render({ dismiss: "palmer" }, "leader", dialogue(...text));
     rows.forEach((row, i) => {
       expect(row.formula.key).toBe(1);
       const melody = melodies[i];
@@ -232,11 +232,82 @@ it("sings Palmer’s printed dismissal syllable by syllable, including at Easter
         row.formula.halves.flat().every((group) => !group.notes[0].harmony),
       ).toBe(true);
     });
-    const people = render({}, "book", dialogue(...text));
+    const people = render({ dismiss: "palmer" }, "book", dialogue(...text));
     expect(people[0].score).toBeUndefined();
     expect(pitches(people[1].formula)).toEqual(pitches(rows[1].formula));
   }
   expect(readResponses({ dismiss: "palmer" })).toEqual({ dismiss: "palmer" });
+});
+it("uses the 1901 call and all four 1918 reply parts with the printed note values", () => {
+  const words = ["Let us bless the Lord.", "Thanks be to God."];
+  const call = [67, 69, 72, 71, 69, 71];
+  const harmonized = [
+    [67, 62, 59, 55],
+    [67, 64, 60, 55],
+    [67, 65, 62, 55],
+    [67, 64, 60, 48],
+  ];
+  for (const season of ["ordinary", "before", "after"]) {
+    const text = words.map((line) =>
+      season === "before"
+        ? "Alleluia, alleluia. " + line
+        : season === "after"
+          ? line + " Alleluia, alleluia."
+          : line,
+    );
+    const [leader, reply] = render({}, "leader", dialogue(...text));
+    const index = season === "before" ? 1 : 0;
+    const sungCall = leader.localLines[index];
+    expect(underlay(sungCall).groups).toEqual([
+      [67],
+      [69],
+      [72, 71],
+      [69],
+      [71],
+    ]);
+    const callGroups = leader.formula.halves[index];
+    expect(
+      callGroups.flatMap((group) => group.notes.map((n) => n.midi)),
+    ).toEqual(call);
+    expect(callGroups[2].notes).toHaveLength(2);
+    expect(leader.formula.key).toBe(1);
+    expect(reply.formula.key).toBe(0);
+    const groups = reply.formula.halves[index];
+    expect(
+      groups.map((g) => [
+        g.notes[0].midi,
+        ...g.notes[0].harmony.map((n) => n.midi),
+      ]),
+    ).toEqual(harmonized);
+    expect(groups.map((group) => Boolean(group.long))).toEqual([
+      true,
+      false,
+      false,
+      true,
+    ]);
+    expect(underlay(reply.localLines[index]).groups).toEqual([
+      [67],
+      [67],
+      [67],
+      [67],
+    ]);
+    for (const row of [leader, reply]) {
+      expect(
+        mapLocalLinesToLayout(row.localLines, staffLayout(row.formula)).every(
+          Boolean,
+        ),
+      ).toBe(true);
+    }
+    expect(
+      reply.formula.halves
+        .flat()
+        .every((group) => group.notes[0].harmony.length === 3),
+    ).toBe(true);
+    expect(pitches(render({}, "book", dialogue(...text))[1].formula)).toEqual(
+      pitches(reply.formula),
+    );
+  }
+  expect(readResponses({ dismiss: "csb" })).toEqual({ dismiss: "csb" });
 });
 it("points the collect by clause and carries the note map to the Amen", () => {
   const lines = [

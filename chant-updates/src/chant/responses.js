@@ -3,6 +3,7 @@ import {
   hopkinsSuffrages,
   modernHarmony,
   elhbHarmony,
+  csbDismissalHarmony,
   harmonyPitch,
   harmonyAccidental,
 } from "./printedHarmony";
@@ -69,6 +70,18 @@ const palmer = {
   "easter-reply": [-67, 0, ...palmerReply],
   "reply-easter": [...palmerReply, 0, -66],
 };
+// Archer and Reed, The Choral Service Book (1901), p. 56. The first
+// two notes of the four-syllable call are assigned to “Let us” in 2019.
+const lutheranCall = [67, 69, [72, 71], 69, 71];
+const csbReply = [67, 67, 67, 67];
+const csb = {
+  "dismiss-leader": lutheranCall,
+  "dismiss-book": csbReply,
+  "easter-call": [-67, 0, ...lutheranCall],
+  "call-easter": [...lutheranCall, 0, -71],
+  "easter-reply": [-67, 0, ...csbReply],
+  "reply-easter": [...csbReply, 0, -67],
+};
 // The defaults follow the Book of Common Praise (Canada, 1938) wherever it
 // has a setting: Barnby's preces, salutation, suffrages and Amen.
 export const defaults = {
@@ -77,7 +90,7 @@ export const defaults = {
   suffrages: "modern",
   amen: "modern",
   kyrie: "elhb",
-  dismiss: "palmer",
+  dismiss: "csb",
   grace: "early",
   collect: "collect",
 };
@@ -112,6 +125,7 @@ export const responseGroups = [
     "dismiss",
     "Dismissal and Easter Alleluias",
     {
+      csb: "Lutheran · Common Service 1918",
       palmer: "Palmer · Salisbury 1899",
       elhb: "1912 reply · adapted call",
       plain,
@@ -235,6 +249,33 @@ export function setting(row, choices) {
     )
   )
     return;
+  if (choice === "csb") {
+    const reply = /book|reply/.test(id);
+    if (!reply)
+      return {
+        notes: csb[id],
+        label: "Benedicamus · Archer & Reed 1901",
+        key: 1,
+        ticks: [],
+      };
+    const harmony = csbDismissalHarmony;
+    const before = id === "easter-reply";
+    const after = id === "reply-easter";
+    return {
+      notes: csb[id],
+      label: "Benedicamus · Common Service 1918",
+      key: 0,
+      ticks: [],
+      long: before ? [1, 4] : [0, 3],
+      harmony: chords(
+        before
+          ? [harmony[0], ...harmony]
+          : after
+            ? [...harmony, harmony.at(-1)]
+            : harmony,
+      ),
+    };
+  }
   if (choice === "palmer")
     return {
       notes: palmer[id],
