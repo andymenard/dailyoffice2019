@@ -168,7 +168,7 @@ it("harmonizes the Hopkins suffrages, the 1912 Kyrie and the 1912 dismissal repl
   elhbKyrie.flat().forEach((chord, i) => below(kyrie[i], chord));
   const thanks = setting(
     { score: "dismiss-book", content: "Thanks be to God." },
-    {},
+    { dismiss: "elhb" },
   );
   expect(thanks.notes).toEqual([67, 64, 62, 60]);
   expect(thanks.harmony).toHaveLength(4);

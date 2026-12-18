@@ -176,20 +176,67 @@ it.runIf(process.env.OFFICE_DIR)(
 import ChantParts from "./ChantParts.vue";
 import { mapLocalLinesToLayout } from "./noteMap";
 import { staffLayout } from "./staffLayout";
-it("prints the 1912 Kyrie in G and the response in C", () => {
+it("prints the 1912 Kyrie in G and the alternate dismissal response in C", () => {
   expect(kyrieNotes()).toEqual([
     71, 69, 67, 67, 67, 66, 67, 0, 71, 72, 71, 69, 67, 69, 71, 0, 71, 69, 67,
     67, 67, 66, 67,
   ]);
   expect(
     render(
-      {},
+      { dismiss: "elhb" },
       "leader",
       dialogue("Let us bless the Lord.", "Thanks be to God."),
     )[1].localLines[0].notes,
   ).toEqual([67, 64, 62, 60]);
   expect(render({})[5].formula.key).toBe(1);
   expect(render({ preces: "centred" })[5].formula.key).toBe(0);
+});
+it("sings Palmer’s printed dismissal syllable by syllable, including at Easter", () => {
+  const words = ["Let us bless the Lord.", "Thanks be to God."];
+  const melodies = [
+    [67, 67, 67, 64, 66],
+    [67, 67, 64, 66],
+  ];
+  for (const season of ["ordinary", "before", "after"]) {
+    const text = words.map((line) =>
+      season === "before"
+        ? "Alleluia, alleluia. " + line
+        : season === "after"
+          ? line + " Alleluia, alleluia."
+          : line,
+    );
+    const rows = render({}, "leader", dialogue(...text));
+    rows.forEach((row, i) => {
+      expect(row.formula.key).toBe(1);
+      const melody = melodies[i];
+      const expected =
+        season === "before"
+          ? [-67, 0, ...melody]
+          : season === "after"
+            ? [...melody, 0, -66]
+            : melody;
+      expect(pitches(row.formula)).toEqual(expected);
+      const maps = mapLocalLinesToLayout(
+        row.localLines,
+        staffLayout(row.formula),
+      );
+      expect(maps.every(Boolean)).toBe(true);
+      const index = season === "before" ? 1 : 0;
+      const local = row.localLines[index];
+      const sung = underlay(local);
+      expect(sung.groups.flat()).toEqual(melody);
+      expect(sung.groupSources.map((group) => group[0].entry)).toEqual(
+        melody.map((_, n) => n),
+      );
+      expect(
+        row.formula.halves.flat().every((group) => !group.notes[0].harmony),
+      ).toBe(true);
+    });
+    const people = render({}, "book", dialogue(...text));
+    expect(people[0].score).toBeUndefined();
+    expect(pitches(people[1].formula)).toEqual(pitches(rows[1].formula));
+  }
+  expect(readResponses({ dismiss: "palmer" })).toEqual({ dismiss: "palmer" });
 });
 it("points the collect by clause and carries the note map to the Amen", () => {
   const lines = [

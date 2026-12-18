@@ -56,6 +56,19 @@ const benedicamus = {
   "easter-reply": [-67, 0, 67, 64, 62, 60],
   "reply-easter": [67, 64, 62, 60, 0, -60],
 };
+// Palmer, The Order of Compline Throughout the Year (1899), p. 13.
+// The Salisbury plainsong is transposed from C to a practical reciting G.
+// Each English syllable has its own printed note. Easter Alleluias are editorial.
+const palmerCall = [67, 67, 67, 64, 66];
+const palmerReply = [67, 67, 64, 66];
+const palmer = {
+  "dismiss-leader": palmerCall,
+  "dismiss-book": palmerReply,
+  "easter-call": [-67, 0, ...palmerCall],
+  "call-easter": [...palmerCall, 0, -66],
+  "easter-reply": [-67, 0, ...palmerReply],
+  "reply-easter": [...palmerReply, 0, -66],
+};
 // The defaults follow the Book of Common Praise (Canada, 1938) wherever it
 // has a setting: Barnby's preces, salutation, suffrages and Amen.
 export const defaults = {
@@ -64,7 +77,7 @@ export const defaults = {
   suffrages: "modern",
   amen: "modern",
   kyrie: "elhb",
-  dismiss: "elhb",
+  dismiss: "palmer",
   grace: "early",
   collect: "collect",
 };
@@ -98,7 +111,11 @@ export const responseGroups = [
   [
     "dismiss",
     "Dismissal and Easter Alleluias",
-    { elhb: "1912 reply · adapted call", plain },
+    {
+      palmer: "Palmer · Salisbury 1899",
+      elhb: "1912 reply · adapted call",
+      plain,
+    },
   ],
   ["grace", "The Grace", { early: "Project setting · G", plain }],
   ["collect", "Collect tone", { collect: "Traditional · B♭", plain }],
@@ -218,6 +235,13 @@ export function setting(row, choices) {
     )
   )
     return;
+  if (choice === "palmer")
+    return {
+      notes: palmer[id],
+      label: "Benedicamus · Palmer 1899",
+      key: 1,
+      ticks: [],
+    };
   if (choice === "elhb")
     return {
       notes: benedicamus[id],
