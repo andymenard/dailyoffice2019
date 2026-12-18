@@ -56,6 +56,7 @@ export function responseScore(
   name,
   ticks = cues[id] || [0],
   key = RESPONSE_KEY,
+  clef = "treble",
 ) {
   if (!notes) return;
   const halves = [[]];
@@ -70,12 +71,12 @@ export function responseScore(
     const group = {
       recite: pitch < 0,
       cue: ticks.includes(index++),
-      notes: [{ step, midi }],
+      notes: [{ step: step + (clef === "bass" ? 12 : 0), midi }],
     };
     if (accidental && !(key === 1 && midi % 12 === 6)) group[accidental] = true;
     halves.at(-1).push(group);
   }
-  return { key, halves, name };
+  return { key, halves, name, clef };
 }
 export function staffLayout({ halves, key }) {
   let left = 51 + Math.abs(key) * 10;

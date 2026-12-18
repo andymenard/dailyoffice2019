@@ -45,18 +45,18 @@ it("keeps Hopkins’s first exchange on C and moves the other exchanges as a uni
     amen: "merbecke",
   });
   expect(rows.filter((r) => r.score).map((r) => pitches(r.formula))).toEqual([
-    [-60],
+    [-48],
     [-60, 62, 62, 60],
-    [64, -67, 69, -67],
+    [52, -55, 57, -55],
     [-67, 69, 67, -67],
-    [-67],
+    [-55],
     [-67, 66, 67, -67, 0, 66, 67],
-    [-67, 69],
+    [-55, 57],
     [-67, 64, -62],
     [69, -72],
     [69, -72],
     [-72],
-    [-67, 64, 66],
+    [-55, 52, 54],
     [-67, 64],
     [72, 72],
   ]);
@@ -283,7 +283,7 @@ it.each([
       { line_type: "heading", content: "Suffrages" },
       ...dialogue("O Lord, save your people", "And bless your inheritance."),
     ]);
-    expect(pitches(rows[1].formula)).toEqual([-recite, finish]);
+    expect(pitches(rows[1].formula)).toEqual([-(recite - 12), finish - 12]);
     const r = rows[2];
     expect(pitches(r.formula)).toEqual([-recite, finish, finish]);
     expect(r.content.slice(r.marks[0].start, r.marks[0].end)).toBe("ri");
@@ -330,9 +330,9 @@ it("retains Hopkins's distinct suffrage endings and the final Spirit cadence", (
   ];
   const rendered = render({ suffrages: "ferial" }, "leader", lines).slice(1);
   expect(rendered.map((row) => row.localLines[0].notes)).toEqual([
-    [-67, 64],
+    [-55, 52],
     [-67, 64, 64],
-    [-67, 64, 66],
+    [-55, 52, 54],
     [-67, 67, 67, 64, 66],
   ]);
   expect(rendered[1].marks[0].start).toBe(lines[2].content.indexOf("ritance"));
@@ -342,4 +342,16 @@ it("retains Hopkins's distinct suffrage endings and the final Spirit cadence", (
     [64],
     [66],
   ]);
+});
+
+it("reads the original priest's bass clef and people's treble clef in concert pitch", () => {
+  const rows = render({ preces: "ferial", sal: "ferial" });
+  expect(rows[0].formula.clef).toBe("bass");
+  expect(rows[0].formula.halves[0][0].notes[0]).toEqual({ step: 5, midi: 48 });
+  expect(rows[1].formula.clef).toBe("treble");
+  expect(rows[1].formula.halves[0][0].notes[0]).toEqual({ step: 0, midi: 60 });
+  expect(rows[2].localLines[0].notes).toEqual([52, -55, 57, -55]);
+  expect(rows[3].localLines[0].notes).toEqual([-67, 69, 67, -67]);
+  expect(rows[8].formula.clef).toBe("bass");
+  expect(rows[8].localLines[0].notes).toEqual([-55]);
 });

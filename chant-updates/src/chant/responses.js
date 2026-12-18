@@ -147,12 +147,20 @@ export function setting(row, choices) {
   if (!original) return;
   // The centred version recites every exchange on the C above middle C.
   const lift = choice === "centred" ? (id.startsWith("pre1") ? 12 : 5) : 0;
-  const notes = original.map((n) => n + Math.sign(n) * lift);
+  // The original priest line is in bass clef, one octave below the normalized
+  // upper melody. Congregational pitches stay in treble clef.
+  const bass =
+    row.line_type === "leader_dialogue" &&
+    ["preces", "sal", "suffrages"].includes(group);
+  const notes = original.map(
+    (n) => n + Math.sign(n) * (lift - (bass ? 12 : 0)),
+  );
   return {
     notes,
     pointing: suffrage?.pointing,
     label: historic[choice],
-    key: choice === "ferial" ? 1 : 0,
+    clef: bass ? "bass" : "treble",
+    key: choice === "centred" ? 0 : 1,
     ticks: notes.length === 1 || id === "amen" ? [0] : undefined,
   };
 }

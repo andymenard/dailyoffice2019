@@ -1,6 +1,6 @@
 import { it, expect } from "vitest";
 import { readFileSync } from "node:fs";
-import { phrase, render, sing, sampleRate } from "./localSinger";
+import { phrase, render, sing, sampleRate, chantPulse } from "./localSinger";
 import { prepare } from "./music";
 import { tunes } from "./player";
 
@@ -80,3 +80,32 @@ it.runIf(process.env.PSALMS)(
         }
   },
 );
+
+it("allocates even filled notes and a double-length hollow ending including consonants", () => {
+  const events = phrase(
+    "Lord, have mercy upon us.",
+    [71, 69, 67, 67, 67, 66, 67],
+    12,
+  );
+  const attacks = events
+    .filter((event) => event.noteStart)
+    .map((event) => event.at);
+  expect(attacks).toEqual(
+    Array.from({ length: 7 }, (_, i) => expect.closeTo(i * chantPulse, 5)),
+  );
+  expect(
+    events.reduce((total, event) => total + event.size, 0) / sampleRate,
+  ).toBeCloseTo(8 * chantPulse, 5);
+  expect(
+    events.filter((event) => event.noteStart).map((event) => event.midi),
+  ).toEqual([71, 69, 67, 67, 67, 66, 67]);
+});
+it("plays each note of a two-note slur for its written duration", () => {
+  const events = phrase("Lord", [[69, 67]], 12);
+  const attacks = events.filter((event) => event.noteStart);
+  expect(attacks.map((event) => event.midi)).toEqual([69, 67]);
+  expect(attacks[1].at).toBeCloseTo(chantPulse, 5);
+  expect(
+    events.reduce((n, event) => n + event.size, 0) / sampleRate,
+  ).toBeCloseTo(3 * chantPulse, 5);
+});

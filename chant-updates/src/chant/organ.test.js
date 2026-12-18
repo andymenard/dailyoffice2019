@@ -1,6 +1,14 @@
 import { it, expect } from "vitest";
 import { loadOrgan, mergeOrganNotes, strike } from "./organ";
-import { activeNote, activeWord, buildPlan, changeInstrument, normaliseInstrument, preview, stop } from "./player";
+import {
+  activeNote,
+  activeWord,
+  buildPlan,
+  changeInstrument,
+  normaliseInstrument,
+  preview,
+  stop,
+} from "./player";
 import { mapLocalLinesToLayout } from "./noteMap";
 import { responseScore, staffLayout } from "./staffLayout";
 import { buildTimeline } from "../helpers/chantPlayer";
@@ -76,22 +84,24 @@ it("synthesizes a soft sustained organ note with attack and release", async () =
   expect(calls.freq[0]).toBeCloseTo(440);
   expect(calls.start.length).toBeGreaterThan(1);
   expect(calls.start.every((t) => t === 1)).toBe(true);
-  expect(calls.ramps.some(([kind, , t]) => kind === "attack" && t > 1 && t < 1.1)).toBe(true);
-  expect(calls.ramps.some(([kind, value, t]) => kind === "release" && value === 0.0001 && t > 1.5)).toBe(true);
+  expect(
+    calls.ramps.some(([kind, , t]) => kind === "attack" && t > 1 && t < 1.1),
+  ).toBe(true);
+  expect(
+    calls.ramps.some(
+      ([kind, value, t]) => kind === "release" && value === 0.0001 && t > 1.5,
+    ),
+  ).toBe(true);
   expect(typeof voice.stop).toBe("function");
   voice.stop(1.2);
   expect(calls.stop.at(-1)).toBeGreaterThan(1.2);
 });
 
-it("holds repeated pitches across syllables while highlighting every word", () => {
-  const plan = buildPlan(
-    [line("Praise the Lord.", [-67, 67, 67])],
-    12,
-    0,
-  );
-  expect(plan.notes).toHaveLength(1);
-  expect(plan.notes[0].midi).toBe(67);
-  expect(plan.notes[0].end - plan.notes[0].start).toBeGreaterThan(0.5);
+it("articulates distinct written notes even when they share a pitch", () => {
+  const plan = buildPlan([line("Praise the Lord.", [-67, 67, 67])], 12, 0);
+  expect(plan.notes.map((note) => note.midi)).toEqual([67, 67, 67]);
+  expect(plan.notes[1].end - plan.notes[1].start).toBeCloseTo(0.36);
+  expect(plan.notes[2].end - plan.notes[2].start).toBeCloseTo(0.72);
   expect(plan.cues).toHaveLength(3);
   expect(plan.cues.map((c) => c.start)).toEqual([0, 7, 11]);
   expect(plan.cues[1].time).toBeGreaterThan(plan.cues[0].time);
@@ -111,10 +121,7 @@ it("changes pitch inside a slur but keeps highlighting on its one syllable", () 
 });
 
 it("keeps phrases and transposition aligned without joining across breaks", () => {
-  const phrases = [
-    line("Lord", [67], "line-1"),
-    line("Lord", [67], "line-2"),
-  ];
+  const phrases = [line("Lord", [67], "line-1"), line("Lord", [67], "line-2")];
   const plan = buildPlan(phrases, 12, 0);
   expect(plan.notes).toHaveLength(2);
   expect(plan.notes[1].start).toBeGreaterThan(plan.notes[0].end + 0.05);
@@ -123,9 +130,7 @@ it("keeps phrases and transposition aligned without joining across breaks", () =
   expect(shifted.notes.map((n) => n.midi)).toEqual(
     plan.notes.map((n) => n.midi + 7),
   );
-  expect(shifted.cues.map((c) => c.time)).toEqual(
-    plan.cues.map((c) => c.time),
-  );
+  expect(shifted.cues.map((c) => c.time)).toEqual(plan.cues.map((c) => c.time));
 });
 
 it("maps words wrapped across displayed lines back to the right line", () => {
@@ -152,8 +157,8 @@ it("merges repeated psalm pitches but keeps rests between them", () => {
         number: 1,
         halves: [
           [
-            { t: "A", p: [67], d: [1] },
-            { t: "B", p: [67], d: [1] },
+            { t: "A", r: "", p: [67], d: [1] },
+            { t: "B", r: "", p: [67], d: [1] },
           ],
           [{ t: "C", p: [67], d: [1] }],
         ],
@@ -163,7 +168,7 @@ it("merges repeated psalm pitches but keeps rests between them", () => {
         halves: [[{ t: "D", p: [67], d: [1] }], []],
       },
     ],
-    { pulse: 1, transpose: 0 }
+    { pulse: 1, transpose: 0 },
   );
   const merged = mergeOrganNotes(timeline.notes);
   expect(timeline.notes).toHaveLength(4);
@@ -384,4 +389,42 @@ it("selects alternating staff halves and ignores skipped optional notes", () => 
   expect(first[1][0]).toMatchObject({ group: 2, note: 0 });
   expect(second[0][0]).toMatchObject({ group: 3, note: 0 });
   expect(second[1][0]).toMatchObject({ group: 4, note: 0 });
+});
+
+it("holds a reciting block across syllables only until the next printed note", () => {
+  const plan = buildPlan(
+    [line("Praise the Lord, O my soul", [-67, 67, 67])],
+    12,
+    0,
+  );
+  expect(plan.notes.map((note) => note.midi)).toEqual([67, 67, 67]);
+  expect(plan.notes[0].end - plan.notes[0].start).toBeGreaterThan(0.8);
+  expect(plan.notes[1].end - plan.notes[1].start).toBeCloseTo(0.36);
+  expect(plan.notes[2].end - plan.notes[2].start).toBeCloseTo(0.72);
+});
+
+it("keeps the server's equal-pitch cadence notes separate at their written pulse lengths", () => {
+  const timeline = buildTimeline(
+    [
+      {
+        number: 1,
+        halves: [
+          [
+            { t: "A", r: "", p: [67], d: [0.875] },
+            { t: "B", r: "", p: [67], d: [0.625] },
+            { t: "C", r: "pointed", p: [67], d: [1] },
+            { t: "D", r: "final", p: [67], d: [2] },
+          ],
+          [],
+        ],
+      },
+    ],
+    { pulse: 0.4 },
+  );
+  const notes = mergeOrganNotes(timeline.notes);
+  expect(notes.map((note) => note.end - note.start)).toEqual([
+    expect.closeTo(0.6),
+    expect.closeTo(0.4),
+    expect.closeTo(0.8),
+  ]);
 });

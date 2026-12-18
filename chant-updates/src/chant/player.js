@@ -1,4 +1,4 @@
-import { mergeOrganNotes, strike } from "./organ";
+import { strike } from "./organ";
 // Sounding pitches. Canticle formulas sound in the key they are written in.
 // The short responses are written in C major (no key signature). Negative
 // values mark a recitation. The sample illustrates pitch, not the free
@@ -59,7 +59,7 @@ pair("dismiss", [
   [-69, 65, 69],
   [67, 64, 62, 60],
 ]);
-import { phrase, sampleRate, sing } from "./localSinger";
+import { chantPulse, phrase, sampleRate, sing } from "./localSinger";
 import { targetFor } from "./noteMap";
 export function normaliseInstrument(value) {
   return value === "local" ? "local" : "organ";
@@ -132,8 +132,8 @@ function mapWord(line, word) {
   return null;
 }
 // Turn the words and their underlay into organ notes and word cues, using
-// the same phrase timing as the on-device voice. Notes of equal sounding
-// pitch are merged across syllable boundaries; real pauses stay silent.
+// the same phrase timing as the on-device voice. Only a single written
+// note shared by several syllables sustains across those boundaries.
 export function buildPlan(lines, offset, pad) {
   const cues = [],
     noteCues = [],
@@ -143,14 +143,24 @@ export function buildPlan(lines, offset, pad) {
   for (const [index, line] of lines.entries()) {
     const events = phrase(line.text, line.notes, offset, line);
     let total = 0;
-    const vowels = [];
+    let sounding = null;
     const noteStart = noteCues.length;
     for (const event of events) {
       const at = time + event.at;
-      if (event.vowel) {
-        vowels.push({ at, midi: event.midi });
+      if (event.noteStart) {
+        if (
+          !sounding ||
+          sounding.key !== event.noteKey ||
+          sounding.midi !== event.midi
+        ) {
+          if (sounding)
+            raw.push({ midi: sounding.midi, start: sounding.start, end: at });
+          sounding = { key: event.noteKey, midi: event.midi, start: at };
+        }
         const noteTarget = targetFor(event.source, line.noteMap);
         if (noteTarget) noteCues.push({ time: at, target: noteTarget });
+      }
+      if (event.vowel) {
         if (!event.joined && event.word) {
           const target = mapWord(line, event.word);
           if (target) cues.push({ time: at, ...target });
@@ -159,27 +169,14 @@ export function buildPlan(lines, offset, pad) {
       total += event.size;
     }
     const lineEnd = time + total / sampleRate;
-    // Hold the sounding pitch across the whole phrase: consonants before the
-    // first vowel take its pitch, and pitch changes happen at vowel onsets
-    // (including a second pitch inside a slur).
-    if (vowels.length) {
-      let start = time,
-        midi = vowels[0].midi;
-      for (const vowel of vowels.slice(1)) {
-        if (vowel.midi !== midi) {
-          raw.push({ midi, start, end: vowel.at });
-          start = vowel.at;
-          midi = vowel.midi;
-        }
-      }
-      raw.push({ midi, start, end: lineEnd });
-    }
+    if (sounding)
+      raw.push({ midi: sounding.midi, start: sounding.start, end: lineEnd });
     if (noteCues.length > noteStart)
       noteCues.push({ time: lineEnd, target: null });
     time =
       lineEnd + pad / sampleRate + (index % 2 || count === 3 ? 0.32 : 0.11);
   }
-  return { cues, notes: mergeOrganNotes(raw), noteCues, end: time };
+  return { cues, notes: raw, noteCues, end: time };
 }
 function startCues(cues, end, token, base, noteCues = [], owner = null) {
   clearHighlight();
@@ -268,13 +265,13 @@ export async function preview(id, owner, melody = tunes[id], localLines) {
         );
         return;
       }
-      // Organ: follow the pointed syllables, holding repeated pitches.
-      const plan = buildPlan(localLines, offset + 12, 0);
+      // Organ: follow the written note onsets and pointed syllables.
+      const plan = buildPlan(localLines, offset + 12, 1600);
       if (plan.notes.length) {
         await context.resume();
         if (token !== generation) return;
         const base = context.currentTime + 0.06;
-        for (const note of plan.notes) {
+        for (const [i, note] of plan.notes.entries()) {
           if (!note.midi) continue;
           nodes.push(
             strike(
@@ -283,6 +280,8 @@ export async function preview(id, owner, melody = tunes[id], localLines) {
               Math.abs(note.midi),
               base + note.start,
               note.end - note.start,
+              plan.notes[i + 1]?.midi === note.midi &&
+                Math.abs(plan.notes[i + 1].start - note.end) < 1e-6,
             ),
           );
         }
@@ -311,12 +310,12 @@ export async function preview(id, owner, melody = tunes[id], localLines) {
         t += 0.28;
         return;
       }
-      const length = note < 0 ? 1.05 : !notes[i + 1] ? 0.72 : 0.42;
+      const length =
+        note < 0 ? 1.05 : !notes[i + 1] ? 2 * chantPulse : chantPulse;
       raw.push({ midi: Math.abs(note), start: t, end: t + length });
       t += length;
     });
-    const merged = mergeOrganNotes(raw);
-    for (const note of merged)
+    for (const [i, note] of raw.entries())
       nodes.push(
         strike(
           context,
@@ -324,6 +323,8 @@ export async function preview(id, owner, melody = tunes[id], localLines) {
           note.midi,
           note.start,
           note.end - note.start,
+          raw[i + 1]?.midi === note.midi &&
+            Math.abs(raw[i + 1].start - note.end) < 1e-6,
         ),
       );
     if (!nodes.length) {

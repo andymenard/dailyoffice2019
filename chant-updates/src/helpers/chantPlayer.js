@@ -52,18 +52,22 @@ export function buildTimeline(verses, { pulse = 0.38, transpose = 0 } = {}) {
   let time = 0;
   verses.forEach((verse, verseIndex) => {
     verse.halves.forEach((segments, half) => {
+      let reciting = false;
       (segments || []).forEach((segment, index) => {
         if (!segment.p || !segment.p.length) return;
         const start = time;
+        const continuingRecitation = segment.r === "" && reciting;
         segment.p.forEach((midi, i) => {
           const length = ((segment.d && segment.d[i]) || 1) * pulse;
           notes.push({
             midi: midi + transpose,
             start: time,
             end: time + length,
+            articulate: !continuingRecitation || i > 0,
           });
           time += length;
         });
+        reciting = segment.r === "" && !segment.w;
         syllables.push({ verse: verse.number, half, index, start, end: time });
         // A breath after a comma ("w", in pulses).
         if (segment.w) time += segment.w * pulse;
@@ -115,7 +119,8 @@ export function createChantPlayer({ onPosition, onEnd } = {}) {
     return context;
   }
   function sound(note,at) {
-    current.voices.push(strike(context,output,note.midi,at+note.start,note.end-note.start))
+    const next = current.organ[current.next + 1];
+    current.voices.push(strike(context,output,note.midi,at+note.start,note.end-note.start, next?.midi === note.midi && Math.abs(next.start - note.end) < 1e-6))
   }
   function tick() {
     if (!current) return;

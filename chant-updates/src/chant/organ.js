@@ -26,6 +26,7 @@ export function mergeOrganNotes(notes, tolerance = EPSILON) {
     if (
       last &&
       last.midi === note.midi &&
+      !note.articulate &&
       Math.abs(note.start - last.end) <= tolerance
     ) {
       last.end = Math.max(last.end, note.end);
@@ -37,15 +38,24 @@ export function mergeOrganNotes(notes, tolerance = EPSILON) {
 }
 
 // Schedule one sustained organ note from `at` for `duration` seconds.
-export function strike(context, output, midi, at, duration) {
+export function strike(
+  context,
+  output,
+  midi,
+  at,
+  duration,
+  rearticulate = false,
+) {
   const frequency = 440 * 2 ** ((midi - 69) / 12);
-  const noteEnd = at + Math.max(0.04, duration);
+  const release = rearticulate ? 0.025 : RELEASE;
+  const gate = rearticulate ? Math.min(duration * 0.16, 0.055) : 0;
+  const noteEnd = at + Math.max(0.04, duration - gate);
   const attackEnd = Math.min(at + ATTACK, noteEnd);
   const gain = context.createGain();
   gain.gain.setValueAtTime(0, at);
   gain.gain.linearRampToValueAtTime(PEAK, attackEnd);
   gain.gain.setValueAtTime(PEAK, Math.max(attackEnd, noteEnd));
-  gain.gain.exponentialRampToValueAtTime(0.0001, noteEnd + RELEASE);
+  gain.gain.exponentialRampToValueAtTime(0.0001, noteEnd + release);
   gain.connect(output);
 
   const oscillators = PARTIALS.map((partial) => {
@@ -57,7 +67,7 @@ export function strike(context, output, midi, at, duration) {
     osc.connect(level);
     level.connect(gain);
     osc.start(at);
-    osc.stop(noteEnd + RELEASE + 0.02);
+    osc.stop(noteEnd + release + 0.02);
     return osc;
   });
   const primary = oscillators[0];

@@ -132,63 +132,125 @@ export function underlay({ text, notes, anchors = [], pins = [] }) {
   }
   return { seq: tokens.join(" "), groups, emphasis, syllables, groupSources };
 }
+// A filled head is one pulse and a hollow final head is two. The reciting
+// block accommodates the speech rhythm; parentheses allow extra syllables.
+export const chantPulse = 0.36;
+const consonantLength = (c) =>
+  c === " "
+    ? 0.033
+    : "pbtdkg".includes(c)
+      ? 0.072
+      : "sʃzʒ".includes(c)
+        ? 0.112
+        : "rwj".includes(c)
+          ? 0.073
+          : 0.084;
+
 export function phrase(text, notes, offset = 0, pointing = {}) {
   const { seq, groups, emphasis, syllables, groupSources } = underlay({
     ...pointing,
     text,
     notes,
   });
-  const count = groups.length;
-  const held = notes[0] < 0;
-  const tail = held ? notes.slice(1) : notes;
-  const pitches = groups.map((group) => group.map((n) => n - 12 + offset));
-  const events = [];
-  let k = 0,
-    at = 0;
-  for (const c of seq) {
-    const v = vowel(c);
-    const group = v ? pitches[k] : [pitches[Math.max(0, k - 1)].at(-1)];
-    const dur = v
-      ? k === count - 1
-        ? 0.43
-        : emphasis.has(k)
-          ? 0.315
-          : !held && count === 7
-            ? [0.42, 0.19, 0.29, 0.17, 0.16, 0.24][k]
-            : k >= count - tail.length
-              ? 0.24
-              : c === "ə"
-                ? 0.115
-                : 0.17
-      : c === " "
-        ? 0.033
-        : "pbtdkg".includes(c)
-          ? 0.072
-          : "sʃzʒ".includes(c)
-            ? 0.112
-            : "rwj".includes(c)
-              ? 0.073
-              : 0.084;
-    const size = Math.round(
-      (dur * sampleRate) / (group.length > 1 ? 1.4 : 1),
-    );
-    const word = v ? syllables[k] : null;
-    for (const [j, midi] of group.entries()) {
-      events.push({
-        c,
-        midi,
-        joined: j > 0,
-        continues: j < group.length - 1,
-        size,
-        vowel: v,
-        syllable: v ? k : null,
-        source: v ? groupSources[k]?.[j] || null : null,
-        word: word ? { start: word.start, end: word.end } : null,
-        at: at / sampleRate,
-      });
-      at += size;
+  const chunks = [];
+  for (const word of seq.split(" ")) {
+    let prefix = chunks.length ? [" "] : [];
+    let last;
+    for (const c of word) {
+      if (!vowel(c)) {
+        prefix.push(c);
+        continue;
+      }
+      last = { prefix, vowel: c, suffix: [] };
+      chunks.push(last);
+      prefix = [];
     }
-    if (v) k++;
+    if (last) last.suffix = prefix;
+  }
+  const aliases = new Map();
+  notes.forEach((note, index) => {
+    if (Array.isArray(note) && !aliases.has(note)) aliases.set(note, index);
+  });
+  const written = groups.map((group, k) =>
+    group.map((midi, j) => {
+      const source = groupSources[k]?.[j] || { entry: k, note: j };
+      const mapped = pointing.noteMap?.[source.entry]?.[source.note];
+      // Aliases on a shared, written note have the same array in noteMap.
+      const entry = aliases.get(notes[source.entry]) ?? source.entry;
+      const key = mapped
+        ? `${mapped.group}:${mapped.note}`
+        : `${entry}:${source.note}`;
+      const recite = mapped?.recite ?? notes[source.entry] < 0;
+      const optional = mapped?.optional ?? false;
+      const open =
+        mapped?.open ??
+        (source.entry === notes.length - 1 && j === group.length - 1);
+      return { midi: midi - 12 + offset, source, key, recite, optional, open };
+    }),
+  );
+  const shares = new Map();
+  for (const note of written.flat())
+    if (!note.recite) shares.set(note.key, (shares.get(note.key) || 0) + 1);
+  const events = [];
+  let at = 0;
+  function append(c, note, k, size, joined, continues, start) {
+    if (size <= 0) return;
+    const word = syllables[k];
+    events.push({
+      c,
+      midi: note.midi,
+      joined,
+      continues,
+      size,
+      vowel: vowel(c),
+      syllable: vowel(c) ? k : null,
+      source: note.source,
+      noteKey: note.key,
+      noteStart: start,
+      word: vowel(c) && word ? { start: word.start, end: word.end } : null,
+      at: at / sampleRate,
+    });
+    at += size;
+  }
+  for (const [k, chunk] of chunks.entries()) {
+    const group = written[k];
+    if (!group?.length) continue;
+    for (const [j, note] of group.entries()) {
+      const duration =
+        note.recite || (note.optional && shares.get(note.key) > 1)
+          ? chantPulse *
+            (emphasis.has(k) ? 1 : chunk.vowel === "ə" ? 0.625 : 0.875)
+          : (chantPulse * (note.open ? 2 : 1)) / shares.get(note.key);
+      const total = Math.round(duration * sampleRate);
+      const before = j === 0 ? chunk.prefix : [];
+      const after = j === group.length - 1 ? chunk.suffix : [];
+      const consonants = [...before, ...after];
+      const natural = consonants.reduce(
+        (sum, c) => sum + consonantLength(c),
+        0,
+      );
+      // Consonants fit inside the note's pulse rather than extending its beat.
+      const scale = natural ? Math.min(1, (duration * 0.45) / natural) : 1;
+      const sizes = consonants.map((c) =>
+        Math.floor(consonantLength(c) * scale * sampleRate),
+      );
+      const vowelSize = total - sizes.reduce((sum, n) => sum + n, 0);
+      before.forEach((c, i) =>
+        append(c, note, k, sizes[i], false, false, i === 0),
+      );
+      append(
+        chunk.vowel,
+        note,
+        k,
+        vowelSize,
+        j > 0,
+        j < group.length - 1,
+        before.length === 0,
+      );
+      after.forEach((c, i) =>
+        append(c, note, k, sizes[before.length + i], false, false, false),
+      );
+    }
   }
   return events;
 }
@@ -308,8 +370,9 @@ export function render(events) {
 
 // Keep just two half-verses of PCM in memory, including for long psalms.
 export function sing(context, lines, offset, nodes, active, done, startAt) {
+  // The public player sounds concert pitch, including written bass-clef notes.
   const queue = lines.map((line) =>
-    phrase(line.text, line.notes, offset, line),
+    phrase(line.text, line.notes, offset + 12, line),
   );
   let index = 0,
     time = startAt ?? context.currentTime + 0.07;

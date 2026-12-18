@@ -5,8 +5,7 @@
 function layoutHalves(layout) {
   const halves = [];
   for (const [groupIndex, group] of (layout?.groups || []).entries()) {
-    const halfIndex =
-      group.half ?? (halves.length ? halves.length - 1 : 0);
+    const halfIndex = group.half ?? (halves.length ? halves.length - 1 : 0);
     while (halves.length <= halfIndex) halves.push([]);
     for (const [noteIndex, note] of group.notes.entries()) {
       halves[halfIndex].push({
@@ -14,6 +13,8 @@ function layoutHalves(layout) {
         note: noteIndex,
         midi: Math.abs(note.midi),
         optional: Boolean(group.optional),
+        recite: Boolean(group.recite),
+        open: Boolean(note.open),
       });
     }
   }
