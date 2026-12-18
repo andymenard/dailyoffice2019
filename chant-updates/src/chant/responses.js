@@ -78,6 +78,13 @@ export const responseGroups = [
   ["collect", "Collect tone", { collect: "Traditional · B♭", plain }],
   ["amen", "Amen", { merbecke: mer, ...historic, plain }],
 ];
+// Merbecke's suffrages are printed in unison. In four-part mode, unless a
+// setting was chosen, use Hopkins, whose answers are printed in harmony.
+export function effectiveResponses(responses = {}, fourPart = false) {
+  return fourPart && !responses.suffrages
+    ? { ...responses, suffrages: "ferial" }
+    : responses;
+}
 export function readResponses(saved) {
   const result = {};
   for (const [key, , choices] of responseGroups)

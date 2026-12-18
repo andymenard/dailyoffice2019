@@ -5,7 +5,7 @@ import {
   psalterLetters,
 } from "./psalterPointing";
 import { collectTone } from "./collect";
-import { setting, groupOf } from "./responses";
+import { setting, groupOf, effectiveResponses } from "./responses";
 import { cues, responseScore } from "./staffLayout";
 import { veniteTrack } from "./cantor";
 import words from "./syllables.txt?raw";
@@ -708,7 +708,10 @@ import { tunes } from "./player";
 function complete(lines, options) {
   for (const [i, row] of lines.entries()) {
     if (!row.score || row.localLines?.length) continue;
-    const selected = setting(row, options.responses);
+    const selected = setting(
+      row,
+      effectiveResponses(options.responses, options.fourPart),
+    );
     const melody = selected?.notes ?? tunes[row.score];
     if (selected) {
       const { ticks, label } = selected;

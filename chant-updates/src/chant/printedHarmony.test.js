@@ -174,3 +174,22 @@ it("harmonizes the Hopkins suffrages, the 1912 Kyrie and the 1912 dismissal repl
     below(thanks.notes[i], chord),
   );
 });
+
+it("uses the harmonized Hopkins suffrages in four-part mode unless another setting is chosen", async () => {
+  const { effectiveResponses, setting } = await import("./responses");
+  const row = {
+    content: "And grant us your salvation.",
+    line_type: "congregation",
+    score: "merbecke",
+  };
+  expect(effectiveResponses({}, false)).toEqual({});
+  expect(effectiveResponses({}, true).suffrages).toBe("ferial");
+  expect(setting(row, effectiveResponses({}, true)).harmony).toHaveLength(2);
+  for (const chosen of ["office", "plain", "centred"])
+    expect(effectiveResponses({ suffrages: chosen }, true).suffrages).toBe(
+      chosen,
+    );
+  expect(
+    setting(row, effectiveResponses({ suffrages: "office" }, true)),
+  ).toBeUndefined();
+});

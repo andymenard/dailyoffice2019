@@ -123,7 +123,11 @@
           {{ title }}
           <select
             :aria-label="title + ' setting'"
-            :value="p.responses[key] || defaults[key] || 'office'"
+            :value="
+              effectiveResponses(p.responses, p.fourPart)[key] ||
+              defaults[key] ||
+              'office'
+            "
             @change="setResponse(key, $event.target.value)"
           >
             <option v-if="!duplicate(key)" value="office">
@@ -193,7 +197,12 @@
 </template>
 <script setup>
 import ChantParts from "./ChantParts.vue";
-import { responseGroups, defaults, officeLabels } from "./responses";
+import {
+  responseGroups,
+  defaults,
+  officeLabels,
+  effectiveResponses,
+} from "./responses";
 import { instrument, changeInstrument } from "./player";
 defineProps({ embedded: { type: Boolean, default: false } });
 import { computed, ref } from "vue";
