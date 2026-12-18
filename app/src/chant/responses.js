@@ -1,10 +1,10 @@
 // Negative MIDI numbers are recitations. Zero divides phrases.
 // Hopkins, Temple Church Choral Service Book, 2nd ed., pp. 43–47.
-// Reduce to the minister and upper voice. Keep the first exchange on C
-// even in the G version. The next three exchanges centre on G in print.
+// Reduce to the minister and upper voice. The first exchange is on middle
+// C in print, the minister an octave lower. The next three centre on G.
 const ferial = {
-  'pre1-leader': [-72],
-  'pre1-book': [-72, 74, 74, 72],
+  'pre1-leader': [-60],
+  'pre1-book': [-60, 62, 62, 60],
   'pre2-leader': [64, -67, 69, -67],
   'pre2-book': [-67, 69, 67, -67],
   'pre3-leader': [-67],
@@ -127,7 +127,8 @@ export function setting(row, choices) {
         : [-67, 64]
       : ferial[id];
   if (!original) return;
-  const lift = choice === 'centred' && !id.startsWith('pre1') ? 5 : 0;
+  // The centred version recites every exchange on the C above middle C.
+  const lift = choice === 'centred' ? (id.startsWith('pre1') ? 12 : 5) : 0;
   const notes = original.map((n) => n + Math.sign(n) * lift);
   return {
     notes,
