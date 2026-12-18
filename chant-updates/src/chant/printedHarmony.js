@@ -271,10 +271,13 @@ export const hopkinsHarmony = {
   amen: ["D4 A3 D3", "D4 B3 G2"],
 };
 
-// “Hopkins · modern”: the ferial responses as engraved for the Embassy
-// Singers, Berlin (“Anonymous”, edition by Andrew Sims, 2020), moved down
-// from A♭ to G. Every exchange recites on one note. Its suffrage answers
-// match Hopkins pp. 46–47 exactly, so they share hopkinsSuffrages below.
+// “Barnby · Canada 1938”: Joseph Barnby’s ferial responses (1838–1896;
+// Toronto “Canticles”, 1899, no. 209) in the form printed in The Book of
+// Common Praise (1938), pp. 882–884, in G. The 1938 book keeps “O Lord, open
+// thou our lips” on the reciting note and evens a few rhythms. Transcribed
+// from the Embassy Singers’ A♭ engraving (“Anonymous”, Andrew Sims, 2020).
+// Its suffrage answers match Hopkins pp. 46–47, so they share
+// hopkinsSuffrages below.
 export const modernHarmony = {
   "pre1-book": ["D4 B3 G3", "F#4 D4 D3", "F#4 D4 D3", "G4 B3 G3"],
   "pre2-book": ["D4 B3 G3", "F#4 D4 D3", "D4 B3 G3", "D4 B3 G3"],

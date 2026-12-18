@@ -194,12 +194,12 @@ it("uses the harmonized Hopkins suffrages in four-part mode unless another setti
   ).toBeUndefined();
 });
 
-it("offers Hopkins · modern on one reciting G with the Embassy Singers harmony", async () => {
+it("offers Barnby · Canada 1938 on one reciting G", async () => {
   const { setting, responseGroups } = await import("./responses");
   const { harmonyPitch } = await import("./printedHarmony");
   for (const group of ["preces", "suffrages", "amen", "sal"])
     expect(responseGroups.find(([key]) => key === group)[2].modern, group).toBe(
-      "Hopkins · modern",
+      "Barnby · Canada 1938",
     );
   const reciting = new Set();
   for (const id of [
@@ -215,7 +215,7 @@ it("offers Hopkins · modern on one reciting G with the Embassy Singers harmony"
   ]) {
     const group = id === "amen" ? "amen" : "preces";
     const tune = setting({ score: id, content: "" }, { [group]: "modern" });
-    expect(tune.label).toBe("Hopkins · modern");
+    expect(tune.label).toBe("Barnby · Canada 1938");
     expect(tune.key).toBe(1);
     // Each exchange opens on its reciting note (pre2's call rises to it).
     const opening = tune.notes.find((n) => n < 0);

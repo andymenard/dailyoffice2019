@@ -25,8 +25,10 @@ const ferial = {
   "sal-pray": [-67],
   amen: [66, 67],
 };
-// Hopkins · modern keeps the first exchange on the common reciting G and
-// ends the Amen G G. The other melodies are the same as Hopkins.
+// Barnby · Canada 1938: Joseph Barnby’s ferial responses (Toronto, 1899) as
+// printed in The Book of Common Praise (1938). The first exchange stays on
+// the common reciting G and the Amen ends G G; the other melodies match
+// Hopkins.
 const modern = {
   ...ferial,
   "pre1-leader": [-67],
@@ -72,7 +74,7 @@ export const officeLabels = {
 const mer = "Merbecke · 1550";
 const historic = {
   ferial: hop,
-  modern: "Hopkins · modern",
+  modern: "Barnby · Canada 1938",
   centred: "Hopkins · centred on C",
 };
 export const responseGroups = [
