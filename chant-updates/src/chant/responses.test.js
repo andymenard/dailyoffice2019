@@ -418,3 +418,33 @@ it.each(["modern", "ferial"])(
     }
   },
 );
+
+it("lights each word with its note, not after its consonants", async () => {
+  const { prepare } = await import("./music");
+  const { buildPlan } = await import("./player");
+  const { staffLayout } = await import("./staffLayout");
+  const { mapLocalLinesToLayout } = await import("./noteMap");
+  const lines = [
+    {
+      id: "a",
+      line_type: "leader_dialogue",
+      content: "O God, make speed to save us;",
+    },
+    {
+      id: "b",
+      line_type: "congregation_dialogue",
+      content: "O Lord, make haste to help us.",
+    },
+  ];
+  const row = prepare([{ name: "P", lines }], "leader", {
+    responses: { preces: "modern" },
+  })[0].lines[0];
+  const [map] = mapLocalLinesToLayout(row.localLines, staffLayout(row.formula));
+  const plan = buildPlan([{ ...row.localLines[0], noteMap: map }], 0, 0);
+  const word = (w) =>
+    plan.cues.find((c) => row.content.slice(c.start, c.end) === w).time;
+  const noteAt = (group) =>
+    plan.noteCues.find((c) => c.target?.group === group).time;
+  expect(word("God")).toBeCloseTo(noteAt(1), 5);
+  expect(word("speed")).toBeCloseTo(noteAt(2), 5);
+});

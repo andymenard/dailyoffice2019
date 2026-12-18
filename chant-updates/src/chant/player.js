@@ -143,7 +143,8 @@ export function buildPlan(lines, offset, pad) {
   for (const [index, line] of lines.entries()) {
     const events = phrase(line.text, line.notes, offset, line);
     let total = 0;
-    let sounding = null;
+    let sounding = null,
+      syllableAt = null;
     const noteStart = noteCues.length;
     for (const event of events) {
       const at = time + event.at;
@@ -185,11 +186,14 @@ export function buildPlan(lines, offset, pad) {
         }
         const noteTarget = targetFor(event.source, line.noteMap);
         if (noteTarget) noteCues.push({ time: at, target: noteTarget });
+        syllableAt = at;
       }
       if (event.vowel) {
         if (!event.joined && event.word) {
           const target = mapWord(line, event.word);
-          if (target) cues.push({ time: at, ...target });
+          // Light the word when its syllable begins, with its note, not
+          // at the vowel: “speed” and its A change together.
+          if (target) cues.push({ time: syllableAt ?? at, ...target });
         }
       }
       // A breath: the note stops; the next note starts afresh.
