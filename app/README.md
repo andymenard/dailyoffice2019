@@ -148,7 +148,7 @@ The components in `src/chant/` derive notation and playback cues from copies of 
 
 #### Historical chant evidence
 
-Each melody below was read from the soprano line of the page scan and compared with the formula in `repertoire.js`, including repeated notes and both halves. Each chant is shown and sounded in the key of its formula; the verified settings use the printed key. `music.test.js` pins the printed pitches and key signatures. The short responses are written in C. Composer dates are from Hymnary.org. Only the melody is used. Harmonies, pointing and engraving from these books are not reproduced.
+Each melody below was read from the soprano line of the page scan and compared with the formula in `repertoire.js`, including repeated notes and both halves. `repertoire.js` keeps each formula in its printed key, and `music.test.js` pins the printed pitches and key signatures. For singing, every chant is moved by whole scale steps so its first recitation falls on C, the reciting note of the short responses. Each keeps its shape and is shown in the key that puts that recitation on C. Goodson's Venite and the anonymous Nunc dimittis then reach G at the top. The short responses are written in C. Composer dates are from Hymnary.org. Only the melody is used. Harmonies, pointing and engraving from these books are not reproduced.
 
 | Key | Canticle | Source | Composer | Result |
 | --- | --- | --- | --- | --- |

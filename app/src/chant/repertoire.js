@@ -96,8 +96,19 @@ export function selection(id, options = {}) {
       ? defaults[id]
       : choices(id)[0];
 }
-// Each chant formula is shown and sounded in the key it is written in.
-export function pattern(id) {
+// Each chant formula as printed, in the key it is written in.
+const SCALE = [0, 2, 4, 5, 7, 9, 11];
+// The pitch a note's letter takes under a key signature.
+function spelled(step, key) {
+  const degree = ((step % 7) + 7) % 7,
+    letter = 'CDEFGAB'[degree];
+  const delta =
+    key > 0
+      ? Number('FCGDAEB'.slice(0, key).includes(letter))
+      : -Number('BEADGCF'.slice(0, -key).includes(letter));
+  return 60 + 12 * Math.floor(step / 7) + SCALE[degree] + delta;
+}
+export function written(id) {
   const [name, key, a, b] = catalog[id];
   const half = (s) =>
     s.split(' ').map((t, i) => ({
@@ -107,22 +118,46 @@ export function pattern(id) {
       natural: t.includes('n'),
       sharp: t.includes('#'),
       notes: [...t.replace(/[!?n#]/g, '')].map((letter) => {
-        const step = 'CDEFGABcd'.indexOf(letter),
-          pitch = letter.toUpperCase();
-        const delta = t.includes('#')
-          ? 1
+        const step = 'CDEFGABcd'.indexOf(letter);
+        const midi = t.includes('#')
+          ? spelled(step, 0) + 1
           : t.includes('n')
-            ? 0
-            : key > 0
-              ? Number('FCG'.slice(0, key).includes(pitch))
-              : -Number('BEAD'.slice(0, -key).includes(pitch));
-        return {
-          step,
-          midi: [60, 62, 64, 65, 67, 69, 71, 72, 74][step] + delta,
-        };
+            ? spelled(step, 0)
+            : spelled(step, key);
+        return { step, midi };
       }),
     }));
   return { name, key, halves: [half(a), half(b)] };
+}
+// Every chant is sung with its first recitation on C, the pitch of the short
+// responses. Each moves by whole scale steps, so it keeps its shape and is
+// spelled in the key that puts that recitation on C.
+export const RECITE = 72;
+export function pattern(id) {
+  const score = written(id),
+    first = score.halves[0][0].notes[0];
+  const shift = RECITE - first.midi,
+    lift = 7 - first.step;
+  let key = (((score.key + 7 * shift) % 12) + 12) % 12;
+  if (key > 1) key -= 12;
+  const halves = score.halves.map((half) =>
+    half.map((group) => {
+      const notes = group.notes.map((n) => ({
+        step: n.step + lift,
+        midi: n.midi + shift,
+      }));
+      const off = notes.map((n) => n.midi - spelled(n.step, key));
+      return {
+        ...group,
+        natural: notes.some((n, i) => off[i] && n.midi === spelled(n.step, 0)),
+        sharp: notes.some(
+          (n, i) => off[i] && n.midi === spelled(n.step, 0) + 1
+        ),
+        notes,
+      };
+    })
+  );
+  return { name: score.name, key, halves };
 }
 export function pitches(score) {
   return score.halves.flatMap((h, i) => [

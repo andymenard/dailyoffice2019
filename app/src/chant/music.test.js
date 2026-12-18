@@ -166,8 +166,12 @@ import endings from './endings.json';
 
 import { changePitch, transpose } from './pitch';
 it('keeps the Goodson reattack and accounts for every cadential note', () => {
-  // Hymnal 1940 no. 609 in its printed C major: G | C B | A ‖ A | D C | C B | C.
-  expect(tunes.venite).toEqual([-67, 72, 71, 69, 0, -69, 74, 72, 72, 71, 72]);
+  // Hymnal 1940 no. 609 in its printed C major: G | C B | A ‖ A | D C | C B | C,
+  // sung a fourth higher so it recites on C.
+  expect(pitches(written('venite'))).toEqual([
+    -67, 72, 71, 69, 0, -69, 74, 72, 72, 71, 72,
+  ]);
+  expect(tunes.venite).toEqual([-72, 77, 76, 74, 0, -74, 79, 77, 77, 76, 77]);
   for (const key of ['venite', 'mag', 'nunc', 'phos']) {
     const notes = tunes[key],
       split = notes.indexOf(0);
@@ -254,9 +258,11 @@ import {
   books,
   selection,
   pattern,
+  written,
   pitches,
   cycleTone,
   catalog,
+  RECITE,
 } from './repertoire';
 it('keeps the original pitches in the new notation', () => {
   for (const key of ['mag', 'nunc', 'phos', 'venite', 'champneys'])
@@ -281,13 +287,36 @@ it('sounds the soprano lines read from the hymnal scans in their printed keys', 
   };
   for (const [key, [first, second, signature]] of Object.entries(printed)) {
     const sound = (half) => half.map((midi, i) => (i ? midi : -midi));
-    expect(pattern(key).key, key).toBe(signature);
-    expect(pitches(pattern(key)), key).toEqual([
+    expect(written(key).key, key).toBe(signature);
+    expect(pitches(written(key)), key).toEqual([
       ...sound(first),
       0,
       ...sound(second),
     ]);
   }
+});
+it('sings every chant with its first recitation on C and keeps its shape', () => {
+  const midis = (score) =>
+    score.halves.flat().flatMap((group) => group.notes.map((n) => n.midi));
+  for (const id of Object.keys(catalog)) {
+    const sung = midis(pattern(id)),
+      printed = midis(written(id));
+    expect(sung[0], id).toBe(RECITE);
+    expect(
+      sung.map((m, i) => m - printed[i]),
+      id
+    ).toEqual(sung.map(() => sung[0] - printed[0]));
+    expect(
+      pattern(id)
+        .halves.flat()
+        .some((g) => g.sharp || g.natural),
+      id
+    ).toBe(false);
+  }
+  // The Te Deum (Monk, printed in B-flat) is sung in C with no signature.
+  expect(pattern('te').key).toBe(0);
+  expect(pattern('ben').key).toBe(0);
+  expect(pattern('turton').key).toBe(-4);
 });
 it('defaults to the historical settings and keeps plainsong as the alternative', () => {
   const historical = {
