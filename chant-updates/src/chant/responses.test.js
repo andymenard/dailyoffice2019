@@ -392,3 +392,29 @@ it("sings Barnby's 1938 suffrage answers with two long final notes", () => {
   const hop = render({ suffrages: "ferial" }, "leader", lines).slice(1);
   expect(pitches(hop[1].formula)).toEqual([-67, 64]);
 });
+
+it.each(["modern", "ferial"])(
+  "holds “be” at the Gloria barline and breathes before “world” (%s)",
+  async (preces) => {
+    const { buildPlan } = await import("./player");
+    const { staffLayout } = await import("./staffLayout");
+    const { mapLocalLinesToLayout } = await import("./noteMap");
+    const row = render({ preces }).find((r) => r.score === "pre3-book");
+    const layout = staffLayout(row.formula);
+    // A barline after “be”, besides the one before the Amen.
+    expect(layout.bars).toHaveLength(2);
+    const [map] = mapLocalLinesToLayout(row.localLines, layout);
+    const plan = buildPlan([{ ...row.localLines[0], noteMap: map }], 12, 0);
+    const notes = plan.notes;
+    const be = notes[2];
+    expect(be.midi).toBe(67);
+    expect(be.end - be.start).toBeCloseTo(0.81, 2);
+    // The breath: silence between “be” and the recitation.
+    expect(notes[3].start - be.end).toBeCloseTo(0.25, 2);
+    if (preces === "modern") {
+      // “world without” recited, “end” held on its own chord, then Amen.
+      expect(notes.map((n) => n.midi)).toEqual([67, 66, 67, 67, 67, 66, 67]);
+      expect(notes[4].end - notes[4].start).toBeCloseTo(1.08, 2);
+    }
+  },
+);

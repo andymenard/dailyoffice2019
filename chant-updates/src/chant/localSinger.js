@@ -140,6 +140,11 @@ export const chantPulse = 0.36;
 // phrase, is held twice that, as a choir would.
 export const CADENCE = 1.5;
 export const HELD = 3;
+// A sung note before a printed barline, or before a comma, colon or
+// semicolon where a new recitation follows, is held a little, then the
+// singer breathes before going on (“shall be, | world without end”).
+export const BAR = 2.25;
+export const BREATH = 0.25;
 const consonantLength = (c) =>
   c === " "
     ? 0.033
@@ -217,12 +222,30 @@ export function phrase(text, notes, offset = 0, pointing = {}) {
     });
     at += size;
   }
+  // Punctuation straight after a word, by syllable index of its last
+  // syllable.
+  const pauses = new Set();
+  for (const [k, s] of syllables.entries())
+    if (
+      syllables[k + 1]?.word !== s.word &&
+      /^[’'”"]?[,;:]/.test(text.slice(s.end))
+    )
+      pauses.add(k);
   for (const [k, chunk] of chunks.entries()) {
     const group = written[k];
     if (!group?.length) continue;
     for (const [j, note] of group.entries()) {
-      const duration =
-        note.recite || (note.optional && shares.get(note.key) > 1)
+      const mapped = pointing.noteMap?.[note.source.entry]?.[note.source.note];
+      const breathe =
+        !note.recite &&
+        !note.open &&
+        j === group.length - 1 &&
+        k < chunks.length - 1 &&
+        written[k + 1]?.[0]?.key !== note.key &&
+        (mapped?.barAfter || (pauses.has(k) && written[k + 1]?.[0]?.recite));
+      const duration = breathe
+        ? (chantPulse * BAR) / shares.get(note.key)
+        : note.recite || (note.optional && shares.get(note.key) > 1)
           ? chantPulse *
             (emphasis.has(k) ? 1 : chunk.vowel === "ə" ? 0.625 : 0.875)
           : (chantPulse * (note.open ? HELD : CADENCE)) / shares.get(note.key);
@@ -255,6 +278,18 @@ export function phrase(text, notes, offset = 0, pointing = {}) {
       after.forEach((c, i) =>
         append(c, note, k, sizes[before.length + i], false, false, false),
       );
+      if (breathe) {
+        append(
+          " ",
+          note,
+          k,
+          Math.round(BREATH * sampleRate),
+          false,
+          false,
+          false,
+        );
+        events.at(-1).rest = true;
+      }
     }
   }
   return events;

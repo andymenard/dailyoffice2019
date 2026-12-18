@@ -59,6 +59,8 @@ export function responseScore(
   harmony,
   // Indices of notes printed as whole notes (open heads, sung long).
   long = [],
+  // Indices of notes followed by a barline within the phrase.
+  barsAfter = [],
 ) {
   if (!notes) return;
   const halves = [[]];
@@ -74,6 +76,7 @@ export function responseScore(
       recite: pitch < 0,
       cue: ticks.includes(index),
       ...(long.includes(index) ? { long: true } : {}),
+      ...(barsAfter.includes(index) ? { barAfter: true } : {}),
       notes: [
         {
           step,
@@ -115,8 +118,14 @@ export function staffLayout({ halves, key }) {
       const a = notes[0],
         b = notes.at(-1);
       const arc = `M${a.x} ${a.y + 7} Q${x} ${Math.max(...notes.map((n) => n.y)) + 21} ${b.x} ${b.y + 7}`;
+      if (g.barAfter) notes.at(-1).barAfter = true;
       groups.push({ ...g, half: i, notes, x, arc });
       left += w;
+      // A printed barline inside the phrase, as after “shall be”.
+      if (g.barAfter && k < half.length - 1) {
+        bars.push(left + 6);
+        left += 12;
+      }
     });
   }
   return { width: left + 12, bars, groups };

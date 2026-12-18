@@ -33,6 +33,9 @@ const modern = {
   ...ferial,
   "pre1-leader": [-67],
   "pre1-book": [-67, 69, 69, 67],
+  // 1938 p. 882: “shall | be, || world without | end. || A- | men.” The
+  // last two words of the Gloria are sung on their own chords.
+  "pre3-book": [-67, 66, 67, -67, 67, 0, 66, 67],
   amen: [67, 67],
 };
 const lord = [72, 72, 72, 72, 72, 69, 71];
@@ -246,11 +249,18 @@ export function setting(row, choices) {
   );
   return {
     notes,
+    // The barline after “shall be” in the Gloria, as printed.
+    barsAfter: id === "pre3-book" ? [2] : undefined,
     pointing: suffrage?.pointing,
     label: historic[choice],
     key,
     harmony,
-    ticks: notes.length === 1 || id === "amen" ? [0] : undefined,
+    ticks:
+      notes.length === 1 || id === "amen"
+        ? [0]
+        : choice === "modern" && id === "pre3-book"
+          ? [1, 5]
+          : undefined,
     long: suffrage?.long,
   };
 }

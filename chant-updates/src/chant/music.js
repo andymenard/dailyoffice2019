@@ -742,6 +742,7 @@ function complete(lines, options) {
           selected.key,
           selected.harmony,
           selected.long,
+          selected.barsAfter,
         ),
         response: true,
       };

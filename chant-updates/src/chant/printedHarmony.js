@@ -335,7 +335,9 @@ export const modernHarmony = {
     "D4 B3 G3",
     "D4 A3 D3",
     "D4 B3 G2",
+    // “world without” on the reciting chord, “end” over D.
     "D4 B3 G3",
+    "D4 A3 D3",
     "D4 A3 D3",
     "D4 B3 G2",
   ],

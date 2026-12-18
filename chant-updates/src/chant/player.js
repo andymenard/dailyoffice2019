@@ -192,6 +192,17 @@ export function buildPlan(lines, offset, pad) {
           if (target) cues.push({ time: at, ...target });
         }
       }
+      // A breath: the note stops; the next note starts afresh.
+      if (event.rest && sounding) {
+        raw.push({
+          midi: sounding.midi,
+          start: sounding.start,
+          end: at,
+          ...(sounding.harmony ? { harmony: sounding.harmony } : {}),
+          ...(sounding.passing ? { passing: sounding.passing } : {}),
+        });
+        sounding = null;
+      }
       total += event.size;
     }
     const lineEnd = time + total / sampleRate;
