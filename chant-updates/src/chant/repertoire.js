@@ -31,14 +31,14 @@ export const books = {
   mixed: "Current selections",
   1916: "The Hymnal 1916",
   1940: "The Hymnal 1940",
-  1962: "Canada 1962 · adaptations",
+  1938: "Canada 1938 · Book of Common Praise",
   1979: "US 1979 · Hymnal 1982 modes",
 };
 // Only settings attested for the named text. No cross-canticle defaults.
 // Mixed selections prioritize the hand-pointed versions.
 export const sources = {
-  venite: { 1940: "venite", 1916: "goodson16", 1979: "s3" },
-  jubilate: { 1916: "champneys", 1940: "brown", 1979: "s11" },
+  venite: { 1940: "venite", 1916: "goodson16", 1938: "bcp1", 1979: "s3" },
+  jubilate: { 1916: "champneys", 1938: "bcp83", 1940: "brown", 1979: "s11" },
   paschanostrum: { 1916: "humphreys", 1940: "goss", 1979: "s46" },
   phoshilaron: { other: "phos", 1940: "bourgeois" },
   tedeum: { 1940: "te", 1916: "c14", 1979: "s205" },
@@ -47,11 +47,16 @@ export const sources = {
   magnificat: {
     1916: "mag",
     1940: "monk651",
-    1962: "can6",
+    1938: "bcp45",
     1979: "s185",
     alternate: "s242",
   },
-  nuncdimittis: { 1916: "nunc", 1940: "corfe", 1962: "can2", 1979: "s254" },
+  nuncdimittis: {
+    1916: "nunc",
+    1938: "peregrinus",
+    1940: "corfe",
+    1979: "s254",
+  },
   magnaetmirabilia: { 1979: "s267" },
   surgeilluminare: { 1979: "s223" },
   kyriepantokrator: { 1979: "s237" },
@@ -89,8 +94,11 @@ export const catalog = {
   nunc: ["1916 · C54 Anonymous", -1, "F !A B c", "B !G F F E F"],
   champneys: ["1916 · C26 Champneys", 1, "B !G c A", "d !c A G F G"],
   phos: ["1917 · Sebaste · Stainer adapted", -3, "G !A B G", "c !B E G F F"],
-  can6: ["Canadian · VI adapted", -1, "A !G A", "A !F GA G F"],
-  can2: ["Canadian · II.1 adapted", -4, "A !B A", "A !G E F"],
+  // The Book of Common Praise (1938), by its chant numbers. Notes and
+  // harmony from the 1909 edition's printing of the same chants.
+  bcp1: ["1938 · 1 Woodward", -2, "F !G A B", "c !d c B A B"],
+  bcp83: ["1938 · 83 Medley", 1, "B !B A G", "G !A c B A G"],
+  bcp45: ["1938 · 45 Farrant", -1, "F !F G A", "c !B A G G F"],
   "I.1": ["I.1", -1, "A !B ?A A !G ?A A", "A !G F !GA ?G G"],
   "II.1": ["II.1", 1, "G !A ?G G", "G !F D ?E !E"],
   "III.4": ["III.4", 1, "G !A ?G G ?G !FE G", "G !E G ?G !F"],

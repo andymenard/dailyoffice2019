@@ -212,6 +212,48 @@ export const printedHarmony = {
     "G4 G3 E3",
     "F#4 A3 D3",
   ],
+  bcp1: [
+    // Richard Woodward (1744–77). Canada 1938, Venite no. 1; notes and
+    // harmony from The Book of Common Praise (1909), no. 7, p. 1008.
+    "D4 Bb3 Bb2",
+    "Eb4 Bb3 Eb3",
+    "Eb4 C4 C3",
+    "D4 Bb3 G3",
+    "F4 A3 F3",
+    "F4 Bb3 Bb2",
+    "Eb4 G3 Eb3",
+    "D4 F3 F3",
+    "C4 F3 F3",
+    "D4 F3 Bb2",
+  ],
+  bcp83: [
+    // John Medley (1804–92). Canada 1938, Jubilate no. 83; 1909 no. 54,
+    // p. 1021. The tenor's passing C before the last chord is left out.
+    "D4 B3 G3",
+    "D#4 B3 F#3",
+    "D#4 B3 B2",
+    "E4 B3 E3",
+    "E4 C4 E3",
+    "E4 C4 C3",
+    "A4 E4 A2",
+    "G4 D4 D3",
+    "F#4 D4 D3",
+    "G4 B3 G2",
+  ],
+  bcp45: [
+    // Richard Farrant (d. 1580). Canada 1938, Magnificat no. 45; 1909
+    // no. 67, p. 1023.
+    "C4 A3 F3",
+    "D4 A3 D3",
+    "E4 C4 C3",
+    "F4 C4 F3",
+    "F4 C4 A2",
+    "F4 D4 Bb2",
+    "F4 C4 F3",
+    "F4 C4 C3",
+    "E4 C4 C3",
+    "F4 A3 F3",
+  ],
   goss660b: [
     // The second strain on the same page.
     "D4 F#3 D3",

@@ -396,6 +396,8 @@ it("sings every chant with its first recitation on C and keeps its shape", () =>
     ).toEqual(before.map(Math.abs));
   }
   expect(drop.sort()).toEqual([
+    "bcp1",
+    "bcp45",
     "bourgeois2",
     "goodson16",
     "goss660",
@@ -448,11 +450,20 @@ it("sings all six Bourgeois phrases in a single key with the 2019 prose", () => 
   ]);
 });
 
-it("keeps the paired passing notes of the Canadian Magnificat together", () => {
-  const vi = written("can6");
-  expect(pitches(vi)).toEqual([-69, 67, 69, 0, -69, 65, 67, 69, 67, 65]);
-  expect(vi.halves[1][2].notes.map((note) => note.midi)).toEqual([67, 69]);
-  const ii = written("can2");
-  expect(ii.key).toBe(-4);
-  expect(pitches(ii)).toEqual([-68, 70, 68, 0, -68, 67, 63, 65]);
+it("prints the Canada 1938 chants as in The Book of Common Praise", () => {
+  // Woodward (no. 1) in B flat, Medley (no. 83) in G, Farrant (no. 45) in F.
+  expect(pitches(written("bcp1"))).toEqual([
+    -65, 67, 69, 70, 0, -72, 74, 72, 70, 69, 70,
+  ]);
+  expect(pitches(written("bcp83"))).toEqual([
+    -71, 71, 69, 67, 0, -67, 69, 72, 71, 69, 67,
+  ]);
+  expect(pitches(written("bcp45"))).toEqual([
+    -65, 65, 67, 69, 0, -72, 70, 69, 67, 67, 65,
+  ]);
+  expect(selection("venite", { book: 1938 })).toBe("bcp1");
+  expect(selection("nuncdimittis", { book: 1938 })).toBe("peregrinus");
+  for (const id of ["bcp1", "bcp83", "bcp45"])
+    for (const note of written(id).halves.flat().flatMap((g) => g.notes))
+      expect(note.harmony, id).toHaveLength(3);
 });
