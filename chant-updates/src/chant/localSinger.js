@@ -135,6 +135,11 @@ export function underlay({ text, notes, anchors = [], pins = [] }) {
 // A filled head is one pulse and a hollow final head is two. The reciting
 // block accommodates the speech rhythm; parentheses allow extra syllables.
 export const chantPulse = 0.36;
+// Sung notes are broader than the spoken recitation: a cadence note takes
+// about a minim's weight, and a long (open) note, such as the last of a
+// phrase, is held twice that, as a choir would.
+export const CADENCE = 1.5;
+export const HELD = 3;
 const consonantLength = (c) =>
   c === " "
     ? 0.033
@@ -220,7 +225,7 @@ export function phrase(text, notes, offset = 0, pointing = {}) {
         note.recite || (note.optional && shares.get(note.key) > 1)
           ? chantPulse *
             (emphasis.has(k) ? 1 : chunk.vowel === "ə" ? 0.625 : 0.875)
-          : (chantPulse * (note.open ? 2 : 1)) / shares.get(note.key);
+          : (chantPulse * (note.open ? HELD : CADENCE)) / shares.get(note.key);
       const total = Math.round(duration * sampleRate);
       const before = j === 0 ? chunk.prefix : [];
       const after = j === group.length - 1 ? chunk.suffix : [];

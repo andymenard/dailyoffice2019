@@ -100,8 +100,9 @@ it("synthesizes a soft sustained organ note with attack and release", async () =
 it("articulates distinct written notes even when they share a pitch", () => {
   const plan = buildPlan([line("Praise the Lord.", [-67, 67, 67])], 12, 0);
   expect(plan.notes.map((note) => note.midi)).toEqual([67, 67, 67]);
-  expect(plan.notes[1].end - plan.notes[1].start).toBeCloseTo(0.36);
-  expect(plan.notes[2].end - plan.notes[2].start).toBeCloseTo(0.72);
+  // A cadence note is broader than a spoken syllable; the last is held.
+  expect(plan.notes[1].end - plan.notes[1].start).toBeCloseTo(0.54);
+  expect(plan.notes[2].end - plan.notes[2].start).toBeCloseTo(1.08);
   expect(plan.cues).toHaveLength(3);
   expect(plan.cues.map((c) => c.start)).toEqual([0, 7, 11]);
   expect(plan.cues[1].time).toBeGreaterThan(plan.cues[0].time);
@@ -399,8 +400,9 @@ it("holds a reciting block across syllables only until the next printed note", (
   );
   expect(plan.notes.map((note) => note.midi)).toEqual([67, 67, 67]);
   expect(plan.notes[0].end - plan.notes[0].start).toBeGreaterThan(0.8);
-  expect(plan.notes[1].end - plan.notes[1].start).toBeCloseTo(0.36);
-  expect(plan.notes[2].end - plan.notes[2].start).toBeCloseTo(0.72);
+  // A cadence note is broader than a spoken syllable; the last is held.
+  expect(plan.notes[1].end - plan.notes[1].start).toBeCloseTo(0.54);
+  expect(plan.notes[2].end - plan.notes[2].start).toBeCloseTo(1.08);
 });
 
 it("keeps the server's equal-pitch cadence notes separate at their written pulse lengths", () => {

@@ -117,6 +117,8 @@ All app response staves use treble clef. The Hopkins officiant’s line is raise
 
 In Chant → Music, enable Four-part chant (SATB) to show the available harmonized settings on two staves: soprano and alto in treble clef, tenor and bass in bass clef. Organ, piano and synthesized voice play each written chord with the same pointed syllables, slurs and note timing used in single-line mode. Common recitation, if selected, transposes all four parts together. Single-line sources are retained in unison. A voice that moves within one melody note is written `D4>C4` in `printedHarmony.js`. The staff draws the later pitch as a small slurred note beside the first, and organ and piano divide the note between them.
 
+Timing: the recitation moves at speech speed. Each sung note after it takes 1.5 pulses (about a minim's weight, 0.54 s), and a long (open) note, such as the last of a phrase, is held for 3 pulses (1.08 s). These are `CADENCE` and `HELD` in `localSinger.js`, and they apply to organ, piano and the on-device voice alike.
+
 The officiant's lines (versicles, collects, the dismissal and lesson endings) are written in treble clef with an 8 below and sound an octave lower on organ, piano and the on-device voice, as for a male voice.
 
 Barnby · Canada 1938 suffrages: The Book of Common Praise (1938), p. 884, prints each answer as a breve recitation followed by two whole notes. In “sal-va-tion” and “joy-ful” the second-last syllable repeats the reciting chord before falling to E. In “call up-on thee” it falls to E and rises to F♯ over B. The app gives the last two syllables their own open (long) notes. The 1938 versions of “inheritance” and “Holy Spirit” have not been seen yet, so those two follow Hopkins.
