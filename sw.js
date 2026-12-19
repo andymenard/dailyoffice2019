@@ -21,7 +21,7 @@
   and src/offline/cacheAdapter.js.
 */
 
-const VERSION = "4674fe55de1a";
+const VERSION = "e33139ea463d";
 const PRECACHE = [
   "/dailyoffice2019/",
   "/dailyoffice2019/android-chrome-192x192.png",
@@ -35,12 +35,12 @@ const PRECACHE = [
   "/dailyoffice2019/ACaslonPro-SemiboldItalic.woff2",
   "/dailyoffice2019/favicon-32x32.png",
   "/dailyoffice2019/favicon.ico",
-  "/dailyoffice2019/index-CqBzkPIc.js",
+  "/dailyoffice2019/index-m6K25_nK.js",
   "/dailyoffice2019/maskable-512x512.png",
   "/dailyoffice2019/pdf.worker.min-yatZIOMy.mjs",
   "/dailyoffice2019/print.html",
   "/dailyoffice2019/site.webmanifest",
-  "/dailyoffice2019/style-xdCy-Ic1.css"
+  "/dailyoffice2019/style-3GzAPYtl.css"
 ]; // eslint-disable-line no-undef
 const SHELL_CACHE = `shell-${VERSION}`;
 const RUNTIME_CACHE = 'runtime-assets';

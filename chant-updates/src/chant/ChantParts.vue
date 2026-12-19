@@ -57,6 +57,7 @@ const sections = [
       ["pre2", "O God, make speed"],
       ["pre3", "Gloria Patri in the Preces"],
       ["pre4", "Praise the Lord"],
+      ["antiphons", "Antiphons (Invitatory, Guide us waking)"],
       ["psalms", "Psalms"],
       ["lessons", "Lesson responses"],
     ],

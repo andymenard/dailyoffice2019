@@ -60,3 +60,27 @@ it("holds a one-syllable reciting chord as long as a cadence note", () => {
   const recite = plan.notes.find((n) => n.midi === 70 && n.start > 3);
   expect(recite.end - recite.start).toBeGreaterThanOrEqual(0.53);
 });
+
+it("can leave the Invitatory antiphon unsung and still sing the Venite", () => {
+  const module = () => ({
+    name: "Invitatory",
+    lines: [
+      say("h", "Venite", "heading"),
+      say("a1", "Our King and Savior now draws near:", "leader"),
+      say("a2", "O come, let us adore him."),
+      say("s1", "", "spacer"),
+      say("v1", "O come, let us sing unto the Lord; *"),
+      say("v2", "let us heartily rejoice in the strength of our salvation."),
+    ],
+  });
+  const sing = (disabled) =>
+    prepare([module()], "leader", { disabled })[0].lines;
+  const byId = (lines) => Object.fromEntries(lines.map((l) => [l.id, l]));
+  const on = byId(sing([]));
+  expect(on.a1.localLines?.length).toBeGreaterThan(0);
+  const off = byId(sing(["antiphons"]));
+  expect(off.a1.localLines).toBeUndefined();
+  expect(off.a2.localLines).toBeUndefined();
+  expect(off.a2.sung).toBeFalsy();
+  expect(off.v1.sung).toBe(true);
+});

@@ -677,6 +677,9 @@ function setChant(rows, id, score, role, options = {}) {
   const said = ["venite", "jubilate", "paschanostrum"].includes(id)
     ? new Set()
     : antiphons(rows);
+  // With antiphons turned off, the Invitatory and “Guide us waking” are
+  // said and only the canticle is sung.
+  const noAntiphons = options.disabled?.includes("antiphons");
   for (let i = 0; i < rows.length; i++) {
     const l = rows[i],
       key = normalize(l.content || "");
@@ -687,6 +690,7 @@ function setChant(rows, id, score, role, options = {}) {
       said.has(l)
     )
       continue;
+    if (key.startsWith("guideuswaking") && noAntiphons) continue;
     if (key.startsWith("guideuswaking")) {
       const split = l.content.indexOf(";");
       if (split >= 0) {
@@ -726,6 +730,7 @@ function setChant(rows, id, score, role, options = {}) {
       (l.line_type === "leader" || rows[i - 1]?.line_type === "leader") &&
       !l.content.includes("*")
     ) {
+      if (noAntiphons) continue;
       if (l.line_type !== "leader" || role === "leader")
         phrase(l, l.line_type === "leader" ? "rise" : "fall");
       continue;
